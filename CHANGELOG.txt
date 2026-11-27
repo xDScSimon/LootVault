@@ -1,0 +1,40 @@
+10. KURZER CHANGELOG
+------------------------------------------------------------
+1.0.0  Galerie, Live-Sync, sechs Themes, Credits.
+1.0.1  Mobile Quick Save; Online-Treffer eingeklappt.
+1.1.0  Bestandsstatus, Sammlung, Boxen, Tools, Creator Mode.
+1.1.1  GitHub-Updater, HTTPS-Scanner, Kamerawahl; Settings-Updater-Fix.
+1.1.2  Vier neue Themes und erweiterte Credits.
+1.1.3  Vordergrund-Fix für das Desktop-Fenster.
+1.1.4  Live-Sync-Schalter, manueller Sync, RGB-Status.
+1.1.5  Animierte RGB-Rahmen.
+1.1.6  Social-Media-Links in Credits.
+1.1.7  Neues Branding, Creator-Badge, Kick und Discord.
+1.1.8  Alter nativer Launcher und ICO wiederhergestellt.
+1.1.9  Unabhängige Updater-EXE und lokale ZIP-Reparatur.
+1.1.10 Separater HTTP-Prozess, HTTP-Startprüfung, entkoppelte
+       Fensteraktivierung, Kamerafreigabe/Quellenauswahl, Logout oben,
+       dauerhafter OBS-Link, bessere Update-Fehlermeldungen, README.
+
+1.1.11 Update Center: Versionsvergleich, Release-Notizen, Dateivorschau,
+       Download- und Installationsfortschritt; Design, Backups, Updates und Info & Credits;
+       Backup und Wiederherstellung aus Hauptnavigation und Tools entfernt.
+
+
+1.1.12 Systemverwaltung bündelt Updates und Backups; Design separat;
+       eigenständiger Credits-Dialog. Acht zusätzliche Themes (18 insgesamt).
+       Creator-Hintergrund mit Schalter und Deckkraft (3–18 %).
+       Geprüfter Pflicht-Snapshot vor Dateiaustausch, Abbruch bei Sicherungsfehler,
+       Update-Sicherungen in der Backup-Liste.
+       Live-Sync: 30-Sekunden-Intervall, Datum/Uhrzeit des letzten Erfolgs.
+
+1.1.13 Fester offizieller Updatekanal; Repository-Feld entfernt; alte
+       Repository-Konfiguration ignoriert. Update-Modus und Freigabe bleiben.
+
+1.1.14 Creator-Hintergrund proportional über ganze Fensterfläche;
+       Contain/Cover, gespeicherte Ansicht, letzter Sync über Reload,
+       geprüfte atomare SQLite-Backups und Restore-Schreibsperre.
+
+1.1.15 Smart Camera: stationärer Scan, Produkt- und Zusatzfotos, optionaler OBS-Fotoversand vor Speicherung, separate OBS-Browserquelle, native Icon-Ressource.
+
+1.1.16 Diagnose-Center, externe SQLite-Sicherungen, Dashboard, begrenzter Thumbnailcache und Revisions-Katalogcache, OBS-Akzent/Anzeigedauer.
