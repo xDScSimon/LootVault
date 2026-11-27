@@ -1,0 +1,19 @@
+LOOTVAULT 1.1.16 – Diagnostics & Backup
+Teststand Linux, 28.11.2026
+- Python-Kompilierung app.py/diagnose.py und JavaScript-Syntax aller HTML-Dateien: bestanden.
+- FastAPI TestClient + echte temporäre SQLite: Login, Schutz der Diagnose-API, Katalogcache/Revision nach Artikelanlage, Thumbnailcache und maximale Thumbnailgröße, externe manuelle/daily Sicherung inklusive Fotodaten, keine doppelten Tagesdateien, ungültiges internes Sicherungsziel abgelehnt, Diagnoseantwort: bestanden.
+- Chromium 1280x900 und 390x844 mit simulierten API-Antworten: Dashboard, Systemverwaltung, externe Sicherung, Diagnose, OBS-Link-Parameter, keine JavaScript-Seitenfehler: bestanden.
+- Chromium-Navigation zum lokalen Testserver war durch die Umgebung blockiert; API separat geprüft.
+- Nicht getestet: Windows-EXE, WebView2, DroidCam, Ollama-Verbindung, echter NAS/USB-Datenträger, OBS-Rendering, GitHub-Download/Upload. Diagnose erkennt fehlende Bibliotheken bzw. Ollama.
+- Kein unabhängiger Signaturschutz, kein Offline-Sync, kein vollständiger Rollback in dieser Version.
+- V1.1.15-Installer: ZIP-Validierung, Installation, automatische Sicherung, Datenbank/Passwort/Updatekonfiguration erhalten: bestanden. Beide EXE-Dateien unverändert.
+
+
+Unabhängige Wiederholungsprüfung, 28.11.2026 (Linux, temporäre Testdaten):
+- Python-Kompilierung aller Projektmodule: bestanden.
+- JavaScript-Syntax der Inline-Skripte in allen HTML-Dateien (Node): bestanden.
+- API-Test mit temporärer SQLite-Datenbank: Login-Schutz und Diagnoseantwort geprüft; Diagnose liefert keine Passwort-, Token- oder Pfadangaben.
+- Artikelanlage mit Testfoto, Revisionswechsel, Katalogcache und Thumbnailabruf geprüft; Cache blieb innerhalb 8 MiB / 128 Einträge.
+- Externe manuelle SQLite-Sicherung einschließlich Fotodaten geprüft; Integritätsprüfung „ok“. Wiederholter Tageslauf erzeugte keine zweite Tagesdatei. Ungültiges Ziel im internen Datenordner wurde abgelehnt.
+- Vorheriger gespeicherter Updater: finalisiertes V1.1.16-ZIP validiert und in temporärem Installationsordner installiert. Inventardatenbank, Testfoto, Passwortdatei sowie Update- und Datenordnerkonfiguration blieben in den Sicherungen erhalten.
+- Veröffentlichungshinweis: Windows-EXE/WebView2, echtes NAS-/USB-Ziel, Ollama, DroidCam und OBS wurden in dieser Wiederholungsprüfung nicht ausgeführt.
