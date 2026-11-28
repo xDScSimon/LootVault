@@ -1,7 +1,8 @@
-LOOTVAULT 1.2.3 – GUI- und Release-Vorprüfung
+LOOTVAULT 1.2.4 – GUI- und Release-Vorprüfung
 Teststand Linux, 28.11.2026
 
 Geprüft:
+- Versionsangaben in Oberfläche und API entsprechen VERSION.txt.
 - JavaScript-Syntax nach Ergänzung der Direktzuordnung geprüft.
 - UI sendet Kategorieänderungen mit If-Match-Version an den Gruppen-Endpunkt.
 - Versionsanzeige in index.html und FastAPI-Metadaten stimmt mit VERSION.txt überein.
