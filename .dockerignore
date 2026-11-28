@@ -1,0 +1,5 @@
+.env
+*.db
+login.secret
+.venv
+data
