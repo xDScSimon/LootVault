@@ -20,6 +20,6 @@ Das Update-ZIP in den bestehenden LOOTVAULT-Programmordner entpacken und Program
 
 Der aktuelle Testumfang und offene Plattformprüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt). Windows-EXE/WebView2, reale Kamera- und OBS-Hardware, Fernzugriff im echten Tailnet sowie GitHub-Live-Update müssen auf Zielgeräten geprüft werden.
 
-Release-Dateien und Release-Notizen werden nach Abschluss des Uploads unter [GitHub Releases](https://github.com/xDScSimon/LootVault/releases) veröffentlicht.
+Das Workflow ".github/workflows/release.yml" baut Windows-Launcher und das versionierte Update-ZIP automatisch, sobald ein passender Tag (z. B. `v1.2.0`) gepusht wird. Tag und `VERSION.txt` müssen übereinstimmen. Der Workflow veröffentlicht das ZIP als GitHub-Release-Asset.
 
 **xDScSimon × AXIOM** · Your Loot. Your Rules.
