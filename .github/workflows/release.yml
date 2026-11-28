@@ -57,31 +57,7 @@ jobs:
           $files = git ls-files | Where-Object {
             $_ -notmatch '^build-assets/' -and
             $_ -notmatch '^\.github/' -and
-            $_ -notmatch '\.md            $_ -notmatch '^LOOTVAULT(_UPDATER)?\.exe$' -and
-            $_ -notmatch '(^|/)\.env$' -and
-            $_ -notmatch '(^|/)(lootvault\.db|login\.secret|creator_state\.json)$'
-          }
-          foreach ($file in $files) {
-            $destination = Join-Path $stage $file
-            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
-            Copy-Item -LiteralPath $file -Destination $destination -Force
-          }
-          Copy-Item LOOTVAULT.exe, LOOTVAULT_UPDATER.exe -Destination $stage
-          $archive = "LOOTVAULT_UPDATE_v$((Get-Content VERSION.txt -Raw).Trim()).zip"
-          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -CompressionLevel Optimal
-          if (-not (Test-Path $archive)) { throw "Update ZIP was not created" }
-          "ASSET_NAME=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Publish GitHub release
-        if: steps.release_check.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v2
-        with:
-          name: LOOTVAULT v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          files: ${{ env.ASSET_NAME }}
- -and
+            $_ -notmatch '\.md$' -and
             $_ -notmatch '^LOOTVAULT(_UPDATER)?\.exe$' -and
             $_ -notmatch '(^|/)\.env$' -and
             $_ -notmatch '(^|/)(lootvault\.db|login\.secret|creator_state\.json)$'
