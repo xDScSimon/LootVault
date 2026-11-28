@@ -1,7 +1,9 @@
-LOOTVAULT 1.2.0 – GUI- und Release-Vorprüfung
+LOOTVAULT 1.2.1 – GUI- und Release-Vorprüfung
 Teststand Linux, 28.11.2026
 
 Geprüft:
+- Release-Paketfilter schließt Markdown-Dateien aus, die der Updater nicht zulässt.
+- OBS-Setup, Overlay-Seite und zugehörige App-Routen sind im Paketquellstand enthalten.
 - Python-Syntax im Projekt.
 - JavaScript-Syntax in Hauptansicht, Login und Overlay.
 - HTML-IDs eindeutig; Einstellungsbereiche und bestehende Funktions-IDs vorhanden.
@@ -15,6 +17,6 @@ Noch auf Zielsystem zu prüfen:
 - Visuelle Prüfung unter Windows/WebView2 und iPhone-Browsern.
 - Tastaturbedienung, schmale Displays und Vergrößerung.
 - Tailscale Serve, Ollama und OBS Browserquellen auf dem Ziel-PC.
-- Updateinstallation aus dem versionierten GitHub-Asset.
+- Updateinstallation aus dem neu erzeugten versionierten GitHub-Asset auf Windows.
 
 Die strukturelle Prüfung ersetzt keinen visuellen Praxistest.
