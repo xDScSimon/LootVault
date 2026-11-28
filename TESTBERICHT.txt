@@ -1,7 +1,9 @@
-LOOTVAULT 1.2.2 – GUI- und Release-Vorprüfung
+LOOTVAULT 1.2.3 – GUI- und Release-Vorprüfung
 Teststand Linux, 28.11.2026
 
 Geprüft:
+- JavaScript-Syntax nach Ergänzung der Direktzuordnung geprüft.
+- UI sendet Kategorieänderungen mit If-Match-Version an den Gruppen-Endpunkt.
 - Versionsanzeige in index.html und FastAPI-Metadaten stimmt mit VERSION.txt überein.
 - Release-Paketfilter schließt Markdown-Dateien aus, die der Updater nicht zulässt.
 - OBS-Setup, Overlay-Seite und zugehörige App-Routen sind im Paketquellstand enthalten.
