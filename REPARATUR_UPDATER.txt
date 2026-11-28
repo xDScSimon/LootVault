@@ -1,0 +1,28 @@
+LOOTVAULT 1.1.20 – Reparatur und unabhängiger Updater
+
+Bei Startproblemen: Windows neu starten, Hauptprogramm und Server beenden.
+LOOTVAULT_UPDATER.exe im bestehenden Ordner starten. Python mit tkinter
+muss vorhanden sein, WebView2 nicht. Lokale ZIP (gleiche oder neuere Version)
+oder GitHub prüfen auswählen. Dateivorschau und Fortschritt beachten.
+Falls Updater blockiert: vollständigen bestehenden Ordner und externen
+Datenordner sichern, Original-ZIP direkt in bestehenden Ordner entpacken und
+Programmdateien überschreiben. Keine Daten löschen. Ältere Updater vor 1.1.10
+können CHANGELOG.txt ablehnen; dann Reparaturdatei oder manuell entpacken.
+Bei .update-in-progress: nur nach Neustart und sicher beendetem Update in
+.update-in-progress.old umbenennen. Keine laufenden Prozesse wahllos beenden.
+
+Server separat mit SERVER_LOOTVAULT.bat starten, Konsole offen lassen und
+http://127.0.0.1:8765/login öffnen. Wenn dies funktioniert, Desktop-Start
+mit DESKTOP_LOOTVAULT.bat getrennt testen (Server zuvor beenden).
+Letzte Zeilen von launcher.log und update.log zur Diagnose verwenden.
+Keine Passwörter oder Zugriffstoken veröffentlichen. Native EXE unverändert.
+Pflichtsicherungen ab installiertem V1.1.12 liegen in .update-backups; die
+SQLite-Kopie erscheint zusätzlich unter Systemverwaltung > Backups. Bei externer
+LOOTVAULT_DATA-Konfiguration den Pfad im Updater prüfen und separat sichern.
+Beim Upgrade von V1.1.10/1.1.11 vorab manuell sichern oder die separat
+bereitgestellte update_install.py ersetzen. Browserprofile und offene
+Entwürfe sind nicht Bestandteil der automatischen Sicherung.
+Keine signierten Updates; nur Originalpakete nutzen. Siehe README.txt.
+
+Ab V1.1.13 ist die Online-Quelle fest hinterlegt. Alte repository-Einträge
+werden ignoriert. Lokale ZIP-Installation bleibt verfügbar.

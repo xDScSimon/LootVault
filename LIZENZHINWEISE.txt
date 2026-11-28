@@ -1,0 +1,25 @@
+LOOTVAULT 1.0 – Hinweise zu Drittsoftware
+Konzept und Projektleitung: xDScSimon. KI-unterstützte Entwicklung: ChatGPT (AXIOM).
+Unabhängiges Projekt, inspiriert durch Lootchest; keine offizielle Lootchest-Anwendung.
+
+Die Python-Bibliotheken werden bei der Installation aus ihren jeweiligen Paketen
+bezogen. Ihre mitgelieferten Lizenztexte und Hinweise bleiben maßgeblich.
+Quellen der verwendeten Komponenten und ihrer Lizenzinformationen:
+Python: https://www.python.org/psf/license/
+SQLite: https://sqlite.org/copyright.html
+FastAPI: https://github.com/fastapi/fastapi
+Uvicorn: https://github.com/encode/uvicorn
+Pillow: https://github.com/python-pillow/Pillow
+ZXing-C++: https://github.com/zxing-cpp/zxing-cpp
+DDGS: https://github.com/deedy5/ddgs
+pywebview: https://github.com/r0x0r/pywebview
+pystray: https://github.com/moses-palmer/pystray
+Go (Launcher): https://go.dev/LICENSE
+Microsoft WebView2: https://developer.microsoft.com/microsoft-edge/webview2/
+Ollama (separat installiert): https://github.com/ollama/ollama
+Qwen-Modell (separat installiert): https://ollama.com/library/qwen2.5vl
+Open Products Facts / UPCitemdb und Websuchanbieter: jeweilige Nutzungsbedingungen.
+Diese Übersicht ersetzt keine vollständigen Lizenztexte oder eine Lizenzprüfung
+für eine öffentliche Weiterverteilung. Modellgewichte sind nicht enthalten.
+
+QR-Code: qrcode 8.2 (BSD-3-Clause), vollständiger Lizenztext in qrcode/LICENSE.

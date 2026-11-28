@@ -1,0 +1,27 @@
+LOOTVAULT 1.2.0 – Update-Center und GitHub
+
+1. Regulären öffentlichen GitHub-Release erst nach dem Praxistest veröffentlichen.
+   Tag: vX.Y.Z passend zu VERSION.txt im ZIP. Asset:
+   LOOTVAULT_UPDATE_vX.Y.Z.zip, zum Beispiel LOOTVAULT_UPDATE_v1.2.0.zip.
+   Tag, Assetname und VERSION.txt müssen dieselbe Version enthalten.
+   Neue Releases brauchen kein zusätzliches LOOTVAULT_UPDATE.zip. Der feste
+   Updatekanal akzeptiert diesen alten Dateinamen weiterhin bei älteren Releases.
+   Der GitHub-Release muss einen SHA-256-Digest des Assets bereitstellen.
+   Keine persönlichen Daten oder Installationsordner veröffentlichen.
+
+2. Vor dem Update offene Entwürfe speichern und LOOTVAULT/Server beenden.
+3. LOOTVAULT_UPDATER.exe starten oder in LOOTVAULT unter
+   Einstellungen > Systemverwaltung nach Updates suchen.
+4. Release-Notizen, Versionsnummer und Dateivorschau prüfen. Installation
+   bestätigen; bei einem Updatefehler update.log und Sicherungsordner beachten.
+5. LOOTVAULT starten und Anmeldung, Artikelliste, EAN-Suche sowie bei Bedarf
+   OBS-Overlay prüfen.
+
+Der Updater prüft Release-Version, Assetnamen und ZIP-Versionsdatei. Vor dem
+Austausch wird eine Sicherung erstellt; bei Sicherungsfehler wird abgebrochen.
+Beim Update von sehr alten Installationen (1.1.10/1.1.11) gelten weiterhin die
+Hinweise in REPARATUR_UPDATER.txt. Diese Installation muss vorab manuell
+gesichert und gegebenenfalls der unabhängige Updater aktualisiert werden.
+
+Windows-Praxistest bleibt erforderlich: GitHub-Download, Sicherung, Installation,
+Start von WebView2, Datenbestand nach dem Update und OBS-Browserquelle prüfen.

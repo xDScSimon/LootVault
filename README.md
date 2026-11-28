@@ -1,32 +1,25 @@
 # LOOTVAULT
 
-**Aktuelle Version: V1.1.20 – Versionsbezogene Updatepakete**
+**Aktuelle Version: V1.2.0 – überarbeitete Oberfläche und Inventarbereiche**
 
-[LOOTVAULT_UPDATE_v1.1.20.zip herunterladen](https://github.com/xDScSimon/LootVault/releases/download/v1.1.20/LOOTVAULT_UPDATE_v1.1.20.zip) · [Release-Notizen](https://github.com/xDScSimon/LootVault/releases/tag/v1.1.20)
+LOOTVAULT verwaltet Sammlungen lokal, mit Weboberfläche, Desktop-Launcher, OBS-Overlay und optionalem Docker-Betrieb.
 
-LOOTVAULT verwaltet Sammlungen und Inventar lokal, mit Weboberfläche, Desktop-Launcher und optionalem Docker-Betrieb. Der vollständige Update-Payload mit Quellcode und Windows-Startdateien liegt im Release-ZIP. Die Dateien `README.txt`, `CHANGELOG.txt` und `TESTBERICHT.txt` sind auch hier im Repository verfügbar.
+## V1.2.0
 
-## V1.1.20
-
-- Der Updater erkennt versionierte Release-ZIPs, zum Beispiel `LOOTVAULT_UPDATE_v1.1.20.zip`, und ordnet sie dem gleichnamigen GitHub-Tag zu.
-- Downloadfortschritt zeigt den tatsächlichen Asset-Dateinamen an.
-- Ältere Releases mit `LOOTVAULT_UPDATE.zip` bleiben kompatibel.
-- Für den einmaligen Umstieg müssen im Release v1.1.20 beide Assetnamen mit identischem ZIP-Inhalt liegen. Ab v1.1.21 reicht der versionierte Dateiname.
-
-## V1.1.16
-
-- Diagnose-Center für Server, Datenbank, Speicherplatz, Abhängigkeiten, Ollama und Sicherungsstatus.
-- Externe tägliche und manuelle SQLite-Sicherungen inklusive Produktfotos.
-- Diagnoseantworten enthalten keine Passwörter oder Token; Produktfotos werden nicht übertragen.
-- Revisionsgestützter Katalogcache und begrenzter Thumbnailcache.
-- OBS-Akzentfarbe und Anzeigedauer.
+- Vollständig überarbeitete Navigation und responsives Layout für Desktop und Mobilgeräte.
+- Inventargegenstände lassen sich in **Behalten**, **Giveaway**, **Nicht mehr vorhanden** und **Wunschliste** einsortieren und filtern.
+- Vorhandene Datensätze werden beim ersten Start automatisch aus Status und Bestand übernommen.
+- RGB- und Designeinstellungen bleiben erhalten.
+- Lokale KI, EAN-Onlineabfrage und Fernzugriff über ein privates Tailscale-Netz bleiben optional.
 
 ## Installation und Daten
 
-Das ZIP in den LOOTVAULT-Programmordner entpacken und vorhandene Programmdateien ersetzen. Persönliche Dateien wie `lootvault.db`, `login.secret`, `update_channel.json`, `CONFIG_LOOTVAULT.bat`, `.env` sowie `backups/` nicht löschen. Für Updates wird eine Sicherung verlangt; externe Datenordner separat sichern.
+Das Update-ZIP in den bestehenden LOOTVAULT-Programmordner entpacken und Programmdateien ersetzen. Persönliche Daten wie `lootvault.db`, `login.secret`, `update_channel.json`, `CONFIG_LOOTVAULT.bat`, `.env` sowie `backups/` nicht überschreiben oder löschen. Vor Updates ist eine Datensicherung erforderlich.
 
 ## Prüfung und bekannte Grenzen
 
-Die Tests und ihre Abdeckung stehen in [TESTBERICHT.txt](TESTBERICHT.txt). Für die neue Updater-Änderung in V1.1.20 ist noch kein Laufzeittest durchgeführt. Linux-API- und Syntaxprüfungen sowie die Installation mit dem vorherigen Updater sind bestanden. Windows-EXE/WebView2, reales NAS-/USB-Ziel, Ollama, DroidCam und OBS wurden nicht praktisch geprüft.
+Der aktuelle Testumfang und offene Plattformprüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt). Windows-EXE/WebView2, reale Kamera- und OBS-Hardware, Fernzugriff im echten Tailnet sowie GitHub-Live-Update müssen auf Zielgeräten geprüft werden.
+
+Das Workflow ".github/workflows/release.yml" baut Windows-Launcher und das versionierte Update-ZIP automatisch, sobald ein passender Tag (z. B. `v1.2.0`) gepusht wird. Tag und `VERSION.txt` müssen übereinstimmen. Der Workflow veröffentlicht das ZIP als GitHub-Release-Asset.
 
 **xDScSimon × AXIOM** · Your Loot. Your Rules.
