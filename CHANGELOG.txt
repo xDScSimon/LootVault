@@ -38,3 +38,11 @@
 1.1.15 Smart Camera: stationärer Scan, Produkt- und Zusatzfotos, optionaler OBS-Fotoversand vor Speicherung, separate OBS-Browserquelle, native Icon-Ressource.
 
 1.1.16 Diagnose-Center, externe SQLite-Sicherungen, Dashboard, begrenzter Thumbnailcache und Revisions-Katalogcache, OBS-Akzent/Anzeigedauer.
+
+1.1.17 OBS-Setup mit getrennten Browserquellen, LAN-/Tailscale-Adresse, gespeicherter Akzentfarbe und Anzeigedauer. Inventar-Vorschau und Wiederholungsversuche bei hängenden Overlay-Anfragen.
+
+1.1.18 Lokalbetrieb standardmäßig aktiviert. Websuche und Foto-KI im Lokalbetrieb gesperrt. Einstellungen klarer gegliedert.
+
+1.1.19 EAN-Onlineabfrage getrennt vom Lokalmodus. Standardmäßig aktiv; ausschließlich der Barcode wird an Open Products Facts übertragen.
+
+1.1.20 Update-Center erkennt versionierte GitHub-Assets wie LOOTVAULT_UPDATE_v1.1.20.zip, ordnet die ZIP dem Release-Tag zu und zeigt den tatsächlichen Dateinamen an. Alte Releases bleiben kompatibel. Für den Übergang müssen im Release v1.1.20 beide Assetnamen mit identischem Inhalt angehängt werden.
