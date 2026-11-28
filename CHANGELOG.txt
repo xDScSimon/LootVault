@@ -83,3 +83,6 @@
        Behalten, Nicht mehr vorhanden und Wunschliste stehen ohne Öffnen des
        Bearbeitungsformulars zur Verfügung. Bestandsänderungen werden vor
        kritischen Wechseln bestätigt und mit Versionsprüfung gespeichert.
+
+1.2.4 Versionsanzeige im Fenstertitel, in der Oberfläche und in der API
+       auf den Release-Stand angeglichen.
