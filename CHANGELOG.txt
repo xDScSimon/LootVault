@@ -70,3 +70,8 @@
        klarere Hierarchie und optimierte Einstellungen. Themes, RGB, Privat-
        modus, Fernzugriff, lokale KI und OBS bleiben erhalten. Inventarbereiche
        Behalten/Giveaway/Nicht mehr vorhanden/Wunschliste mit Migration und Filter.
+
+1.2.1 Updatepaket korrigiert: Markdown-Dokumente werden nicht mehr ins
+       Installations-ZIP aufgenommen. Dadurch blockiert die Updater-Allowlist
+       das Gesamtupdate nicht mehr. OBS-Setup, Link und Inventar-Overlay aus
+       dem 1.2.0-Quellstand kommen mit dem vollständigen Paket auf das System.
