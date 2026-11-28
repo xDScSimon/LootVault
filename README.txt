@@ -1,4 +1,4 @@
-LOOTVAULT 1.2.3 – Fernzugriff, lokale KI und GUI
+LOOTVAULT 1.2.4 – Fernzugriff, lokale KI und GUI
 ============================================================
 xDScSimon × AXIOM / ChatGPT – Development Division
 Your Loot. Your Rules.
