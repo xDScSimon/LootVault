@@ -1,4 +1,4 @@
-LOOTVAULT 1.2.2 – Fernzugriff, lokale KI und GUI
+LOOTVAULT 1.2.3 – Fernzugriff, lokale KI und GUI
 ============================================================
 xDScSimon × AXIOM / ChatGPT – Development Division
 Your Loot. Your Rules.
@@ -180,6 +180,7 @@ Liste und Galerie umschaltbar, Fotos vergrößerbar, bis zu vier Fotos pro
 Artikel, Lagerort, Zustand, Kategorien, Duplikaterkennung, Wunschliste,
 Boxenarchiv, Statistiken, Achievements, Papierkorb und PDF über Druckdialog.
 Bestandsstatus pro Position: Noch vorhanden / Nicht mehr vorhanden.
+Der Inventarbereich lässt sich direkt auf jeder Artikelkarte über „Direkt zuordnen“ ändern. Giveaway bleibt im aktiven Bestand; Wunschliste und „Nicht mehr vorhanden“ zählen nicht dazu. Rückkehr in „Behalten“ nimmt den Artikel wieder in den aktiven Bestand auf.
 Archivierte Artikel behalten Bilder und historischen Wert; zählen nicht
 zum aktuellen Bestand. Der Schalter betrifft alle Stücke einer Position;
 für Teilabgänge die Anzahl ändern oder eine separate Position erfassen.
