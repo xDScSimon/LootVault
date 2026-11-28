@@ -43,6 +43,7 @@ jobs:
           [IO.File]::WriteAllBytes((Join-Path $stage "LOOTVAULT.ico"), [Convert]::FromBase64String((Get-Content build-assets/LOOTVAULT.ico.b64 -Raw)))
           [IO.File]::WriteAllBytes((Join-Path $stage "icon.png"), [Convert]::FromBase64String((Get-Content build-assets/icon.png.b64 -Raw)))
           $files = git ls-files | Where-Object {
+            $_ -notmatch '^build-assets/' -and
             $_ -notmatch '^\.github/' -and
             $_ -notmatch '^LOOTVAULT(_UPDATER)?\.exe$' -and
             $_ -notmatch '(^|/)\.env$' -and
