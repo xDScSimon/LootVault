@@ -13,7 +13,7 @@ jobs:
   build-release:
     runs-on: windows-latest
     steps:
-      - name: Check out tagged source
+      - name: Check out main branch
         uses: actions/checkout@v4
 
       - name: Check version and avoid duplicate releases
@@ -21,7 +21,7 @@ jobs:
         shell: pwsh
         run: |
           $version = (Get-Content VERSION.txt -Raw).Trim()
-          if ($version -notmatch '^\\d+\\.\\d+\\.\\d+$') {
+          if ($version -notmatch '^\d+\.\d+\.\d+$') {
             throw "VERSION.txt must use MAJOR.MINOR.PATCH"
           }
           $tag = "v$version"
