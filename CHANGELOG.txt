@@ -39,10 +39,34 @@
 
 1.1.16 Diagnose-Center, externe SQLite-Sicherungen, Dashboard, begrenzter Thumbnailcache und Revisions-Katalogcache, OBS-Akzent/Anzeigedauer.
 
-1.1.17 OBS-Setup mit getrennten Browserquellen, LAN-/Tailscale-Adresse, gespeicherter Akzentfarbe und Anzeigedauer. Inventar-Vorschau und Wiederholungsversuche bei hängenden Overlay-Anfragen.
+1.1.17 OBS-Setup mit getrennten Browserquellen, LAN-/Tailscale-Adresse, gespeicherter Akzentfarbe und Anzeigedauer sowie Inventar-Vorschau.
+       Ungültige Zusatzfotodaten blockieren den Katalog nicht mehr.
+       Inventar-Overlay versucht hängende Anfragen erneut. Der Updater meldet
+       offene Dateien bei unvollständigem Rollback und setzt übrige Dateien zurück.
 
-1.1.18 Lokalbetrieb standardmäßig aktiviert. Websuche und Foto-KI im Lokalbetrieb gesperrt. Einstellungen klarer gegliedert.
+1.1.18 Lokalbetrieb standardmäßig aktiviert. Websuche und Foto-KI im Lokalbetrieb gesperrt. Einstellungen benennen Aufgabenbereiche klarer.
 
-1.1.19 EAN-Onlineabfrage getrennt vom Lokalmodus. Standardmäßig aktiv; ausschließlich der Barcode wird an Open Products Facts übertragen.
+1.1.19 EAN-Onlineabfrage getrennt vom Lokalmodus. Standardmäßig aktiv,
+       überträgt ausschließlich den Barcode an Open Products Facts.
+1.1.20 Update-Center erkennt versionierte GitHub-Assets (zum Beispiel
+       LOOTVAULT_UPDATE_v1.1.20.zip), ordnet die ZIP dem Release-Tag zu und
+       zeigt den tatsächlichen Dateinamen beim Download an. Alte Releases mit
+       LOOTVAULT_UPDATE.zip bleiben kompatibel; beim Umstieg auf V1.1.20
+       müssen beide Assetnamen mit identischem Inhalt veröffentlicht werden.
+1.1.21 Anmeldesperre bereinigt abgelaufene IP-Einträge, ist threadsicher und
+       begrenzt den Speicherbedarf bei vielen wechselnden Clientadressen.
+1.1.22 Hauptnavigation zeigt den aktiven Filter; Artikelerfassung in klar
+       benannte Schritte gegliedert; Live-Scanner und Zusatzdaten einklappbar.
+       Backups gruppiert, Update-/Privatmodus-Schalter ausgerichtet und
+       OBS-Einrichtung nummeriert und mit klaren Übernahmehinweisen versehen.
 
-1.1.20 Update-Center erkennt versionierte GitHub-Assets wie LOOTVAULT_UPDATE_v1.1.20.zip, ordnet die ZIP dem Release-Tag zu und zeigt den tatsächlichen Dateinamen an. Alte Releases bleiben kompatibel. Für den Übergang müssen im Release v1.1.20 beide Assetnamen mit identischem Inhalt angehängt werden.
+1.1.23 Server bindet lokal standardmäßig nur an 127.0.0.1. Docker setzt den
+       Container-Host explizit. Neuer GUI-Bereich für privaten Tailscale-
+       Fernzugriff und optionale lokale Ollama-KI samt Statusprüfung.
+       Proxy-HTTPS von localhost wird für sichere Login-Cookies erkannt.
+
+1.2.0 Vollständiges Vault-Control-Redesign: linke Navigation auf großen
+       Bildschirmen, mobile Navigationsleiste, neue Karten-/Abstandslogik,
+       klarere Hierarchie und optimierte Einstellungen. Themes, RGB, Privat-
+       modus, Fernzugriff, lokale KI und OBS bleiben erhalten. Inventarbereiche
+       Behalten/Giveaway/Nicht mehr vorhanden/Wunschliste mit Migration und Filter.
