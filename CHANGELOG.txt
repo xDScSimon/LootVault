@@ -78,3 +78,8 @@
 
 1.2.2 Versionsanzeige in Fenstertitel, Kopfbereich, Fußzeile und API an
        VERSION.txt angeglichen.
+
+1.2.3 Inventar-Karten: Bereich direkt per Schnellwahl ändern. Giveaway,
+       Behalten, Nicht mehr vorhanden und Wunschliste stehen ohne Öffnen des
+       Bearbeitungsformulars zur Verfügung. Bestandsänderungen werden vor
+       kritischen Wechseln bestätigt und mit Versionsprüfung gespeichert.
