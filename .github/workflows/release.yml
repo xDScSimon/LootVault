@@ -67,6 +67,30 @@ jobs:
             New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
             Copy-Item -LiteralPath $file -Destination $destination -Force
           }
+          $releaseVersion = (Get-Content VERSION.txt -Raw).Trim()
+          $htmlPath = Join-Path $stage "index.html"
+          $html = [IO.File]::ReadAllText($htmlPath)
+          $htmlPatterns = @(
+            '(?<=LOOTVAULT V)\d+\.\d+\.\d+',
+            '(?<=COLLECTION SYSTEM / V)\d+\.\d+\.\d+',
+            '(?<=LOOTVAULT )\d+\.\d+\.\d+(?= · Inventarbereiche)',
+            '(?<=<p>V)\d+\.\d+\.\d+(?= – Versionierte Updatepakete)'
+          )
+          foreach ($pattern in $htmlPatterns) {
+            if ([regex]::Matches($html, $pattern).Count -ne 1) {
+              throw "Expected exactly one UI version marker for pattern $pattern"
+            }
+            $html = [regex]::Replace($html, $pattern, $releaseVersion)
+          }
+          [IO.File]::WriteAllText($htmlPath, $html, [Text.UTF8Encoding]::new($false))
+          $appPath = Join-Path $stage "app.py"
+          $app = [IO.File]::ReadAllText($appPath)
+          $apiPattern = "version='\d+\.\d+\.\d+'"
+          if ([regex]::Matches($app, $apiPattern).Count -ne 1) {
+            throw "Expected exactly one API version marker"
+          }
+          $app = [regex]::Replace($app, $apiPattern, "version='$releaseVersion'")
+          [IO.File]::WriteAllText($appPath, $app, [Text.UTF8Encoding]::new($false))
           Copy-Item LOOTVAULT.exe, LOOTVAULT_UPDATER.exe -Destination $stage
           $archive = "LOOTVAULT_UPDATE_v$((Get-Content VERSION.txt -Raw).Trim()).zip"
           Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -CompressionLevel Optimal
