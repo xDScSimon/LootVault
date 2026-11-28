@@ -347,6 +347,28 @@ def change_stock(id:int,body:StockChange,request:Request):
   group=('Giveaway' if status=='Giveaway' else 'Wunschliste' if status=='Wunschliste' else 'Behalten') if body.in_stock else ('Wunschliste' if status=='Wunschliste' else 'Nicht mehr vorhanden')
   c.execute('UPDATE items SET in_stock=?,status=?,inventory_group=? WHERE id=?',(int(body.in_stock),status,group,id))
  return {'ok':True}
+@app.patch('/api/items/{id}/group')
+async def change_inventory_group(id:int,request:Request):
+ try:
+  payload=await request.json()
+ except Exception: raise HTTPException(422,'Ungültige Zuordnung.')
+ group=payload.get('inventory_group') if isinstance(payload,dict) else None
+ allowed=('Behalten','Giveaway','Nicht mehr vorhanden','Wunschliste')
+ if group not in allowed: raise HTTPException(422,'Ungültiger Inventarbereich.')
+ with connect() as c:
+  c.execute('BEGIN IMMEDIATE')
+  row=c.execute('SELECT * FROM items WHERE id=? AND deleted=0',(id,)).fetchone()
+  if row is None: raise HTTPException(404,'Artikel wurde gelöscht.')
+  if request.headers.get('if-match')!=row_version(row): raise HTTPException(409,'Artikel wurde auf einem anderen Gerät geändert. Bitte erneut prüfen.')
+  status=row['status']; in_stock=bool(row['in_stock'])
+  if group=='Giveaway': status='Giveaway'; in_stock=True
+  elif group=='Wunschliste': status='Wunschliste'; in_stock=False
+  elif group=='Nicht mehr vorhanden': in_stock=False
+  else:
+   if status in ('Giveaway','Verschenkt','Verkauft','Wunschliste'): status='Sammlung'
+   in_stock=True
+  c.execute('UPDATE items SET inventory_group=?,status=?,in_stock=? WHERE id=?',(group,status,int(in_stock),id))
+ return {'ok':True}
 @app.delete('/api/items/{id}')
 def remove(id:int,request:Request):
  with connect() as c:
