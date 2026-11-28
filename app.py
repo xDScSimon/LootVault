@@ -25,7 +25,7 @@ if not PASSWORD: raise RuntimeError('Vault-Passwort leer. RESET_VAULTPW.bat verw
 KEY=hashlib.sha256(('lootvault-session:'+PASSWORD).encode()).digest()
 INSTANCE=hashlib.sha256(os.path.normcase(str(ROOT)).encode('utf-8')).hexdigest()
 print('LOOTVAULT login: admin | Passwort: '+('aus Umgebungsvariable' if os.environ.get('LOOTVAULT_PASSWORD') else 'siehe '+str(secretfile)),flush=True)
-app=FastAPI(title='LOOTVAULT',version='1.2.0',docs_url=None,redoc_url=None,openapi_url=None)
+app=FastAPI(title='LOOTVAULT',version='1.2.2',docs_url=None,redoc_url=None,openapi_url=None)
 def sign(value): return hmac.new(KEY,value.encode(),hashlib.sha256).hexdigest()
 def valid(token):
  try:
