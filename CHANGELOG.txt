@@ -86,3 +86,7 @@
 
 1.2.4 Versionsanzeige im Fenstertitel, in der Oberfläche und in der API
        auf den Release-Stand angeglichen.
+
+1.2.5 Release-Build übernimmt die Versionsnummer aus VERSION.txt automatisch
+       in Fenstertitel, Kopfbereich, Fußzeile und API-Metadaten. Der Build
+       bricht ab, falls eine erwartete Versionsstelle fehlt oder doppelt ist.
