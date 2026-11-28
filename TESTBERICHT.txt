@@ -17,3 +17,9 @@ Unabhängige Wiederholungsprüfung, 28.11.2026 (Linux, temporäre Testdaten):
 - Externe manuelle SQLite-Sicherung einschließlich Fotodaten geprüft; Integritätsprüfung „ok“. Wiederholter Tageslauf erzeugte keine zweite Tagesdatei. Ungültiges Ziel im internen Datenordner wurde abgelehnt.
 - Vorheriger gespeicherter Updater: finalisiertes V1.1.16-ZIP validiert und in temporärem Installationsordner installiert. Inventardatenbank, Testfoto, Passwortdatei sowie Update- und Datenordnerkonfiguration blieben in den Sicherungen erhalten.
 - Veröffentlichungshinweis: Windows-EXE/WebView2, echtes NAS-/USB-Ziel, Ollama, DroidCam und OBS wurden in dieser Wiederholungsprüfung nicht ausgeführt.
+
+
+V1.1.20 Release-Vorbereitung, 28.11.2026:
+- Updater wurde um versionierte GitHub-Assets und einen Legacy-Fallback ergänzt.
+- Für diese Änderung wurde noch kein Laufzeittest durchgeführt.
+- Windows/WebView2, Download über den älteren Updater und Installation müssen auf Zielgeräten geprüft werden.
