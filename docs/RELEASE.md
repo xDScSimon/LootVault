@@ -4,4 +4,4 @@ Die Vault startet im Inventar. Über die fünf Bereichsfilter findest du Behalte
 
 Erfassung, Auswertung und OBS-Setup sind über die Kopfleiste erreichbar. Die Anmeldung und die mobile Ansicht sind neu gestaltet. Deine vorhandenen Artikel und gerätebezogenen Theme- und RGB-Einstellungen werden übernommen.
 
-**Update von v1.4.x** – Öffne in der Vault Einstellungen → System → Software-Updates und suche nach dem Update. Für Erstinstallationen und den Wechsel von v1.3.x gilt die [Installationsanleitung](https://github.com/xDScSimon/LootVault/blob/v1.5.0/README.txt).
+**Update von v1.4.x** – Öffne in der Vault Einstellungen → Systemverwaltung → Software-Updates und suche nach dem Update. Für Erstinstallationen und den Wechsel von v1.3.x gilt die [Installationsanleitung](https://github.com/xDScSimon/LootVault/blob/v1.5.0/README.txt).

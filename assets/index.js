@@ -30,7 +30,7 @@ let data = [],
   editVersion = "",
   photo = "",
   revision = -1,
-  viewMode = "gallery",
+  viewMode = "list",
   detailId = null;
 const fields = [
   "month",
@@ -366,29 +366,20 @@ function setScreen(name) {
   $("pageTitle").textContent = titles[name] || "LOOTVAULT";
 }
 function catalogEntry(x) {
-  const title=esc(x.name), id=x.id, group=x.inventory_group || "Behalten";
-  const picture=x.photo_key ? `<img loading="lazy" alt="" src="/api/items/${id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-missing-image="remove">` : "";
-  const opts=inventoryGroups.map(g=>`<option${g===group?" selected":""}>${esc(g)}</option>`).join("");
+  const title = esc(x.name);
+  const id = x.id;
+  const group = x.inventory_group || "Behalten";
+  const picture = x.photo_key ? `<img loading="lazy" alt="" src="/api/items/${id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-missing-image="remove">` : "";
+  const opts = inventoryGroups.map(name =>
+    `<option${name === group ? " selected" : ""}>${esc(name)}</option>`
+  ).join("");
   return `<article class="entry"><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
     <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span></div>
-    <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price==null?"Wert offen":eur(x.price*x.qty)}</small></div>
+    <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
     <label class="entry-group"><span>Inventarbereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
 }
 function render() {
   dashboardRender();
-  $("showInventory").setAttribute(
-    "aria-pressed",
-    String(
-      !$("filterStatus").value &&
-        !$("filterGroup").value &&
-        !$("filterStock").value &&
-        !$("filterMonth").value,
-    ),
-  );
-  $("showGiveaways").setAttribute(
-    "aria-pressed",
-    String($("filterGroup").value === "Giveaway"),
-  );
   let months = [
       ...new Set(
         data.filter((x) => x.status !== "Wunschliste").map((x) => x.month),
@@ -404,12 +395,13 @@ function render() {
   ]);
   let active = data.filter((x) => !!x.in_stock),
     sum = (a) => a.reduce((s, x) => s + x.qty, 0);
+  const knownValue = eur(active.reduce((total, item) => total + item.qty * (item.price ?? 0), 0));
   $("stats").innerHTML = [
     ["Box-Monate", months.length],
     ["Artikel im Bestand", sum(active)],
     [
       "Bekannter Bestandswert",
-      eur(active.reduce((s, x) => s + x.qty * (x.price ?? 0), 0)),
+      knownValue,
     ],
     ["Giveaway-Pool", sum(active.filter((x) => x.status === "Giveaway"))],
   ]
@@ -439,16 +431,20 @@ function render() {
           .includes(q),
     );
 
-  $("shelfTitle").textContent = sum(active).toLocaleString("de-DE") + (sum(active) === 1 ? " Stück im Bestand" : " Stück im Bestand");
-  $("shelfCaption").textContent = data.length ? eur(active.reduce((s,x)=>s+x.qty*(x.price??0),0))+" bekannter Bestandswert" : "Erfasse deinen ersten Artikel, um die Sammlung zu starten.";
-  for(const tab of document.querySelectorAll("[data-group-tab]")){
-    const g=tab.dataset.groupTab;
-    tab.setAttribute("aria-pressed", String($("filterGroup").value===g));
-    tab.querySelector("b").textContent=String(g ? data.filter(x=>x.inventory_group===g).length : data.length);
+  $("shelfTitle").textContent = sum(active).toLocaleString("de-DE") + " Stück im Bestand";
+  $("shelfCaption").textContent = data.length
+    ? knownValue + " bekannter Bestandswert"
+    : "Erfasse deinen ersten Artikel, um die Sammlung zu starten.";
+  for (const tab of document.querySelectorAll("[data-group-tab]")) {
+    const group = tab.dataset.groupTab;
+    tab.setAttribute("aria-pressed", String($("filterGroup").value === group));
+    tab.querySelector("b").textContent = group
+      ? data.filter(item => item.inventory_group === group).length
+      : data.length;
   }
-  $("count").textContent = f.length+" Positionen · "+sum(f)+" Stück";
-  $("list").className = viewMode==="gallery" ? "gallery" : "register";
-  $("list").innerHTML=f.map(catalogEntry).join("") || (data.length
+  $("count").textContent = f.length + (f.length === 1 ? " Position · " : " Positionen · ") + sum(f) + " Stück";
+  $("list").className = viewMode === "gallery" ? "gallery" : "register";
+  $("list").innerHTML = f.map(catalogEntry).join("") || (data.length
     ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
     : '<div class="blank"><h2>Dein Inventar ist leer</h2><button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></div>');
   let counts = months.map((m) => [
@@ -2018,7 +2014,7 @@ function renderDetail() {
     $("detailDialog").close();
     return;
   }
-  $("detailTrash").dataset.id=String(x.id);
+  $("detailTrash").dataset.id = String(x.id);
   let content = $("detailContent");
   if (content.dataset.version === x.version) return;
   content.dataset.version = x.version;
@@ -2880,19 +2876,19 @@ document.addEventListener("click", async (e) => {
   }
 });
 
-document.querySelectorAll("[data-group-tab]").forEach(tab=>{
-  tab.addEventListener("click",()=>{
-    $("filterGroup").value=tab.dataset.groupTab;
+document.querySelectorAll("[data-group-tab]").forEach(tab => {
+  tab.addEventListener("click", () => {
+    $("filterGroup").value = tab.dataset.groupTab;
     render();
   });
 });
-$("detailTrash").addEventListener("click",async()=>{
-  const id=Number($("detailTrash").dataset.id);
-  if(Number.isSafeInteger(id)) await del(id);
+$("detailTrash").addEventListener("click", async () => {
+  const id = Number($("detailTrash").dataset.id);
+  if (Number.isSafeInteger(id)) await del(id);
 });
-document.addEventListener("click",event=>{
-  for(const menu of document.querySelectorAll(".account-menu[open],.filter-menu[open]")){
-    if(!menu.contains(event.target)) menu.open=false;
+document.addEventListener("click", event => {
+  for (const menu of document.querySelectorAll(".account-menu[open], .filter-menu[open]")) {
+    if (!menu.contains(event.target)) menu.open = false;
   }
 });
 setScreen("inventory");

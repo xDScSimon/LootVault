@@ -1,7 +1,7 @@
 LOOTVAULT {{VERSION}} • Installation und Betrieb
 
 Update von 1.4.x
-In Einstellungen > System die Software-Updates öffnen und nach Updates suchen.
+In Einstellungen > Systemverwaltung die Software-Updates öffnen und nach Updates suchen.
 Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
 
 Erstinstallation und Wechsel von 1.3.x
@@ -44,7 +44,7 @@ Fotos und Vorschaubilder liegen in lootvault.db. Beim ersten Start mit Altdaten
 entsteht vorher ein geprüftes SQLite-Backup. Plane freien Platz für Datenbank,
 Sicherung und Migration ein. Bei einem defekten Foto nennt das Startprotokoll
 die Artikel-ID. Die ursprüngliche Tabelle bleibt erhalten.
-Unter Einstellungen > System kannst du JSON mit Fotos herunterladen und einspielen.
+Unter Einstellungen > Systemverwaltung kannst du JSON mit Fotos herunterladen und einspielen.
 Die Wiederherstellung ersetzt nach Validierung und Sicherung den Bestand. Die
 Anmeldung bleibt getrennt. Im Papierkorb lassen sich einzelne Artikel zurückholen
 oder nach Bestätigung endgültig löschen. Tägliche Sicherungen bleiben 14 Tage

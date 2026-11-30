@@ -29,6 +29,20 @@ jobs:
         run: |
           python -m pip install playwright
           python tools/browser_check.py
+      - name: Export sample screenshots for the design review
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        run: |
+          python - <<'PY'
+          import base64, io
+          from pathlib import Path
+          from PIL import Image
+          for p in sorted(Path('artifacts/gui').glob('*.png')):
+              output = io.BytesIO()
+              Image.open(p).convert('RGB').save(output, 'WEBP', quality=82)
+              payload = base64.b64encode(output.getvalue()).decode()
+              for start in range(0, len(payload), 2048):
+                  print('GUI_PREVIEW_' + p.stem + '=' + payload[start:start+2048])
+          PY
       - name: Save desktop and mobile previews
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         uses: actions/upload-artifact@v4

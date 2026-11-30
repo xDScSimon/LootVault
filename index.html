@@ -1,29 +1,241 @@
 <!doctype html>
-<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#181724"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><title>LootVault · Inventar</title><link rel="stylesheet" href="/assets/index.css"></head>
-<body><a class="skip" href="#workspace">Zum Inhalt</a><div id="creatorWatermark" aria-hidden="true" style="background-image:url(/assets/brand-465eef7a1c.webp)" hidden></div>
-<header class="mast"><div class="mast-inner"><a href="/" class="wordmark" aria-label="LootVault Startseite"><i aria-hidden="true"></i>LootVault</a>
-<nav class="main-nav" aria-label="Hauptnavigation"><button id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">Inventar</button><button id="navOverview" data-screen="overview" data-screen-link="overview">Auswertung</button><button id="obsSetup" aria-haspopup="dialog">OBS-Studio</button></nav>
-<div class="account"><button id="settingsOpen" aria-haspopup="dialog">Einstellungen</button><details class="account-menu"><summary aria-label="Konto und Synchronisation">Konto</summary><div><strong id="syncStatus" role="status">Verbindung wird geprüft …</strong><small id="lastSyncTime"></small><button id="syncNow">Jetzt synchronisieren</button><button id="syncToggle">Live-Sync</button><button id="passwordChange">Passwort ändern</button><button id="logout">Abmelden</button></div></details></div></div></header>
-<main id="workspace" tabindex="-1"><div class="titlebar"><h1 id="pageTitle" tabindex="-1">Mein Inventar</h1><button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">＋ Artikel erfassen</button></div>
-<section id="screen-inventory" aria-label="Inventar"><div class="shelf"><div class="shelf-text"><span class="overline">Sammlung</span><strong id="shelfTitle">Deine Vault</strong><span id="shelfCaption" class="shelf-caption">Bestand wird geladen …</span></div><div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
-<nav class="groups" aria-label="Inventarbereiche"><button data-group-tab="" aria-pressed="true">Alle <b>0</b></button><button data-group-tab="Behalten" aria-pressed="false">Behalten <b>0</b></button><button id="showGiveaways" data-group-tab="Giveaway" aria-pressed="false">Giveaway <b>0</b></button><button data-group-tab="Wunschliste" aria-pressed="false">Wunschliste <b>0</b></button><button data-group-tab="Nicht mehr vorhanden" aria-pressed="false">Nicht mehr vorhanden <b>0</b></button></nav>
-<div class="toolbar"><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" aria-label="Inventar durchsuchen" placeholder="Artikel, Franchise oder EAN suchen"></label><details class="filter-menu"><summary>Filter</summary><div><select
-              id="filterMonth"
-              aria-label="Nach Box-Monat filtern"
-            ></select
-            ><select
-              id="filterStatus"
-              aria-label="Nach Verwendungsstatus filtern"
-            ></select
-            ><select id="filterStock" aria-label="Bestandsfilter">
-              <option value="">Alle (inkl. Archiv)</option>
-              <option value="1">Noch vorhanden</option>
-              <option value="0">Nicht mehr vorhanden</option>
-            </select>
-</div></details><div class="view-switch"><button id="listMode" aria-pressed="true">Register</button><button id="galleryMode" aria-pressed="false">Galerie</button></div></div>
-<select hidden id="filterGroup" aria-label="Aktiver Inventarbereich"><option value="">Alle</option><option value="Behalten">Behalten</option><option value="Giveaway">Giveaway</option><option value="Wunschliste">Wunschliste</option><option value="Nicht mehr vorhanden">Nicht mehr vorhanden</option></select><div class="list-line"><span id="count" role="status"></span><button class="text-btn" id="collectionTools">Sammlungswerkzeuge</button><a href="/api/export">CSV exportieren</a></div><div id="list"></div></section>
-<section id="screen-overview" aria-label="Auswertung" hidden><div id="stats" class="stats"></div><div class="report-grid"><section><h2>Kategorien</h2><p id="dashboardSummary"></p><div id="dashboardCats"></div></section><section><h2>Zuletzt erfasst</h2><div id="dashboardRecent"></div></section><section><h2>Box-Monate</h2><div id="chart"></div></section></div></section>
-<section id="screen-capture" hidden aria-label="Artikelerfassung"><h2 id="formTitle">Neuer Artikel</h2><form id="form">
+<html lang="de">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#181724">
+    <link rel="icon" href="/favicon.ico">
+    <link rel="manifest" href="/manifest.webmanifest">
+    <link rel="apple-touch-icon" href="/icon.png">
+    <title>
+      LootVault · Inventar
+    </title>
+    <link rel="stylesheet" href="/assets/index.css">
+  </head>
+  <body>
+    <a class="skip" href="#workspace">
+      Zum Inhalt
+    </a>
+    <div id="creatorWatermark" aria-hidden="true" style="background-image:url(/assets/brand-465eef7a1c.webp)" hidden>
+    </div>
+    <header class="mast">
+      <div class="mast-inner">
+        <a href="/" class="wordmark" aria-label="LootVault Startseite">
+          <i aria-hidden="true">
+          </i>
+          LootVault
+        </a>
+        <nav class="main-nav" aria-label="Hauptnavigation">
+          <button id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">
+            Inventar
+          </button>
+          <button id="navOverview" data-screen="overview" data-screen-link="overview">
+            Auswertung
+          </button>
+          <button id="obsSetup" aria-haspopup="dialog">
+            OBS-Studio
+          </button>
+        </nav>
+        <div class="account">
+          <button id="settingsOpen" aria-haspopup="dialog">
+            Einstellungen
+          </button>
+          <details class="account-menu">
+            <summary aria-label="Konto und Synchronisation">
+              Konto
+            </summary>
+            <div>
+              <strong id="syncStatus" role="status">
+                Verbindung wird geprüft …
+              </strong>
+              <small id="lastSyncTime">
+              </small>
+              <button id="syncNow">
+                Jetzt synchronisieren
+              </button>
+              <button id="syncToggle">
+                Live-Sync
+              </button>
+              <button id="passwordChange">
+                Passwort ändern
+              </button>
+              <button id="logout">
+                Abmelden
+              </button>
+            </div>
+          </details>
+        </div>
+      </div>
+    </header>
+    <main id="workspace" tabindex="-1">
+      <div class="titlebar">
+        <h1 id="pageTitle" tabindex="-1">
+          Mein Inventar
+        </h1>
+        <button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">
+          ＋ Artikel erfassen
+        </button>
+      </div>
+      <section id="screen-inventory" aria-label="Inventar">
+        <div class="shelf">
+          <div class="shelf-text">
+            <span class="overline">
+              Sammlung
+            </span>
+            <strong id="shelfTitle">
+              Deine Vault
+            </strong>
+            <span id="shelfCaption" class="shelf-caption">
+              Bestand wird geladen …
+            </span>
+          </div>
+          <div class="spines" aria-hidden="true">
+            <i>
+            </i>
+            <i>
+            </i>
+            <i>
+            </i>
+            <i>
+            </i>
+            <i>
+            </i>
+          </div>
+        </div>
+        <nav class="groups" aria-label="Inventarbereiche">
+          <button data-group-tab="" aria-pressed="true">
+            Alle
+            <b>
+              0
+            </b>
+          </button>
+          <button data-group-tab="Behalten" aria-pressed="false">
+            Behalten
+            <b>
+              0
+            </b>
+          </button>
+          <button id="showGiveaways" data-group-tab="Giveaway" aria-pressed="false">
+            Giveaway
+            <b>
+              0
+            </b>
+          </button>
+          <button data-group-tab="Wunschliste" aria-pressed="false">
+            Wunschliste
+            <b>
+              0
+            </b>
+          </button>
+          <button data-group-tab="Nicht mehr vorhanden" aria-pressed="false">
+            Nicht mehr vorhanden
+            <b>
+              0
+            </b>
+          </button>
+        </nav>
+        <div class="toolbar">
+          <label class="search">
+            <span aria-hidden="true">
+              ⌕
+            </span>
+            <input id="search" type="search" aria-label="Inventar durchsuchen" placeholder="Artikel, Franchise oder EAN suchen">
+          </label>
+          <details class="filter-menu">
+            <summary>
+              Filter
+            </summary>
+            <div>
+              <select id="filterMonth" aria-label="Nach Box-Monat filtern" >
+              </select >
+              <select id="filterStatus" aria-label="Nach Verwendungsstatus filtern" >
+              </select >
+              <select id="filterStock" aria-label="Bestandsfilter">
+                <option value="">
+                  Alle (inkl. Archiv)
+                </option>
+                <option value="1">
+                  Noch vorhanden
+                </option>
+                <option value="0">
+                  Nicht mehr vorhanden
+                </option>
+              </select>
+            </div>
+          </details>
+          <div class="view-switch">
+            <button id="listMode" aria-pressed="true">
+              Register
+            </button>
+            <button id="galleryMode" aria-pressed="false">
+              Galerie
+            </button>
+          </div>
+        </div>
+        <select hidden id="filterGroup" aria-label="Aktiver Inventarbereich">
+          <option value="">
+            Alle
+          </option>
+          <option value="Behalten">
+            Behalten
+          </option>
+          <option value="Giveaway">
+            Giveaway
+          </option>
+          <option value="Wunschliste">
+            Wunschliste
+          </option>
+          <option value="Nicht mehr vorhanden">
+            Nicht mehr vorhanden
+          </option>
+        </select>
+        <div class="list-line">
+          <span id="count" role="status">
+          </span>
+          <button class="text-btn" id="collectionTools">
+            Sammlungswerkzeuge
+          </button>
+          <a href="/api/export">
+            CSV exportieren
+          </a>
+        </div>
+        <div id="list">
+        </div>
+      </section>
+      <section id="screen-overview" aria-label="Auswertung" hidden>
+        <div id="stats" class="stats">
+        </div>
+        <div class="report-grid">
+          <section>
+            <h2>
+              Kategorien
+            </h2>
+            <p id="dashboardSummary">
+            </p>
+            <div id="dashboardCats">
+            </div>
+          </section>
+          <section>
+            <h2>
+              Zuletzt erfasst
+            </h2>
+            <div id="dashboardRecent">
+            </div>
+          </section>
+          <section>
+            <h2>
+              Box-Monate
+            </h2>
+            <div id="chart">
+            </div>
+          </section>
+        </div>
+      </section>
+      <section id="screen-capture" hidden aria-label="Artikelerfassung">
+        <h2 id="formTitle">
+          Neuer Artikel
+        </h2>
+        <form id="form">
               <fieldset class="form-section">
                 <legend>Artikeldaten</legend>
                 <label
