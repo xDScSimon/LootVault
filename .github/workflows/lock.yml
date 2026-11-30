@@ -1,0 +1,37 @@
+name: Refresh Python dependency locks
+on:
+  workflow_dispatch:
+  push:
+    branches: [release/v1.4.0]
+    paths: [requirements/pyproject.toml, .github/workflows/lock.yml]
+permissions:
+  contents: read
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install uv==0.8.22
+      - name: Resolve all supported platforms together
+        working-directory: requirements
+        run: |
+          uv lock
+          uv export --frozen --no-dev --no-header --no-annotate --no-emit-project -o ../requirements.txt > /dev/null
+          uv export --frozen --only-group web --no-header --no-annotate --no-emit-project -o ../requirements-web.txt > /dev/null
+          uv export --frozen --only-group desktop --no-header --no-annotate --no-emit-project -o ../requirements-desktop.txt > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dependency-locks
+          path: requirements*.txt
+      - name: Emit compressed lockfiles for review
+        run: |
+          python - <<'PY'
+          import base64, gzip, pathlib
+          for p in sorted(pathlib.Path(".").glob("requirements*.txt")):
+              data = base64.b64encode(gzip.compress(p.read_bytes(), mtime=0)).decode()
+              for i in range(0, len(data), 2000):
+                  print("LVLOCK", p.name, i, data[i:i+2000])
+          PY
