@@ -1,25 +1,14 @@
-# LOOTVAULT
+# LootVault
 
-**Aktuelle Version: V1.2.0 – überarbeitete Oberfläche und Inventarbereiche**
+Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
-LOOTVAULT verwaltet Sammlungen lokal, mit Weboberfläche, Desktop-Launcher, OBS-Overlay und optionalem Docker-Betrieb.
+## Release für die 1.x-Reihe
 
-## V1.2.0
+GitHub Actions testet Änderungen unter Windows und Linux und baut beide Windows-Launcher aus dem Go-Quelltext. Für eine neue Version bereitet der Workflow auf main einen GitHub-Release als Entwurf vor. Der bisherige öffentliche Release bleibt bis zur geprüften Freigabe aktuell.
 
-- Vollständig überarbeitete Navigation und responsives Layout für Desktop und Mobilgeräte.
-- Inventargegenstände lassen sich in **Behalten**, **Giveaway**, **Nicht mehr vorhanden** und **Wunschliste** einsortieren und filtern.
-- Vorhandene Datensätze werden beim ersten Start automatisch aus Status und Bestand übernommen.
-- RGB- und Designeinstellungen bleiben erhalten.
-- Lokale KI, EAN-Onlineabfrage und Fernzugriff über ein privates Tailscale-Netz bleiben optional.
+1. Im erfolgreichen Workflow **LootVault CI and release** das Artefakt **windows-package** herunterladen und entpacken. Die SHA-256 der inneren ZIP steht in der Zusammenfassung des Builds.
+2. Auf dem eigenen Windows-PC im entpackten Artefakt **RELEASE_SIGNIEREN.bat** ausführen und die SHA-256 des Builds eingeben. Die mitgelieferte ZIP wird automatisch ausgewählt. Beim ersten Mal erzeugt OpenSSH einen Ed25519-Schlüssel in deinem Benutzerordner. Eine Passphrase festlegen und den privaten Schlüssel separat sichern.
+3. Aus dem erzeugten Ordner **release-freigabe** nur **release-trust.pub** ins Projektstammverzeichnis und **vVERSION.sig** nach **release-approvals/** übernehmen. Beide öffentlichen Dateien gemeinsam auf main einchecken. Der private Schlüssel verbleibt auf dem Signierrechner.
+4. Der Workflow baut erneut, verifiziert die Freigabe gegen die tatsächlich erzeugte ZIP und veröffentlicht ZIP und Signatur gemeinsam. Bei geänderten Paketbytes ist eine neue Freigabe erforderlich. Den öffentlichen Schlüssel für die Erstinstallation zusätzlich über einen unabhängigen Kanal bestätigen.
 
-## Installation und Daten
-
-Das Update-ZIP in den bestehenden LOOTVAULT-Programmordner entpacken und Programmdateien ersetzen. Persönliche Daten wie `lootvault.db`, `login.secret`, `update_channel.json`, `CONFIG_LOOTVAULT.bat`, `.env` sowie `backups/` nicht überschreiben oder löschen. Vor Updates ist eine Datensicherung erforderlich.
-
-## Prüfung und bekannte Grenzen
-
-Der aktuelle Testumfang und offene Plattformprüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt). Windows-EXE/WebView2, reale Kamera- und OBS-Hardware, Fernzugriff im echten Tailnet sowie GitHub-Live-Update müssen auf Zielgeräten geprüft werden.
-
-Das Workflow ".github/workflows/release.yml" baut Windows-Launcher und das versionierte Update-ZIP automatisch, sobald ein passender Tag (z. B. `v1.2.0`) gepusht wird. Tag und `VERSION.txt` müssen übereinstimmen. Der Workflow veröffentlicht das ZIP als GitHub-Release-Asset.
-
-**xDScSimon × AXIOM** · Your Loot. Your Rules.
+Die Versionsquelle ist VERSION.txt. Nach Änderungen an der [Anleitungsvorlage](docs/README.template.txt) oder dem Changelog die README mit `python tools/build_release.py --write-readme` aktualisieren. Die Prüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt).

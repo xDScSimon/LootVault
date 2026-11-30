@@ -1,5 +1,7 @@
 """Best-effort keyless search. Search snippets are untrusted and may be stale."""
 import re
+from pathlib import Path
+VERSION = (Path(__file__).parent / 'VERSION.txt').read_text(encoding='utf-8-sig').strip()
 import json, logging, urllib.request, urllib.error
 from urllib.parse import urlencode
 from concurrent.futures import ThreadPoolExecutor
@@ -28,7 +30,7 @@ def provider_rows(query, backend):
   return client.text(query,region='de-de',safesearch='moderate',max_results=6,backend=backend)
 
 def upc_rows(code):
- req=urllib.request.Request('https://api.upcitemdb.com/prod/trial/lookup?'+urlencode({'upc':code}),headers={'Accept':'application/json','User-Agent':'LootVault/2.1.6'})
+ req=urllib.request.Request('https://api.upcitemdb.com/prod/trial/lookup?'+urlencode({'upc':code}),headers={'Accept':'application/json','User-Agent':f'LootVault/{VERSION}'})
  try:
   with urllib.request.urlopen(req,timeout=10) as response: data=json.loads(response.read(2_000_000))
  except urllib.error.HTTPError as e:

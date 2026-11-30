@@ -20,7 +20,14 @@ def main():
     print('Python: '+sys.version.split()[0],flush=True)
     for module in ('fastapi','uvicorn','PIL','zxingcpp','ddgs','webview','pystray'):
         check(module,lambda m=module: 'OK' if importlib.import_module(m) else 'FEHLER')
+    from reset_password import auth_store
+    store = auth_store()
+    if not store.database.exists() or store.privacy()['local']:
+        print('Privatmodus aktiv. Diagnose nur lokal durchgeführt.')
+        return
     check('Ollama',ollama)
+    if not store.privacy()['ean_online']:
+        return
     code=input('EAN fuer Online-Test (Enter = 5054903896081): ').strip() or '5054903896081'
     if not re.fullmatch(r'[0-9]{8,14}',code): print('Ungueltige EAN'); return
     from web_research import research

@@ -1,0 +1,53 @@
+body {
+  margin: 0;
+  background: transparent;
+  font: 24px system-ui;
+  color: #fff;
+}
+.card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  max-width: 680px;
+  background: #101810ed;
+  border: 2px solid var(--accent, #a4f94d);
+  border-radius: 20px;
+  padding: 20px;
+}
+img {
+  width: 160px;
+  height: 160px;
+  object-fit: contain;
+  border-radius: 12px;
+}
+small {
+  color: var(--accent, #a4f94d);
+}
+h2 {
+  font-size: 30px;
+  margin: 6px 0;
+}
+p {
+  margin: 6px 0;
+}
+[hidden] {
+  display: none !important;
+}
+.pop {
+  animation: appear 0.5s ease;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pop {
+    animation: none;
+  }
+}

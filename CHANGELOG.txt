@@ -1,5 +1,3 @@
-10. KURZER CHANGELOG
-------------------------------------------------------------
 1.0.0  Galerie, Live-Sync, sechs Themes, Credits.
 1.0.1  Mobile Quick Save; Online-Treffer eingeklappt.
 1.1.0  Bestandsstatus, Sammlung, Boxen, Tools, Creator Mode.
@@ -96,3 +94,13 @@
        Sammlung & Tools, Export und Einstellungen; auf Mobilgeräten erscheint
        die Navigation als untere Leiste. Themes, RGB, OBS, Updates und Backups
        bleiben über ihre gewohnten Bereiche erreichbar.
+
+
+1.4.0 Signierte Updates mit lokaler Bestätigung und separater Erstinstallation.
+      scrypt-Passwörter und einzeln widerrufbare Sitzungen. Der Server erzwingt
+      den Privatmodus und die EAN-Freigabe für alle Geräte. Fotos und Vorschaubilder
+      liegen als BLOBs in SQLite. Katalog und CSV arbeiten ohne Fotodaten. JSON
+      wird artikelweise gesichert und wiederhergestellt. Preise werden in Cent
+      gespeichert. Inventarbereiche sind verbindlich, veraltete Änderungen werden
+      abgefangen. Endgültiges Löschen im Papierkorb, begrenzte Updatesicherungen,
+      Paketprüfsummen für Python, automatisierte Tests und Windows-Build.

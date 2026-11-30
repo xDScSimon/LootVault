@@ -1,0 +1,20 @@
+"""The complete set of installable paths. Packaging and installation share it."""
+PROGRAM = {
+    "app.py", "vault_auth.py", "vault_inventory.py", "vault_transfer.py",
+    "desktop.py", "desktop_server.py", "close_policy.py", "diagnose.py",
+    "web_research.py", "reset_password.py", "online_update.py", "update_install.py",
+    "manual_update.py", "release_verify.py", "release-trust.pub", "package_files.py",
+    "index.html", "login.html", "overlay.html", "manifest.webmanifest", "sw.js",
+    "LOOTVAULT.exe", "LOOTVAULT_UPDATER.exe", "LOOTVAULT.ico", "icon.png",
+    "VERSION.txt", "README.txt", "CHANGELOG.txt", "TESTBERICHT.txt", "LIZENZHINWEISE.txt",
+    "requirements.txt", "requirements-desktop.txt", "requirements-web.txt",
+    "START_LOOTVAULT.bat", "DESKTOP_LOOTVAULT.bat", "SERVER_LOOTVAULT.bat",
+    "DIAGNOSE_LOOTVAULT.bat", "RESET_VAULTPW.bat", "INSTALL_KI.bat",
+    "REPAIR_SCANNER.bat", "REPAIR_WEBSEARCH.bat", "UPDATE_INSTALLIEREN.bat",
+    "CONFIG_LOOTVAULT.example.bat", "update_channel.example.json",
+    "UPDATE_EINRICHTEN.txt", "REPARATUR_UPDATER.txt",
+    "Dockerfile", "compose.yaml", ".dockerignore", ".env.example",
+    "assets/index.css", "assets/index.js", "assets/login.css", "assets/login.js",
+    "assets/overlay.css", "assets/overlay.js", "assets/camera.js",
+    "assets/brand-465eef7a1c.webp", "assets/brand-81cf36a3f8.webp", "assets/brand-95d11a70bb.webp",
+}

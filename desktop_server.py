@@ -26,9 +26,12 @@ class DesktopServer:
         self.process = subprocess.Popen([sys.executable, '-u', str(ROOT/'desktop_server.py'), '--child', self.host, str(self.port)], cwd=ROOT, stdin=subprocess.PIPE, creationflags=flags)
         expected = hashlib.sha256(os.path.normcase(str(ROOT)).encode('utf-8')).hexdigest()
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-        deadline = time.monotonic() + 30
+        marker = Path(os.environ.get("LOOTVAULT_DATA") or ROOT) / ".vault-migrating"
+        deadline = time.monotonic() + 90
         try:
             while time.monotonic() < deadline:
+                if marker.is_file() and time.time() - marker.stat().st_mtime < 60:
+                    deadline = time.monotonic() + 90
                 if self.process.poll() is not None:
                     raise RuntimeError('HTTP-Prozess beendet: '+str(self.process.returncode))
                 try:
@@ -38,7 +41,7 @@ class DesktopServer:
                             return
                 except (OSError, ValueError): pass
                 time.sleep(.15)
-            raise RuntimeError('HTTP-Server antwortet nicht innerhalb von 30 Sekunden.')
+            raise RuntimeError('HTTP-Server antwortet nicht innerhalb des Startzeitfensters.')
         except BaseException:
             self.stop()
             raise

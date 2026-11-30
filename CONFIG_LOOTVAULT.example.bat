@@ -10,3 +10,8 @@ rem set "LOOTVAULT_HOST=0.0.0.0"
 
 rem Optional: existing absolute external folder, no password in this file.
 rem set "LOOTVAULT_EXTERNAL_BACKUP=E:\LootVaultBackups"
+
+rem Optional: Privatmodus fuer alle Geraete fest vorgeben
+rem set "LOOTVAULT_LOCAL_ONLY=1"
+rem Separater bestehender Datenordner (absoluter Pfad):
+rem set "LOOTVAULT_DATA=D:\LootVault-Daten"

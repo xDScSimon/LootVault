@@ -1,30 +1,12 @@
-LOOTVAULT 1.3.0 – GUI- und Release-Vorprüfung
-Teststand Linux, 30.11.2026
-
-Geprüft:
-- Neue Hauptnavigation trennt Übersicht, Inventar und Artikelerfassung.
-- Vorhandene Element-IDs und OBS-, Settings-, Tools- und Backup-Dialoge bleiben erhalten.
-- JavaScript-Syntax der neuen Ansichtssteuerung geprüft.
-- Versionsstempel-Schritt und erwartete UI/API-Marker im Release-Workflow vorhanden.
-- Versionsangaben in Oberfläche und API entsprechen VERSION.txt.
-- JavaScript-Syntax nach Ergänzung der Direktzuordnung geprüft.
-- UI sendet Kategorieänderungen mit If-Match-Version an den Gruppen-Endpunkt.
-- Versionsanzeige in index.html und FastAPI-Metadaten stimmt mit VERSION.txt überein.
-- Release-Paketfilter schließt Markdown-Dateien aus, die der Updater nicht zulässt.
-- OBS-Setup, Overlay-Seite und zugehörige App-Routen sind im Paketquellstand enthalten.
-- Python-Syntax im Projekt.
-- JavaScript-Syntax in Hauptansicht, Login und Overlay.
-- HTML-IDs eindeutig; Einstellungsbereiche und bestehende Funktions-IDs vorhanden.
-- Versionsdatei und Update-ZIP stimmen überein.
-- Inventarbereich-Migration und API-Kategorisierung für Altbestand vorbereitet.
-- Archiv enthält keine lokale Datenbank, login.secret oder .env.
-- Bestehende Theme-, RGB-, Privatmodus-, OBS-, Fernzugriff- und KI-Bereiche
-  bleiben im HTML und in der Navigation vorhanden.
-
-Noch auf Zielsystem zu prüfen:
-- Visuelle Prüfung unter Windows/WebView2 und iPhone-Browsern.
-- Tastaturbedienung, schmale Displays und Vergrößerung.
-- Tailscale Serve, Ollama und OBS Browserquellen auf dem Ziel-PC.
-- Updateinstallation aus dem neu erzeugten versionierten GitHub-Asset auf Windows.
-
-Die strukturelle Prüfung ersetzt keinen visuellen Praxistest.
+LOOTVAULT – Prüfumfang
+Der zugehörige GitHub-Actions-Lauf zeigt für jeden Commit, welche Prüfungen erfolgreich waren.
+pytest prüft Migration alter Inventare, Fotos, Preise, Papierkorb, JSON-Restore, Passwortmigration,
+Sessionwiderruf, Privatmodus, EAN, If-Match, OBS-HTTP-Endpunkte, Archivregeln, Signaturprüfung,
+Rollback bei unterbrochener Installation und Aufbewahrung der Updatesicherungen.
+Ein Chromium-Browserlauf prüft Anmeldung, Erfassung, Änderung der Inventargruppe, Einstellungen
+und mobile Navigation. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
+Der Paketbau kompiliert beide Go-Launcher für Windows x64 und vergleicht den Paketinhalt mit
+der Installationsliste. Der Veröffentlichungsschritt prüft die separate Signatur.
+Ein Windows-Runner ersetzt keinen Praxistest am Stream-PC. Für die Abnahme dort offen:
+WebView2-Fenster und Tray bedienen, echte OBS-Browserquelle und Kamera prüfen, Verbindung
+über das eigene Tailnet und Laufzeit/Speicherplatz mit der tatsächlichen Sammlung prüfen.

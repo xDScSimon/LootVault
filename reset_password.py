@@ -1,26 +1,83 @@
-"""Local-only password reset. Does not touch inventory."""
-import getpass, os, socket, sys
+"""Create or reset a password at the machine that owns the vault."""
+
+import getpass
+import os
+import socket
+import sys
 from pathlib import Path
 
+from vault_auth import VaultAuth
+
+
+def auth_store():
+    return VaultAuth(
+        os.environ.get("LOOTVAULT_DATA") or Path(__file__).resolve().parent
+    )
+
+
+def setup_desktop():
+    store = auth_store()
+    if store.initialize():
+        return True
+    import tkinter as tk
+    from tkinter import messagebox, simpledialog
+
+    root = tk.Tk()
+    root.withdraw()
+    try:
+        while True:
+            new = simpledialog.askstring(
+                "LootVault einrichten",
+                "Passwort für deine Vault festlegen (8–256 Zeichen)",
+                show="*",
+                parent=root,
+            )
+            if new is None:
+                return False
+            repeat = simpledialog.askstring(
+                "LootVault einrichten", "Passwort wiederholen", show="*", parent=root
+            )
+            if repeat is None:
+                return False
+            if new == repeat:
+                try:
+                    store.set_password(new)
+                    return True
+                except ValueError as exc:
+                    messagebox.showerror("Passwort", str(exc), parent=root)
+            else:
+                messagebox.showerror(
+                    "Passwort", "Die Eingaben unterscheiden sich.", parent=root
+                )
+    finally:
+        root.destroy()
+
+
 def main():
-    root = Path(__file__).resolve().parent
-    if os.environ.get('LOOTVAULT_PASSWORD'):
-        print('LOOTVAULT_PASSWORD ist gesetzt. Passwort in der Umgebungsvariable bzw. Konfiguration aendern.')
+    if os.environ.get("LOOTVAULT_PASSWORD"):
+        print("Das Passwort wird über LOOTVAULT_PASSWORD verwaltet.")
         return 1
     with socket.socket() as sock:
         sock.settimeout(1)
-        if sock.connect_ex(('127.0.0.1',8765)) == 0:
-            print('Server auf Port 8765 laeuft noch. Windows neu starten und vor LOOTVAULT zuerst dieses Tool aufrufen.')
+        if sock.connect_ex(("127.0.0.1", 8765)) == 0:
+            print("Zuerst den LootVault-Server beenden.")
             return 1
-    new=getpass.getpass('Neues VaultPW (mind. 8 Zeichen): ').strip()
-    if len(new)<8 or len(new)>256 or new!=getpass.getpass('Wiederholen: ').strip():
-        print('Passwoerter stimmen nicht ueberein oder Laenge ungueltig. Nichts geaendert.'); return 1
-    data=Path(os.environ.get('LOOTVAULT_DATA',str(root)))
-    data.mkdir(parents=True,exist_ok=True)
-    secret=data/'login.secret'
-    tmp=data/'login.reset.tmp'
-    tmp.write_text(new,encoding='utf-8'); tmp.replace(secret)
-    print('Passwort gespeichert. Bestand unveraendert. Jetzt LOOTVAULT.exe starten.')
+    store = auth_store()
+    store.initialize()
+    new = getpass.getpass("Neues Vault-Passwort (8–256 Zeichen): ")
+    if new != getpass.getpass("Wiederholen: "):
+        print("Die Eingaben unterscheiden sich.")
+        return 1
+    try:
+        store.set_password(new)
+    except ValueError as exc:
+        print(exc)
+        return 1
+    print(
+        "Passwort gespeichert. Bei allen Geräten ist eine neue Anmeldung erforderlich."
+    )
     return 0
 
-if __name__=='__main__': sys.exit(main())
+
+if __name__ == "__main__":
+    sys.exit(main())

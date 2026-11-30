@@ -66,11 +66,9 @@ def main():
     from online_update import check, LOCK, config, SettingsBridge, log
     if (ROOT / LOCK).exists():
         return
-    try:
-        c = config(ROOT)
-        if c and c.get('mode') == 'auto' and check(): return
-    except Exception as e:
-        log(ROOT, str(e))
+    from reset_password import setup_desktop
+    if not setup_desktop():
+        return
     import webview
     webview.settings['ALLOW_DOWNLOADS'] = True
     webview.settings['OPEN_EXTERNAL_LINKS_IN_BROWSER'] = True  # only explicit manual product-search link
