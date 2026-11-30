@@ -1,7 +1,10 @@
-LOOTVAULT 1.2.5 – GUI- und Release-Vorprüfung
-Teststand Linux, 28.11.2026
+LOOTVAULT 1.3.0 – GUI- und Release-Vorprüfung
+Teststand Linux, 30.11.2026
 
 Geprüft:
+- Neue Hauptnavigation trennt Übersicht, Inventar und Artikelerfassung.
+- Vorhandene Element-IDs und OBS-, Settings-, Tools- und Backup-Dialoge bleiben erhalten.
+- JavaScript-Syntax der neuen Ansichtssteuerung geprüft.
 - Versionsstempel-Schritt und erwartete UI/API-Marker im Release-Workflow vorhanden.
 - Versionsangaben in Oberfläche und API entsprechen VERSION.txt.
 - JavaScript-Syntax nach Ergänzung der Direktzuordnung geprüft.
