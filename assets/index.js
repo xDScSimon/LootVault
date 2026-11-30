@@ -2120,7 +2120,6 @@ function updateLock(x) {
     "updateCheck",
     "updateInstall",
     "updateEnabled",
-    "updateMode",
   ])
     $(id).disabled = x;
 }
@@ -2147,7 +2146,6 @@ async function loadUpdateSettings() {
   await updateAction(async () => {
     let r = updateResult(await bridge.update_settings());
     $("updateEnabled").checked = r.settings.enabled !== false;
-    $("updateMode").value = r.settings.mode || "ask";
     updateStatus("Installiert: V" + r.current);
   });
 }
@@ -2176,7 +2174,7 @@ $("updateSave").onclick = () =>
     updateResult(
       await updateBridge().update_save({
         enabled: $("updateEnabled").checked,
-        mode: $("updateMode").value,
+        mode: "ask",
       }),
     );
     updateStatus("Update-Einstellungen gespeichert.");

@@ -51,10 +51,13 @@ jobs:
           go build -trimpath -buildvcs=false -ldflags '-buildid= -s -w -H windowsgui' -o LOOTVAULT_UPDATER.exe updater_launcher.go
           python tools/build_release.py | tee -a "$GITHUB_STEP_SUMMARY"
           python tools/check_package.py
+          mkdir -p release-kit/tools
+          cp dist/*.zip VERSION.txt RELEASE_SIGNIEREN.bat release_verify.py package_files.py update_install.py release-kit/
+          cp tools/approve_release.py tools/build_release.py tools/first_install.py release-kit/tools/
       - uses: actions/upload-artifact@v4
         with:
           name: windows-package
-          path: dist/*.zip
+          path: release-kit/
   release:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build

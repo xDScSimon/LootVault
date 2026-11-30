@@ -32,8 +32,9 @@ def main():
                 page.click("#showInventory")
                 select=page.locator("[data-update-group]").first
                 select.wait_for()
-                select.select_option("Giveaway")
-                page.wait_for_function("document.querySelector('[data-update-group]')?.value==='Giveaway' && !document.querySelector('[data-update-group]').disabled")
+                with page.expect_response(lambda r: r.request.method=="PATCH" and r.url.endswith("/group")) as changed:
+                    select.select_option("Giveaway")
+                assert changed.value.ok
                 page.click("#settingsOpen")
                 page.wait_for_selector("#settingsDialog[open]")
                 page.keyboard.press("Escape")

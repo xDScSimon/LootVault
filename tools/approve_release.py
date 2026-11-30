@@ -85,9 +85,10 @@ def main():
     )
     parser.add_argument("--out", type=Path, default=ROOT / "release-freigabe")
     args = parser.parse_args()
-    candidate = args.candidate or Path(
-        input("Pfad zur geprüften ZIP aus dem CI-Artefakt: ").strip().strip('"')
-    )
+    bundled = list(ROOT.glob("LOOTVAULT_SIGNED_v*.zip"))
+    candidate = args.candidate or (bundled[0] if len(bundled)==1 else None)
+    if candidate is None:
+        candidate = Path(input("Pfad zur geprüften ZIP: ").strip().strip('"'))
     digest = args.sha256 or input("SHA-256 aus der GitHub Actions Zusammenfassung: ")
     approve(candidate, digest, args.key, args.out)
 

@@ -7,7 +7,7 @@ Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. D
 GitHub Actions testet Änderungen unter Windows und Linux und baut beide Windows-Launcher aus dem Go-Quelltext. Für eine neue Version bereitet der Workflow auf main einen GitHub-Release als Entwurf vor. Der bisherige öffentliche Release bleibt bis zur geprüften Freigabe aktuell.
 
 1. Im erfolgreichen Workflow **LootVault CI and release** das Artefakt **windows-package** herunterladen und entpacken. Die SHA-256 der inneren ZIP steht in der Zusammenfassung des Builds.
-2. Auf dem eigenen Windows-PC im passenden Quellstand **RELEASE_SIGNIEREN.bat** ausführen. Pfad der inneren ZIP und SHA-256 eingeben. Beim ersten Mal erzeugt OpenSSH einen Ed25519-Schlüssel in deinem Benutzerordner. Eine Passphrase festlegen und den privaten Schlüssel separat sichern.
+2. Auf dem eigenen Windows-PC im entpackten Artefakt **RELEASE_SIGNIEREN.bat** ausführen und die SHA-256 des Builds eingeben. Die mitgelieferte ZIP wird automatisch ausgewählt. Beim ersten Mal erzeugt OpenSSH einen Ed25519-Schlüssel in deinem Benutzerordner. Eine Passphrase festlegen und den privaten Schlüssel separat sichern.
 3. Aus dem erzeugten Ordner **release-freigabe** nur **release-trust.pub** ins Projektstammverzeichnis und **vVERSION.sig** nach **release-approvals/** übernehmen. Beide öffentlichen Dateien gemeinsam auf main einchecken. Der private Schlüssel verbleibt auf dem Signierrechner.
 4. Der Workflow baut erneut, verifiziert die Freigabe gegen die tatsächlich erzeugte ZIP und veröffentlicht ZIP und Signatur gemeinsam. Bei geänderten Paketbytes ist eine neue Freigabe erforderlich. Den öffentlichen Schlüssel für die Erstinstallation zusätzlich über einen unabhängigen Kanal bestätigen.
 
