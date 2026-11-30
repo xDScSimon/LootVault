@@ -90,3 +90,9 @@
 1.2.5 Release-Build übernimmt die Versionsnummer aus VERSION.txt automatisch
        in Fenstertitel, Kopfbereich, Fußzeile und API-Metadaten. Der Build
        bricht ab, falls eine erwartete Versionsstelle fehlt oder doppelt ist.
+
+1.3.0 Gesamt-GUI neu gestaltet: Übersicht, Inventar und Artikelerfassung
+       sind getrennte Arbeitsbereiche. Seitenleiste bündelt Giveaway-Pool,
+       Sammlung & Tools, Export und Einstellungen; auf Mobilgeräten erscheint
+       die Navigation als untere Leiste. Themes, RGB, OBS, Updates und Backups
+       bleiben über ihre gewohnten Bereiche erreichbar.
