@@ -376,7 +376,7 @@ function catalogEntry(x) {
   return `<article class="entry"><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
     <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span></div>
     <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
-    <label class="entry-group"><span>Inventarbereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
+    <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
 }
 function render() {
   dashboardRender();
