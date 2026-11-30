@@ -69,7 +69,7 @@ class ReleaseCase(unittest.TestCase):
             verify(self.package,self.root)
             original=os.replace
             def interrupted(src,dst):
-                if Path(dst)==self.root/"index.html" and "new" in Path(src).parts:
+                if Path(dst).resolve()==(self.root/"index.html").resolve() and "new" in Path(src).parts:
                     raise OSError("Staged update interrupted")
                 return original(src,dst)
             with patch.object(update_install.os,"replace",side_effect=interrupted):
