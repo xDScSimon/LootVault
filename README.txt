@@ -1,8 +1,8 @@
-LOOTVAULT 1.2.5 – Fernzugriff, lokale KI und GUI
+LOOTVAULT 1.3.0 – Neu gestaltete Oberfläche, Fernzugriff und lokale KI
 ============================================================
 xDScSimon × AXIOM / ChatGPT – Development Division
 Your Loot. Your Rules.
-Stand: 28.11.2026 | Windows x64, Webapp und Docker
+Stand: 30.11.2026 | Windows x64, Webapp und Docker
 
 WICHTIG: Reparaturstand nach bestätigtem funktionierendem Browserbetrieb.
 Desktop- und HTTP-Prozess sind jetzt getrennt. Windows/WebView2 muss
@@ -222,6 +222,7 @@ Das Overlay gibt keinen Sound aus.
 
 8. DESIGN, CREDITS UND DESKTOP-FENSTER
 ------------------------------------------------------------
+Neue Hauptnavigation mit getrennten Ansichten für Übersicht, Inventar und Artikelerfassung. Giveaway-Pool, Sammlung & Tools, Export und Einstellungen sind klar gruppiert. Auf Mobilgeräten wandert die Navigation in eine untere Leiste.
 Einstellungen > Design: 18 Themes (Toxic Vault, Cyberpunk, Obsidian, Arctic,
 Crimson, Minimal, Neon Tokyo, Nordic Frost, Solar Flare, Midnight Amethyst,
 Sakura Night, Emerald Matrix, Deep Ocean, Graphite Gold, Blood Moon,
@@ -311,6 +312,9 @@ Reverse-Proxy oder Tailscale nutzen. Ollama muss vom Container erreichbar sein.
        Fotos/Barcode, Erkennung, Live-Scanner und Zusatzdaten gegliedert.
        Wartungs-Backups einklappbar gruppiert, OBS-Setup nummeriert und
        Einstellungen mobil besser lesbar.
+
+1.3.0 Komplettes GUI-Redesign mit Seitenleiste, getrennten Arbeitsbereichen,
+       mobilem Navigationsmenü und klar gruppierten Hauptaktionen.
 
 11. TESTSTAND UND BEKANNTE GRENZEN
 ------------------------------------------------------------
