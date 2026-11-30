@@ -351,19 +351,28 @@ function setScreen(name) {
   if (!screens[target]) return;
   for (const [key, id] of Object.entries(screens))
     $(id).hidden = key !== target;
-  document.querySelectorAll(".side-nav [data-screen]").forEach((button) => {
+  document.querySelectorAll("[data-screen]").forEach((button) => {
     const active = button.dataset.screen === name;
     button.classList.toggle("is-active", active);
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
   const titles = {
-    overview: "Übersicht",
-    inventory: "Inventar",
-    capture: "Artikel erfassen",
+    overview: "Auswertung",
+    inventory: "Mein Inventar",
+    capture: editing !== null ? "Artikel bearbeiten" : "Artikel erfassen",
     giveaways: "Giveaway-Pool",
   };
   $("pageTitle").textContent = titles[name] || "LOOTVAULT";
+}
+function catalogEntry(x) {
+  const title=esc(x.name), id=x.id, group=x.inventory_group || "Behalten";
+  const picture=x.photo_key ? `<img loading="lazy" alt="" src="/api/items/${id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-missing-image="remove">` : "";
+  const opts=inventoryGroups.map(g=>`<option${g===group?" selected":""}>${esc(g)}</option>`).join("");
+  return `<article class="entry"><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
+    <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span></div>
+    <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price==null?"Wert offen":eur(x.price*x.qty)}</small></div>
+    <label class="entry-group"><span>Inventarbereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
 }
 function render() {
   dashboardRender();
@@ -429,15 +438,19 @@ function render() {
           .toLowerCase()
           .includes(q),
     );
-  $("count").textContent = `${sum(f)} Stück · ${f.length} Positionen`;
-  $("list").className = viewMode === "gallery" ? "gallery" : "";
-  $("list").innerHTML =
-    f
-      .map(
-        (x) =>
-          `<div class="item ${x.in_stock ? "" : "out-of-stock"}"><button type="button" class="thumb" data-action="detail" data-id="${x.id}" aria-label="Produktdetails öffnen"><span>KEIN FOTO</span>${x.photo_key ? `<img loading="lazy" src="/api/items/${x.id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" alt="" data-missing-image="remove">` : ""}</button><div class="info"><button type="button" class="link" data-action="detail" data-id="${x.id}">${x.qty} × ${esc(x.name)}</button><br><small>${esc(x.month)} · ${esc(x.franchise)} · ${esc(x.category)}${x.location ? " · " + esc(x.location) : ""}</small><br><span class="tag">${esc(x.inventory_group || "Behalten")} · ${esc(x.status)} · ${x.price === null ? "Wert offen" : eur(x.price * x.qty)}</span><br><span class="stock-tag ${x.in_stock ? "stock-yes" : "stock-no"}">${x.in_stock ? "● Noch vorhanden" : x.status === "Wunschliste" ? "☆ Wunschliste" : "○ Nicht mehr vorhanden"}</span><button type="button" class="secondary stock-toggle" data-action="stock" data-id="${x.id}">${x.in_stock ? "Als nicht vorhanden markieren" : x.status === "Wunschliste" ? "In Bestand übernehmen" : "Wieder im Bestand"}</button><label class="quick-group"><span>Direkt zuordnen</span><select aria-label="${esc(x.name)} – Inventarbereich" data-update-group="${x.id}">${inventoryGroups.map((g) => `<option value="${g}" ${g === (x.inventory_group || "Behalten") ? "selected" : ""}>${g}</option>`).join("")}</select></label></div><div class="actions"><button class="secondary" data-action="edit" data-id="${x.id}" aria-label="Artikel bearbeiten">✎</button><button class="secondary" data-action="trash" data-id="${x.id}" aria-label="Artikel löschen">×</button></div></div>`,
-      )
-      .join("") || "<p>Keine Artikel gefunden. Zeit für Loot!</p>";
+
+  $("shelfTitle").textContent = sum(active).toLocaleString("de-DE") + (sum(active) === 1 ? " Stück im Bestand" : " Stück im Bestand");
+  $("shelfCaption").textContent = data.length ? eur(active.reduce((s,x)=>s+x.qty*(x.price??0),0))+" bekannter Bestandswert" : "Erfasse deinen ersten Artikel, um die Sammlung zu starten.";
+  for(const tab of document.querySelectorAll("[data-group-tab]")){
+    const g=tab.dataset.groupTab;
+    tab.setAttribute("aria-pressed", String($("filterGroup").value===g));
+    tab.querySelector("b").textContent=String(g ? data.filter(x=>x.inventory_group===g).length : data.length);
+  }
+  $("count").textContent = f.length+" Positionen · "+sum(f)+" Stück";
+  $("list").className = viewMode==="gallery" ? "gallery" : "register";
+  $("list").innerHTML=f.map(catalogEntry).join("") || (data.length
+    ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
+    : '<div class="blank"><h2>Dein Inventar ist leer</h2><button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></div>');
   let counts = months.map((m) => [
       m,
       sum(data.filter((x) => x.month === m && x.status !== "Wunschliste")),
@@ -682,7 +695,7 @@ function reset() {
   $("extra_photos").value = "[]";
   showPhoto();
   renderExtras();
-  $("formTitle").textContent = "+ Schnellerfassung";
+  $("formTitle").textContent = "Neuer Artikel";
   $("cancel").hidden = true;
   saveState();
 }
@@ -1726,6 +1739,7 @@ if ("serviceWorker" in navigator && isSecureContext)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 
 const themes = [
+  ["Studio Violett","#181724","#222133","#c5b2ff","#b7b3c9","#414054","#1b1a2a","#313047"],
   [
     "Toxic Vault",
     "#0b100e",
@@ -1937,7 +1951,7 @@ function applyCreatorBg() {
   store("lvCreatorBg", String(enabled));
   store("lvCreatorOpacity", String(v));
 }
-$("creatorBg").checked = preference("lvCreatorBg", "true") !== "false";
+$("creatorBg").checked = preference("lvCreatorBg", "false") !== "false";
 $("creatorOpacity").value = preference("lvCreatorOpacity", "8");
 $("creatorFit").value =
   preference("lvCreatorFit", "contain") === "cover" ? "cover" : "contain";
@@ -1996,14 +2010,15 @@ function setView(mode) {
 $("listMode").onclick = () => setView("list");
 $("galleryMode").onclick = () => setView("gallery");
 const storedColors = preference("lvCustomColors", "");
-setTheme(preference("lvTheme", "Toxic Vault"));
-setView(preference("lvView", "gallery"));
+setTheme(preference("lvTheme", "Studio Violett"));
+setView(preference("lvView", "list"));
 function renderDetail() {
   let x = data.find((x) => x.id === detailId);
   if (!x) {
     $("detailDialog").close();
     return;
   }
+  $("detailTrash").dataset.id=String(x.id);
   let content = $("detailContent");
   if (content.dataset.version === x.version) return;
   content.dataset.version = x.version;
@@ -2020,6 +2035,7 @@ function renderDetail() {
     ["Anzahl", x.qty],
     ["Stückwert", x.price === null ? "Offen" : eur(x.price)],
     ["Status", x.status],
+    ["Inventarbereich", x.inventory_group],
     ["Besitz", x.in_stock ? "Noch vorhanden" : "Nicht mehr vorhanden"],
     ["Barcode", x.barcode || "–"],
     ["Lagerort", x.location || "–"],
@@ -2418,6 +2434,7 @@ function filterBox(m) {
   $("filterStock").value = "";
   $("search").value = "";
   $("toolsDialog").close();
+  setScreen("inventory");
   render();
   $("list").scrollIntoView({ block: "start" });
 }
@@ -2862,3 +2879,20 @@ document.addEventListener("click", async (e) => {
     }
   }
 });
+
+document.querySelectorAll("[data-group-tab]").forEach(tab=>{
+  tab.addEventListener("click",()=>{
+    $("filterGroup").value=tab.dataset.groupTab;
+    render();
+  });
+});
+$("detailTrash").addEventListener("click",async()=>{
+  const id=Number($("detailTrash").dataset.id);
+  if(Number.isSafeInteger(id)) await del(id);
+});
+document.addEventListener("click",event=>{
+  for(const menu of document.querySelectorAll(".account-menu[open],.filter-menu[open]")){
+    if(!menu.contains(event.target)) menu.open=false;
+  }
+});
+setScreen("inventory");

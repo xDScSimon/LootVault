@@ -29,6 +29,12 @@ jobs:
         run: |
           python -m pip install playwright
           python tools/browser_check.py
+      - name: Save desktop and mobile previews
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gui-vorschau
+          path: artifacts/gui/*.png
       - run: python tools/build_release.py --check-readme
       - shell: bash
         run: for file in assets/*.js; do node --check "$file"; done

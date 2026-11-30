@@ -104,3 +104,5 @@
       gespeichert. Inventarbereiche sind verbindlich, veraltete Änderungen werden
       abgefangen. Endgültiges Löschen im Papierkorb, begrenzte Updatesicherungen,
       Paketprüfsummen für Python, automatisierte Tests und Windows-Build.
+1.5.0  Neue Inventaroberfläche mit horizontaler Navigation, Register, Galerie,
+       Bereichsfiltern und Artikelakte. Neue Anmeldung, Erfassung und Auswertung.

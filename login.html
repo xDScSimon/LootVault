@@ -1,35 +1,32 @@
 <!doctype html>
 <html lang="de">
-  <meta charset="utf-8" /><meta
-    name="viewport"
-    content="width=device-width,initial-scale=1"
-  /><meta name="theme-color" content="#0b100e" /><link
-    rel="icon"
-    href="/favicon.ico"
-  /><link rel="manifest" href="/manifest.webmanifest" /><link
-    rel="apple-touch-icon"
-    href="/icon.png"
-  /><title>LOOTVAULT Login</title
-  ><link rel="stylesheet" href="/assets/login.css" />
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#181724">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="stylesheet" href="/assets/login.css">
+  <title>LootVault · Anmelden</title>
+</head>
+<body>
   <main>
-    <small>xDScSimon / COLLECTION SYSTEM / V{{VERSION}}</small>
-    <h1>
-      <img
-        src="/assets/brand-95d11a70bb.webp"
-        alt="LOOTVAULT – Your Loot. Your Rules."
-        style="display: block; width: 100%; height: auto; border-radius: 8px"
-      />
-    </h1>
-    <form id="f">
-      <label
-        >Vault-Passwort<input
-          id="pw"
-          type="password"
-          autocomplete="current-password"
-          required /></label
-      ><button>Anmelden</button>
-    </form>
-    <p id="msg" role="status"></p>
+    <div class="cover">
+      <span class="brand"><i aria-hidden="true"></i>LootVault</span>
+      <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+      <small>Version {{VERSION}}</small>
+    </div>
+    <section aria-labelledby="title">
+      <h1 id="title">Vault öffnen</h1>
+      <form id="f">
+        <label for="pw">Vault-Passwort</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button>Anmelden</button>
+      </form>
+      <p id="msg" role="status"></p>
+    </section>
   </main>
   <script src="/assets/login.js"></script>
+</body>
 </html>

@@ -1,5 +1,9 @@
 LOOTVAULT {{VERSION}} • Installation und Betrieb
 
+Update von 1.4.x
+In Einstellungen > System die Software-Updates öffnen und nach Updates suchen.
+Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
+
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
@@ -28,7 +32,11 @@ Klartextpasswort enthalten. Bei Verlust am PC RESET_VAULTPW.bat ausführen.
 Bei LOOTVAULT_PASSWORD verwaltest du das Passwort über die Umgebung.
 
 Inventar, Fotos und Wiederherstellung
-Unter Erfassen Artikel anlegen, im Inventar den Bereich direkt am Artikel wählen.
+Die Vault öffnet das Inventar. Mit „Artikel erfassen“ einen Eintrag anlegen.
+Oben nach Alle, Behalten, Giveaway, Wunschliste oder Nicht mehr vorhanden filtern.
+Im Register und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
+auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
+Auswertung öffnet Statistiken und Box-Monate. OBS-Studio öffnet das Overlay-Setup.
 Behalten und Giveaway zählen zum Bestand, Wunschliste und Nicht mehr vorhanden
 liegen außerhalb. Verkauft und Verschenkt bleiben als Detail erhalten. Vor einer
 Änderung prüft die Vault die Artikelversion. Bei Konflikten den Entwurf abgleichen.
@@ -63,7 +71,7 @@ Docker: .env.example als .env speichern, Passwort setzen, docker compose up --bu
 Die Standard-Portfreigabe liegt auf 127.0.0.1 und ./data enthält die Daten.
 
 Updates und Diagnose
-Ab dieser Ausgabe prüft sowohl der Desktop-Updater als auch LOOTVAULT_UPDATER.exe
+Seit Version 1.4.0 prüft sowohl der Desktop-Updater als auch LOOTVAULT_UPDATER.exe
 die Signatur mit dem bereits installierten Schlüssel. ZIP und .zip.sig gehören
 zusammen. Die Installation benötigt deine Bestätigung und eine erfolgreiche Sicherung.
 Bei Startproblemen launcher.log lesen, bei Updatefehlern update.log. Port 8765,

@@ -1,3 +1,7 @@
-Diese Ausgabe der 1.x-Reihe führt signierte Updates, einen serverseitigen Privatmodus und einzeln widerrufbare Anmeldungen ein. EAN-Suche mit Internet bleibt optional. Fotos und Vorschaubilder liegen separat in SQLite. Die Direktzuordnung zu Inventarbereichen, OBS-Overlays und RGB-Einstellungen sind enthalten.
+## Neue Oberfläche für die Sammlung
 
-**Wechsel von v1.3.x:** Den alten Server vollständig beenden und den Datenordner sichern. Für die erste signierte Installation ZIP und passende .zip.sig gemeinsam herunterladen und den Herausgeberschlüssel unabhängig bestätigen. Die einzelnen Schritte stehen in [README.txt](https://github.com/xDScSimon/LootVault/blob/v1.4.0/README.txt). Bei zukünftigen Updates prüft die installierte Vault den Schlüssel selbst.
+Die Vault startet im Inventar. Über die fünf Bereichsfilter findest du Behalten, Giveaway, Wunschliste und ausgeschiedene Artikel. Der Bereich lässt sich im Register und in der Galerie direkt am Artikel ändern. Ein Klick auf Bild oder Name öffnet die Artikelakte.
+
+Erfassung, Auswertung und OBS-Setup sind über die Kopfleiste erreichbar. Die Anmeldung und die mobile Ansicht sind neu gestaltet. Deine vorhandenen Artikel und gerätebezogenen Theme- und RGB-Einstellungen werden übernommen.
+
+**Update von v1.4.x** – Öffne in der Vault Einstellungen → System → Software-Updates und suche nach dem Update. Für Erstinstallationen und den Wechsel von v1.3.x gilt die [Installationsanleitung](https://github.com/xDScSimon/LootVault/blob/v1.5.0/README.txt).
