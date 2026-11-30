@@ -1,7 +1,9 @@
 package main
 
 import (
-	"net"
+	"crypto/sha256"
+ "fmt"
+ "net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -34,6 +36,27 @@ func portBusy() bool {
 	c.Close()
 	return true
 }
+func syncRequirements(d string, log *os.File, py, list string) error {
+ content, err := os.ReadFile(filepath.Join(d, list))
+ if err != nil { return err }
+ digest := fmt.Sprintf("%x", sha256.Sum256(content))
+ marker := filepath.Join(d, ".venv", list+".sha256")
+ if previous, err := os.ReadFile(marker); err == nil && strings.TrimSpace(string(previous)) == digest { return nil }
+ if err := run(d, log, py, "-m", "pip", "install", "--require-hashes", "--disable-pip-version-check", "-r", list); err != nil { return err }
+ return os.WriteFile(marker, []byte(digest), 0600)
+}
+
+func pythonCommand(d string, log *os.File) (string, []string) {
+ check := "import sys; sys.exit(0 if (3,10) <= sys.version_info[:2] < (3,14) else 1)"
+ if path, err := exec.LookPath("py.exe"); err == nil {
+  for _, version := range []string{"-3.12","-3.13","-3.11","-3.10"} {
+   if run(d,log,path,version,"-c",check)==nil { return path, []string{version} }
+  }
+ }
+ if path, err := exec.LookPath("python.exe"); err == nil && run(d,log,path,"-c",check)==nil { return path, nil }
+ return "", nil
+}
+
 func main() {
 	p, e := os.Executable()
 	if e != nil {
@@ -58,49 +81,28 @@ func main() {
 	py := filepath.Join(d, ".venv", "Scripts", "python.exe")
 	if _, e := os.Stat(py); e != nil {
 		msg("Erster Start: Python-Umgebung wird eingerichtet. Bitte OK klicken. Der Vorgang benoetigt Internet.")
-		base, e := exec.LookPath("py.exe")
-		if e != nil {
-			base, e = exec.LookPath("python.exe")
-		}
-		if e != nil {
-			msg("Python 3.10+ installieren und zum PATH hinzufuegen.")
-			return
-		}
-		if e = run(d, log, base, "-m", "venv", filepath.Join(d, ".venv")); e != nil {
+        base, args := pythonCommand(d, log)
+        if base == "" {
+            msg("Python 3.10 bis 3.13 (64 Bit) installieren. Empfohlen: Python 3.12 mit Tk.")
+            return
+        }
+        args=append(args,"-m","venv",filepath.Join(d,".venv"))
+        if e = run(d,log,base,args...); e != nil {
 			msg("Python-Installation fehlgeschlagen. Siehe launcher.log")
 			return
 		}
 	}
-	if _, e := os.Stat(filepath.Join(d, ".deps-v21")); e != nil {
-		if e = run(d, log, py, "-m", "pip", "install", "-r", "requirements.txt"); e != nil {
-			msg("Bibliotheken konnten nicht installiert werden. Siehe launcher.log")
-			return
-		}
-		os.WriteFile(filepath.Join(d, ".deps-v21"), []byte("ok"), 0600)
-	}
-	if _, e := os.Stat(filepath.Join(d, ".deps-web-v215")); e != nil {
-		if e = run(d, log, py, "-m", "pip", "install", "--timeout", "10", "--retries", "1", "-r", "requirements-web.txt"); e != nil {
-			msg("Websuche konnte nicht eingerichtet werden. LOOTVAULT startet trotzdem. Bei Bedarf REPAIR_WEBSEARCH.bat ausfuehren.")
-		} else {
-			os.WriteFile(filepath.Join(d, ".deps-web-v215"), []byte("ok"), 0600)
-		}
-	}
-	if _, e := os.Stat(filepath.Join(d, ".deps-desktop-v213")); e != nil {
-		msg("Desktop-Erweiterung wird einmalig installiert. Bitte OK klicken.")
-		if e = run(d, log, py, "-m", "pip", "install", "-r", "requirements-desktop.txt"); e != nil {
-			msg("Desktop-Installation fehlgeschlagen. Siehe launcher.log")
-			return
-		}
-		os.WriteFile(filepath.Join(d, ".deps-desktop-v213"), []byte("ok"), 0600)
-	}
-	ips := []string{}
-	addrs, _ := net.InterfaceAddrs()
-	for _, a := range addrs {
-		if n, ok := a.(*net.IPNet); ok && n.IP.To4() != nil && !n.IP.IsLoopback() {
-			ips = append(ips, "http://"+n.IP.String()+":8765")
-		}
-	}
-	os.WriteFile(filepath.Join(d, "HANDY_ADRESSE.txt"), []byte(strings.Join(ips, "\r\n")), 0600)
+    if err := syncRequirements(d,log,py,"requirements.txt"); err != nil {
+        msg("Grundbibliotheken konnten nicht eingerichtet werden. Siehe launcher.log.")
+        return
+    }
+    if err := syncRequirements(d,log,py,"requirements-web.txt"); err != nil {
+        msg("Optionale Websuche fehlt. REPAIR_WEBSEARCH.bat kann die Einrichtung wiederholen.")
+    }
+    if err := syncRequirements(d,log,py,"requirements-desktop.txt"); err != nil {
+        msg("Desktop-Bibliotheken konnten nicht eingerichtet werden. Siehe launcher.log.")
+        return
+    }
 	if e = run(d, log, "cmd.exe", "/d", "/c", "DESKTOP_LOOTVAULT.bat"); e != nil {
 		msg("Desktop-Fenster konnte nicht gestartet werden. Siehe launcher.log.")
 	}

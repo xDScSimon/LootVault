@@ -1,4 +1,4 @@
-LOOTVAULT 1.0 – Hinweise zu Drittsoftware
+LOOTVAULT – Hinweise zu Drittsoftware
 Konzept und Projektleitung: xDScSimon. KI-unterstützte Entwicklung: ChatGPT (AXIOM).
 Unabhängiges Projekt, inspiriert durch Lootchest; keine offizielle Lootchest-Anwendung.
 
@@ -22,4 +22,5 @@ Open Products Facts / UPCitemdb und Websuchanbieter: jeweilige Nutzungsbedingung
 Diese Übersicht ersetzt keine vollständigen Lizenztexte oder eine Lizenzprüfung
 für eine öffentliche Weiterverteilung. Modellgewichte sind nicht enthalten.
 
-QR-Code: qrcode 8.2 (BSD-3-Clause), vollständiger Lizenztext in qrcode/LICENSE.
+QR-Code: qrcode 8.2 (BSD-3-Clause), Lizenztext im installierten Python-Paket.
+ijson: https://github.com/ICRAR/ijson

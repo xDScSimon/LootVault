@@ -5,10 +5,10 @@ if not exist .venv\Scripts\python.exe (
  pause
  exit /b 1
 )
-.venv\Scripts\python.exe -m pip install -r requirements-web.txt
+.venv\Scripts\python.exe -m pip install --require-hashes -r requirements-web.txt
 if errorlevel 1 (
  echo Installation fehlgeschlagen. Internet und Fehlermeldung pruefen.
 ) else (
- echo ok>.deps-web-v215
+ echo Websuche bereit.
 )
 pause

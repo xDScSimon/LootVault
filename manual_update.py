@@ -59,6 +59,8 @@ def choose_zip():
 def local_version(path, current):
     from online_update import version
     from update_install import validate_archive
+    from release_verify import verify
+    verify(path)
     with ZipFile(path) as z:
         info = z.getinfo('VERSION.txt')
         if info.file_size > 64:
@@ -237,13 +239,19 @@ def main():
             ui.run(lookup,found)
         def local():
             selection=filedialog.askopenfilename(parent=ui.window,title='Vertrauenswürdiges LOOTVAULT-Update',filetypes=[('ZIP','*.zip')])
-            if not selection or not messagebox.askyesno('Lokales Update','Nur Originalpakete verwenden. Lokale ZIPs haben keine unabhängige Signaturprüfung. Fortfahren?',parent=ui.window): return
+            if not selection or not messagebox.askyesno('Lokales Update','Die passende .zip.sig muss im selben Ordner liegen. Signatur und Paket prüfen?',parent=ui.window): return
             ui.reset(); ui.write('Lokales Paket: '+Path(selection).name)
             def work(emit):
                 import shutil
                 source=Path(selection)
                 if source.stat().st_size>60_000_000: raise ValueError('ZIP zu groß')
-                emit('Prüfen',0,0,'Lokales Paket kopieren und validieren'); shutil.copyfile(source,path); target=local_version(path,current)
+                emit('Prüfen',0,0,'Lokales Paket kopieren und validieren'); shutil.copyfile(source,path)
+                from release_verify import signature_path, MAX_SIGNATURE
+                sig = signature_path(source)
+                if not sig.is_file() or sig.stat().st_size > MAX_SIGNATURE:
+                    raise ValueError('Passende .zip.sig fehlt oder ist ungültig.')
+                shutil.copyfile(sig, signature_path(path))
+                target=local_version(path,current)
                 with ZipFile(path) as z:
                     notes=z.read('CHANGELOG.txt').decode('utf-8',errors='replace')[-12000:] if 'CHANGELOG.txt' in z.namelist() else 'Kein Changelog enthalten.'
                 return target,notes,preview(path,ROOT,target)

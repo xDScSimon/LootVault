@@ -9,7 +9,7 @@ from zipfile import ZipFile
 ROOT = Path(__file__).resolve().parent
 LIMIT = 60_000_000
 ASSET = 'LOOTVAULT_UPDATE.zip'
-ASSET_PREFIX = 'LOOTVAULT_UPDATE_v'
+ASSET_PREFIX = 'LOOTVAULT_SIGNED_v'
 LOCK = '.update-in-progress'
 CONFIG = 'update_channel.json'
 DEFAULT_REPO = 'xDScSimon/LootVault'
@@ -42,7 +42,7 @@ def validate_settings(c):
     mode=c.get('mode','ask')
     if type(enabled) is not bool: raise ValueError('enabled muss true oder false sein')
     if mode not in ('ask','auto'): raise ValueError('mode: ask oder auto')
-    return {'enabled':enabled,'mode':mode,'repository':DEFAULT_REPO}
+    return {'enabled':enabled,'mode':'ask','repository':DEFAULT_REPO}
 
 def config(root=ROOT):
     c=read_settings(root)
@@ -86,14 +86,10 @@ def find_release(c, current, fetch=get):
     if parsed_release_version<=version(current): return None
     assets=[a for a in data.get('assets',[]) if isinstance(a,dict) and a.get('state')=='uploaded']
     versioned_name=ASSET_PREFIX+release_version+'.zip'
-    # Prefer an asset whose version exactly matches the release tag. Keep the
-    # legacy fixed name as a fallback so already published releases still work.
     matches=[a for a in assets if a.get('name')==versioned_name]
-    if not matches:
-        matches=[a for a in assets if a.get('name')==ASSET]
     if len(matches)!=1:
         found=', '.join(str(a.get('name','')) for a in assets if str(a.get('name','')).lower().endswith('.zip'))
-        accepted=versioned_name+' oder '+ASSET
+        accepted=versioned_name
         detail=(' Gefundene ZIPs: '+found+'.') if found else ''
         raise ValueError('Release '+tag+' enthält kein eindeutiges Update-Asset. Erwartet: '+accepted+' (ZIP unter Assets hochladen, nicht in die Beschreibung).'+detail)
     a=matches[0]; digest=a.get('digest') or ''; size=a.get('size')
@@ -103,7 +99,10 @@ def find_release(c, current, fetch=get):
     if url.casefold()!=expected.casefold() or not safe_url(url): raise ValueError('Downloadquelle passt nicht zum Repository')
     if not re.fullmatch(r'sha256:[a-f0-9]{64}',digest) or type(size) is not int or not 0<size<=LIMIT:
         raise ValueError('Release ohne gültigen SHA-256 oder Dateigröße')
-    return {'version':release_version,'asset':asset_name,'url':url,'sha256':digest[7:],'size':size,'notes':str(data.get('body') or '')[:12000]}
+    signatures = [x for x in assets if x.get('name') == asset_name + '.sig']
+    if len(signatures) != 1 or signatures[0].get('browser_download_url') != expected + '.sig':
+        raise ValueError('Die offizielle Release-Signatur fehlt.')
+    return {'signature_url':expected+'.sig','version':release_version,'asset':asset_name,'url':url,'sha256':digest[7:],'size':size,'notes':str(data.get('body') or '')[:12000]}
 
 def download(release, dest, fetch=get, progress=None):
     emit=progress or (lambda *a: None)
@@ -120,6 +119,13 @@ def download(release, dest, fetch=get, progress=None):
             emit("Download",total,release["size"],asset_name)
     emit("Prüfen",0,0,"SHA-256, Dateigröße und Version")
     if total!=release['size'] or h.hexdigest()!=release['sha256']: raise ValueError('SHA-256 oder Dateigröße stimmt nicht')
+    from release_verify import MAX_SIGNATURE, signature_path, verify
+    with fetch(release['signature_url'], 'application/octet-stream') as response:
+        signature = response.read(MAX_SIGNATURE + 1)
+    if not 0 < len(signature) <= MAX_SIGNATURE:
+        raise ValueError('Ungültige Release-Signatur.')
+    signature_path(dest).write_bytes(signature)
+    verify(dest)
     with ZipFile(dest) as z:
         info=z.getinfo('VERSION.txt')
         if info.file_size>64: raise ValueError('VERSION.txt im ZIP ungültig')
@@ -145,7 +151,7 @@ def stage(root, release, progress=None):
         from update_install import validate_archive
         emit('Prüfen',0,0,'ZIP-Integrität und erlaubte Dateien')
         validate_archive(tmp/'payload.zip', required_version=release['version'])
-        for name in ('online_update.py','update_install.py','manual_update.py'):
+        for name in ('online_update.py','update_install.py','manual_update.py','release_verify.py','release-trust.pub','package_files.py'):
             shutil.copy2(root/name,tmp/name)
         (tmp/'release.json').write_text(json.dumps(release),encoding='utf-8')
         emit('Übergabe',0,0,'Desktop und Server werden beendet')
@@ -174,8 +180,7 @@ def check(manual=False, root=ROOT, report=None):
             if manual: inform('LOOTVAULT '+current+' ist aktuell.')
             return False
         # Never silently interrupt an active inventory session; auto only at startup.
-        if manual or c.get('mode','ask')!='auto':
-            if message('Neue Version '+rel['version']+' verfügbar.\n\n'+rel['notes']+'\n\nJetzt installieren? LOOTVAULT wird beendet und neu gestartet. Offene Entwürfe vorher speichern.',0x24|0x100)!=6: return False
+        if message('Neue Version '+rel['version']+' verfügbar.\n\n'+rel['notes']+'\n\nJetzt installieren? LOOTVAULT wird beendet und neu gestartet. Offene Entwürfe vorher speichern.',0x24|0x100)!=6: return False
         stage(root,rel)
         return True
     except Exception as e:
