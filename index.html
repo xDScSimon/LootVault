@@ -1,48 +1,1192 @@
-<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b100e"><link rel="icon" href="/favicon.ico"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon.png"><title>LOOTVAULT V{{VERSION}}</title><link rel="stylesheet" href="/assets/index.css"><div id="creatorWatermark" aria-hidden="true" style="background-image:url(/assets/brand-465eef7a1c.webp)" hidden></div><main class="app-shell"><aside class="sidebar"><a class="side-brand" href="/" aria-label="LOOTVAULT Startseite"><span class="side-mark">LV</span><span class="side-name">LOOTVAULT<small>COLLECTION SYSTEM</small></span></a><div class="nav-section-label">VAULT</div><nav class="side-nav" aria-label="Hauptnavigation"><button type="button" class="nav-link is-active" id="navOverview" data-screen="overview" aria-current="page" data-screen-link="overview"><span class="nav-icon" aria-hidden="true">⌂</span><span>Übersicht</span></button><button type="button" class="nav-link" id="showInventory" data-screen="inventory" aria-pressed="false" data-shortcut="all"><span class="nav-icon" aria-hidden="true">▤</span><span>Inventar</span></button><button type="button" class="nav-link" id="navCapture" data-screen="capture" data-screen-link="capture"><span class="nav-icon" aria-hidden="true">＋</span><span>Artikel erfassen</span></button><button type="button" class="nav-link" id="showGiveaways" data-screen="giveaways" aria-pressed="false" data-shortcut="giveaways"><span class="nav-icon" aria-hidden="true">🎁</span><span>Giveaway-Pool</span></button><div class="nav-divider"></div><div class="nav-section-label">VERWALTEN</div><button type="button" class="nav-link" id="collectionTools" aria-haspopup="dialog"><span class="nav-icon" aria-hidden="true">⌘</span><span>Sammlung &amp; Tools</span></button><a class="nav-link" href="/api/export" aria-label="Sammlung als CSV oder Excel-Datei exportieren"><span class="nav-icon" aria-hidden="true">⇩</span><span>Export</span></a><button type="button" class="nav-link" id="settingsOpen"><span class="nav-icon" aria-hidden="true">⚙</span><span>Einstellungen</span></button></nav><div class="sidebar-bottom"><span>YOUR LOOT. YOUR RULES.</span><small>LOOTVAULT · xDScSimon</small></div></aside><div class="app-workspace"><div class="account-bar"><button type="button" class="secondary" id="passwordChange">Vault-Passwort ändern</button><button type="button" class="secondary" id="logout">Abmelden</button></div><header><div class="brand"><div class="brand-content"><h1 class="brand-heading"><img class="brand-wordmark" src="/assets/brand-95d11a70bb.webp" alt="LOOTVAULT – Your Loot. Your Rules."></h1><small>xDScSimon / COLLECTION SYSTEM / V{{VERSION}}</small><br><small id="syncStatus" role="status" data-state="waiting">Verbindung wird geprüft …</small><small id="lastSyncTime" class="sync-time">Letzter Sync: noch keiner</small><div class="sync-actions"><button type="button" class="secondary" id="syncToggle" aria-pressed="true">Live-Sync: AN</button><button type="button" class="secondary" id="syncNow">↻ Jetzt synchronisieren</button></div></div></div><div class="header-actions"><span class="page-breadcrumb" id="pageTitle">Übersicht</span><button id="quickAdd" data-screen-link="capture">+ Artikel erfassen</button></div></header><section class="screen overview-screen" id="screen-overview"><div class="screen-heading"><div><p class="eyebrow">DEIN VAULT</p><h2>Übersicht</h2><p>Bestand, Aktivität und Schnellzugriffe auf einen Blick.</p></div><button class="secondary" type="button" data-screen-link="inventory">Zum Inventar <span aria-hidden="true">→</span></button></div><section class="stats" id="stats"></section><details class="tool-section" id="dashboardDetails" open><summary>Sammlungs-Dashboard</summary><p id="dashboardSummary"></p><h3>Bestand nach Kategorie</h3><div id="dashboardCats"></div><h3>Zuletzt erfasste Positionen</h3><small>Nach interner ID sortiert; nach einem Import kann die Reihenfolge abweichen.</small><div id="dashboardRecent"></div></details></section><section class="screen capture-screen" id="screen-capture" hidden><div class="screen-heading"><div><p class="eyebrow">NEUEN LOOT ERFASSEN</p><h2>Artikel erfassen</h2><p>Produktdaten zuerst, optionale Fotos, Scanner und Online-Daten danach.</p></div></div><div class="form-layout"><section class="panel"><h2 id="formTitle">+ Schnellerfassung</h2><p class="form-intro">Erst die Produktdaten eintragen, dann bei Bedarf Fotos, Barcode oder Online-Daten ergänzen.</p><form id="form"><fieldset class="form-section"><legend>1 · Produktdaten</legend><label>Box-Monat (bleibt gespeichert)<input type="month" id="month" required></label><label>Artikelname *<input id="name" maxlength="300" required maxlength="300" placeholder="z. B. Vault Boy Figur"></label><label>Franchise<input id="franchise" maxlength="300" list="franchises" placeholder="Fallout"><datalist id="franchises"></datalist></label><label>Kategorie<select id="category"></select><button type="button" class="secondary" id="customCategory">+ Eigene Kategorie</button></label><div class="pair"><label>Anzahl<input id="qty" type="number" min="1" value="1" required></label><label>Stückwert (€)<input id="price" type="number" min="0" step="0.01" placeholder="unbekannt"></label></div><label>Verwendung / Status<select id="status"></select></label><label>Inventarbereich<select id="inventory_group"><option>Behalten</option><option>Giveaway</option><option>Nicht mehr vorhanden</option><option>Wunschliste</option></select></label><label>Besitz<select id="in_stock"><option value="1">Noch vorhanden</option><option value="0">Nicht mehr vorhanden</option></select></label></fieldset><div class="save-bar" id="saveBar"><button id="save" type="submit">Artikel speichern</button><button id="skipWeb" type="button" class="secondary" hidden>Online-Suche überspringen</button><small id="saveHint" role="status" aria-live="polite" hidden></small></div><fieldset class="form-section"><legend>2 · Fotos &amp; Barcode</legend><p class="field-help">Ein Barcode genügt zur Produktsuche. Ein Produktfoto kannst du zusätzlich für Katalog und Wiedererkennung speichern.</p><label>Barcode (optional)<input id="barcode" maxlength="64" inputmode="numeric" placeholder="EAN oder USB-Scanner" autocomplete="off"></label><div class="capture-row"><label class="capture-btn">📷 Produkt fotografieren<input type="file" id="photoFile" accept="image/*" capture="environment" aria-label="Produkt fotografieren"></label><label class="capture-btn">🏷 Barcode fotografieren<input type="file" id="barcodeFile" accept="image/*" capture="environment" aria-label="Barcode fotografieren"></label></div><label class="capture-btn secondary">🖼 Foto aus Galerie wählen<input type="file" id="galleryFile" accept="image/*" aria-label="Foto aus Galerie wählen"></label><small>Fotoaufnahme funktioniert auch über HTTP. Der Live-Scanner benötigt HTTPS.</small></fieldset><small class="field-help">Automatische Fotoauswertung und Online-Produktsuche sind aktiviert. Unter Erkennung kannst du die Optionen prüfen oder die Suche überspringen.</small><div id="msg" role="status" aria-live="polite"></div><img id="preview" hidden><button type="button" class="secondary" id="clearPhoto" hidden>Foto entfernen</button><details class="form-advanced" id="processingOptions"><summary>3 · Erkennung, Online-Daten &amp; Automatik</summary><p class="field-help">Die lokale Erkennung nutzt Ollama. Online-Suche sendet Produktname, Franchise und EAN; EAN-Abfrage sendet nur den Barcode.</p><div class="pair"><button type="button" class="secondary" id="scan">Foto auf Barcode prüfen</button><button type="button" class="secondary" id="identify">Foto lokal erkennen</button></div><button type="button" class="secondary" id="value">EAN / Barcode nachschlagen</button><button type="button" class="secondary" id="manualSearch">🌐 Online-Produktdaten &amp; Preise suchen</button><details id="researchDetails" hidden><summary id="researchSummary">Online-Treffer anzeigen</summary><a id="searchLink" class="btn secondary" target="_blank" rel="noopener noreferrer" hidden>Suchergebnisse öffnen</a><section id="research" aria-live="polite" hidden></section></details><label><input id="autoScan" type="checkbox" checked style="width:auto"> Foto automatisch auswerten</label><label><input id="autoWeb" type="checkbox" checked style="width:auto"> Automatisch online nach Produktdaten &amp; Preisen suchen</label><small>Nur Produktname, Franchise und EAN werden an die Websuche gesendet. Fotos bleiben bei Ollama.</small><small id="aiHint"></small><label><input id="seriesMode" type="checkbox" style="width:auto"> Serienmodus: nach dem Speichern zum Foto-Button springen</label></details><details class="form-advanced" id="smartCameraDetails"><summary>4 · Live-Scanner &amp; OBS-Fotoversand (optional)</summary><p class="field-help">Für Video-Scanning braucht der Browser eine HTTPS-Verbindung und eine freigegebene Kamera.</p><label for="cameraSource">Kameraquelle</label><div class="camera-select-row"><select id="cameraSource" aria-label="Kameraquelle"><option value="">Automatisch (Rückkamera bevorzugt)</option><option value="back">Rückkamera</option><option value="front">Frontkamera</option></select><button type="button" class="secondary" id="cameraRefresh">Kameras freigeben / suchen</button></div><small id="cameraInfo" role="status">Für eine vollständige Kameraliste bitte Zugriff erlauben.</small><button type="button" class="secondary" id="liveScan">Smart Camera · Live-Scanner</button><small id="scannerState" role="status"></small><button type="button" class="secondary" id="openSecureScanner" hidden>HTTPS-Scanner öffnen</button><video id="cameraView" playsinline muted hidden style="width:100%"></video><div id="smartControls" hidden class="smart-controls"><div class="camera-select-row"><button type="button" id="cameraBarcode">Barcode jetzt scannen</button><button type="button" class="secondary" id="cameraArm">Auto-Scan starten / pausieren</button></div><div class="camera-select-row"><button type="button" id="cameraProduct">Produktfoto aufnehmen</button><button type="button" class="secondary" id="cameraExtra">Zusatzfoto aufnehmen</button></div><div class="camera-select-row" id="cameraHardware" hidden><label id="cameraZoomWrap" hidden>Zoom <input id="cameraZoom" type="range"></label><button type="button" class="secondary" id="cameraTorch" hidden>Licht umschalten</button><button type="button" class="secondary" id="cameraFocus" hidden>Autofokus</button></div><label><input id="cameraObsAuto" type="checkbox" style="width:auto"> Aufgenommene Produktfotos sofort an OBS senden (auch ungespeichert)</label><div class="camera-select-row"><button type="button" class="secondary" id="cameraObsSend">Hauptfoto an OBS senden</button><button type="button" class="secondary" id="cameraObsClear">OBS-Foto ausblenden</button></div><small id="cameraStatus" role="status" aria-live="polite"></small></div><button type="button" id="stopCamera" hidden>Kamera schließen</button></details><details class="form-advanced"><summary>5 · Weitere Artikeldaten &amp; Zusatzfotos</summary><label>Lagerort<input id="location" maxlength="200" placeholder="Regal / Vitrine / Karton"></label><label>Zustand<select id="condition"><option value="">Nicht angegeben</option><option>OVP</option><option>Wie neu</option><option>Gut</option><option>Gebraucht</option><option>Beschädigt</option></select></label><input id="extra_photos" type="hidden" value="[]"><label class="capture-btn secondary">Weitere Fotos (max. 3)<input id="extraFile" type="file" accept="image/*" multiple></label><div id="extraPreview"></div><label>Notizen<textarea id="notes" maxlength="32000" rows="2" placeholder="Optional: Besonderheiten, Kaufdetails …"></textarea></label></details><div class="form-secondary-actions"><button type="button" class="secondary" id="newDraft">Neuen Entwurf beginnen</button><button type="button" class="secondary" id="cancel" hidden>Bearbeitung abbrechen</button></div></form></section></div></section><section class="screen inventory-screen" id="screen-inventory" hidden><div class="screen-heading"><div><p class="eyebrow">DEINE SAMMLUNG</p><h2>Inventar</h2><p>Durchsuchen, filtern und Bereiche direkt an den Artikeln ändern.</p></div></div><section class="panel"><div class="inventory-head"><h2>Inventar</h2><div class="view-switch" aria-label="Inventaransicht"><button class="secondary" id="listMode" aria-pressed="false">Liste</button><button class="secondary" id="galleryMode" aria-pressed="true">Galerie</button></div></div><div class="filters"><input id="search" aria-label="Inventar durchsuchen" placeholder="Artikel, EAN oder Franchise suchen …"><select id="filterMonth" aria-label="Nach Box-Monat filtern"></select><select id="filterStatus" aria-label="Nach Verwendungsstatus filtern"></select><select id="filterGroup" aria-label="Nach Inventarbereich filtern"><option value="">Alle Inventarbereiche</option><option>Behalten</option><option>Giveaway</option><option>Nicht mehr vorhanden</option><option>Wunschliste</option></select><select id="filterStock" aria-label="Bestandsfilter"><option value="">Alle (inkl. Archiv)</option><option value="1">Noch vorhanden</option><option value="0">Nicht mehr vorhanden</option></select></div><p><small id="count"></small></p><div id="list"></div><h2>Monatsübersicht</h2><div id="chart"></div></section></section><footer class="footer"><span>LOOTVAULT {{VERSION}} · Inventarbereiche · © 2026 xDScSimon</span><button class="secondary" id="creditsOpen">Über LOOTVAULT</button></footer></div></main>
-<dialog class="dialog" id="detailDialog" aria-labelledby="detailTitle"><div class="dialog-head"><h2 id="detailTitle">Artikel</h2><button class="secondary" id="detailClose" aria-label="Schließen">×</button></div><div id="detailContent"></div><button id="detailEdit">Artikel bearbeiten</button><button class="secondary" id="detailStock" type="button">Bestandsstatus ändern</button></dialog>
-<dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle"><div class="dialog-head"><h2 id="settingsTitle">Einstellungen</h2><button class="secondary" id="settingsClose" aria-label="Schließen">×</button></div><div class="settings-tabs" role="group" aria-label="Einstellungsbereiche"><button type="button" class="secondary" data-settings="design" aria-pressed="true">Design</button><button type="button" class="secondary" data-settings="connections" aria-pressed="false">Verbindungen &amp; KI</button><button type="button" class="secondary" data-settings="maintenance" aria-pressed="false">Systemverwaltung</button><button type="button" class="secondary" id="settingsCreditsOpen">Credits ↗</button></div><div class="settings-page" id="settings-design"><p>Dein Design wird auf diesem Gerät gespeichert.</p><div class="themes" id="themes"></div><section class="tool-section" id="privacySettings"><h3>Privatmodus</h3><label class="toggle-row"><input id="localMode" type="checkbox" checked> Lokalbetrieb verwenden</label><small>Gilt für alle Geräte. Im Privatmodus bleiben EANs, Suchbegriffe und Fotos in deiner Vault.</small><label class="toggle-row"><input id="eanOnline" type="checkbox" checked> EAN online nachschlagen</label><small>Bei ausgeschaltetem Privatmodus darf LootVault den Barcode in der öffentlichen Produktdatenbank nachschlagen.</small></section><section class="tool-section" id="watermarkSettings"><h3>Creator-Hintergrund</h3><label><input id="creatorBg" type="checkbox" checked> xDScSimon-Logo dezent anzeigen</label><label for="creatorOpacity">Sichtbarkeit: <output id="creatorOpacityLabel" for="creatorOpacity">8 %</output></label><input id="creatorOpacity" type="range" min="3" max="18" step="1" value="8" aria-label="Sichtbarkeit des Creator-Hintergrunds"><label for="creatorFit">Darstellung<select id="creatorFit"><option value="contain">Ganzes Logo (proportional)</option><option value="cover">Fenster ausfüllen (Randbeschnitt)</option></select></label><small>Nur auf diesem Gerät. Das Logo skaliert mit dem Fenster und blockiert keine Buttons.</small></section><section class="tool-section" id="rgbSettings"><h3>RGB-Rahmen</h3><label><input checked="" id="rgbBorders" type="checkbox"/> Animierte RGB-Umrandungen</label><label>Farbwechsel-Geschwindigkeit<select id="rgbSpeed"><option value="16s">Langsam</option><option value="9s">Normal</option><option value="4s">Schnell</option></select></label><small>Gilt für dieses Gerät und alle Designs. Bei reduzierter Bewegung im Betriebssystem bleiben die Rahmen statisch.</small></section><details><summary>Eigene Farben</summary><label>Akzent<input id="accentColor" type="color" value="#a4f94d"/></label><label>Hintergrund<input id="bgColor" type="color" value="#0b100e"/></label><button id="applyColors">Farben übernehmen</button><button class="secondary" id="resetColors">Standardfarben</button></details></div><div class="settings-page" id="settings-maintenance" hidden><h3 class="maintenance-title">Updates &amp; Datensicherung</h3><section class="tool-section" id="updateSettings"><h3>Software-Updates</h3><p class="maintenance-note"><strong>Automatische Sicherung vor jedem Update</strong><br/>Das Update beginnt erst, wenn die Datensicherung erfolgreich abgeschlossen ist. Bei einem Sicherungsfehler wird die Installation abgebrochen.</p><p aria-live="polite" id="updateState" role="status">Updates im Windows-Desktop-Fenster oder über LOOTVAULT_UPDATER.exe verwalten.</p><div hidden="" id="updateControls"><label class="toggle-row"><input id="updateEnabled" type="checkbox"/> Online-Updates aktivieren</label><label>Update-Modus<select id="updateMode"><option value="ask">Nachfragen</option></select></label><small>Die Installation erfordert deine Bestätigung und eine gültige Release-Signatur.</small><div><button class="secondary" id="updateSave" type="button">Update-Einstellungen speichern</button> <button id="updateCheck" type="button">Nach Updates suchen</button></div><p id="updateNotes" style="white-space:pre-wrap;max-height:240px;overflow:auto"></p><div hidden="" id="updateProgressBox"><progress id="updateProgressBar" max="100" style="width:100%;accent-color:var(--green)"></progress><p aria-live="polite" id="updateProgressDetail" role="status"></p></div><button hidden="" id="updateInstall" type="button">Update installieren &amp; neu starten</button></div></section><details class="maintenance-group" id="backupGroup"><summary><strong>Datensicherung &amp; Wiederherstellung</strong><small>JSON-, SQLite- und externe Sicherungen verwalten</small></summary><div class="maintenance-content"><section class="tool-section"><h3>Sicherung erstellen</h3><p>Inventar inklusive Fotos als JSON exportieren oder eine lokale SQLite-Sicherung auf dem Server erstellen.</p><div class="backup-actions"><button id="createBackup" type="button">Sicherung jetzt erstellen</button><a class="btn secondary" download="" href="/api/backup">Aktuellen Bestand als JSON herunterladen</a></div><small>Automatische tägliche SQLite-Sicherungen: bis zu 14 Tagesstände. Vor Update und Wiederherstellung wird zusätzlich gesichert. Wichtige Backups extern ablegen.</small></section><section class="tool-section"><div class="backup-heading"><h3>Vorhandene Sicherungen</h3><button class="secondary" id="backupRefresh" type="button">Aktualisieren</button></div><div id="backupList"></div><small>Gespeicherte Datenbank-Sicherungen können hier als Inventar-JSON exportiert werden.</small></section><section class="tool-section backup-restore"><h3>Bestand wiederherstellen</h3><p>Das Einspielen ersetzt den gesamten Inventarbestand. Vorher wird serverseitig eine SQLite-Sicherung angelegt.</p><button class="secondary" id="restoreChoose" type="button">Backup einspielen (JSON)</button><input accept=".json,application/json" hidden="" id="restoreFile" type="file"/></section><section class="tool-section" id="externalBackupSection"><h3>Externe Sicherungen</h3><p>Automatisch täglich auf ein lokal konfiguriertes NAS, USB- oder Netzlaufwerk sichern. Enthält Inventar und Fotos.</p><small>Pfad in CONFIG_LOOTVAULT.bat setzen (LOOTVAULT_EXTERNAL_BACKUP), dann Server neu starten. Zielordner vorher anlegen.</small><p id="externalState" role="status">Status wird geladen …</p><button id="externalNow" type="button" disabled>Externe Sicherung jetzt erstellen</button></section><section class="tool-section"><h3>Diagnose-Center</h3><p>Server, Datenbank, Speicher, Bibliotheken, Ollama und Sicherungen prüfen. Es werden keine Produktfotos übertragen.</p><button id="diagnosticsRun" type="button">Systemdiagnose starten</button><div id="diagnosticsResult" aria-live="polite"></div></section><p aria-live="polite" id="backupMessage" role="status"></p></div></details><div class="settings-page" id="settings-connections" hidden><h3 class="maintenance-title">Sicher verbinden</h3><section class="tool-section connection-card"><h3>Fernzugriff über Tailscale</h3><p>Privater HTTPS-Zugriff für deine eigenen Geräte. Es wird keine Router-Portfreigabe benötigt.</p><ol><li>Tailscale auf Vault-PC und Handy installieren und mit demselben Konto verbinden.</li><li>LOOTVAULT auf dem PC starten und PowerShell öffnen.</li><li><code>tailscale serve --bg 8765</code> ausführen; Status und HTTPS-Adresse zeigt <code>tailscale serve status</code>.</li><li>Die HTTPS-Adresse am Handy öffnen. Tailscale muss auf beiden Geräten verbunden sein.</li></ol><p class="maintenance-note"><strong>Wichtig:</strong> Kein Tailscale Funnel und keine öffentliche Router-Portfreigabe einschalten. Bei Fernzugriff müssen PC und LOOTVAULT laufen.</p><button type="button" class="secondary" id="copyTailscaleCommand">PowerShell-Befehl kopieren</button><small id="remoteHelpStatus" role="status" aria-live="polite"></small></section><section class="tool-section connection-card"><h3>Optionale lokale KI</h3><p>LOOTVAULT kann Produktfotos mit Ollama auf diesem oder einem eigenen Rechner auswerten. Das Foto bleibt bei der lokalen KI; Internet-/EAN-Suche ist davon getrennt.</p><p>Standardmodell: <code>qwen2.5vl:3b</code>. Ollama installieren, Modell einmalig laden und den Dienst starten. Einrichtung: <code>ollama pull qwen2.5vl:3b</code></p><button type="button" class="secondary" id="aiStatusCheck">KI-Verbindung prüfen</button><small id="aiStatus" role="status" aria-live="polite">Noch nicht geprüft.</small><p class="field-help">Ohne Ollama bleiben Inventar, Barcode-Suche und manuelle Eingabe verfügbar. Für einen anderen Rechner muss die Ollama-Adresse lokal in CONFIG_LOOTVAULT.bat gesetzt sein; Ollama nicht ungeschützt ins Internet freigeben.</p></section></div></div></dialog><dialog class="dialog" id="creditsDialog" aria-labelledby="creditsTitle"><div class="dialog-head"><h2 id="creditsTitle">Credits &amp; Über LOOTVAULT</h2><button class="secondary" id="creditsClose" aria-label="Schließen">×</button></div><section class="credits" id="credits"><img alt="LOOTVAULT Logo" class="credits-wordmark" src="/assets/brand-95d11a70bb.webp"/><h2>LOOTVAULT {{VERSION}}</h2><small>YOUR LOOT. YOUR RULES.</small><p><small>KONZEPT · PROJEKTLEITUNG</small><b>xDScSimon</b><img alt="xDScSimon Creator-Logo" class="creator-badge" src="/assets/brand-81cf36a3f8.webp"/></p><div class="credit-socials"><h3>CONNECT WITH xDScSimon</h3><small>Creator · Community · Development</small><nav aria-label="Social Media und Projektlinks" class="social-grid"><a class="social-link" href="https://www.twitch.tv/xdscsimon" rel="noopener noreferrer" style="--social:#9146ff" target="_blank">Twitch <span aria-hidden="true">↗</span></a><a class="social-link" href="https://www.youtube.com/@xDScSimon" rel="noopener noreferrer" style="--social:#ff4141" target="_blank">YouTube <span aria-hidden="true">↗</span></a><a class="social-link" href="https://www.instagram.com/xdscsimon/" rel="noopener noreferrer" style="--social:#e879b4" target="_blank">Instagram <span aria-hidden="true">↗</span></a><a class="social-link" href="https://www.tiktok.com/@xdscsimon" rel="noopener noreferrer" style="--social:#54e5e5" target="_blank">TikTok <span aria-hidden="true">↗</span></a><a class="social-link" href="https://xdscsimon.info/" rel="noopener noreferrer" style="--social:#a4f94d" target="_blank">Website <span aria-hidden="true">↗</span></a><a class="social-link" href="https://doras.to/xdscsimon" rel="noopener noreferrer" style="--social:#b9a2ff" target="_blank">Doras <span aria-hidden="true">↗</span></a><a class="social-link" href="https://github.com/xDScSimon/LootVault" rel="noopener noreferrer" style="--social:#b7c1d0" target="_blank">GitHub <span aria-hidden="true">↗</span></a><a class="social-link" href="https://kick.com/xDScSimon" rel="noopener noreferrer" style="--social:#53fc18" target="_blank">Kick <span aria-hidden="true">↗</span></a><a class="social-link" href="https://discord.gg/Kzcc6TDbXA" rel="noopener noreferrer" style="--social:#5865f2" target="_blank">Discord <span aria-hidden="true">↗</span></a></nav></div><p><small>KI-UNTERSTÜTZTE ENTWICKLUNG · CODE · DESIGN</small><b>AXIOM / ChatGPT</b></p><p>Inspiriert durch Lootchest. Unabhängiges Sammlungsprojekt.</p><small>Born from a Lootchest. Built from chaos.</small><p><small>DEVELOPMENT DIVISION · xDScSimon × AXIOM</small><b>One idea. One Vault. Endless Loot.</b></p><p>V{{VERSION}} – signierte Updates, Privatmodus und Fotospeicher.</p><p><small>Technologien &amp; Lizenzhinweise</small><a href="https://www.python.org/" rel="noopener noreferrer" target="_blank">Python</a> · <a href="https://sqlite.org/" rel="noopener noreferrer" target="_blank">SQLite</a> · <a href="https://fastapi.tiangolo.com/" rel="noopener noreferrer" target="_blank">FastAPI</a> · <a href="https://ollama.com/" rel="noopener noreferrer" target="_blank">Ollama</a> · Qwen · WebView2 · ZXing</p><small>Weitere Hinweise im mitgelieferten LIZENZHINWEISE.txt.</small><p>© 2026 xDScSimon</p></section></dialog><dialog class="dialog" id="toolsDialog"><div class="dialog-head"><h2>Sammlung &amp; Tools</h2><button class="secondary" id="toolsClose">×</button></div>
-<div class="tool-section"><h3>Bestand &amp; Auswertung</h3><div id="boxArchive"></div><div id="collectionStats"></div></div>
-<div class="tool-section"><h3>Achievements</h3><div id="awards"></div></div>
-<div class="tool-section"><h3>Wunschliste</h3><button class="secondary" id="wishlistShow">Wunschliste anzeigen</button><button id="wishAdd">Wunschartikel erfassen</button></div>
-<div class="tool-section"><h3>Papierkorb</h3><div id="trashList"></div></div>
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="theme-color" content="#0b100e" /><link
+    rel="icon"
+    href="/favicon.ico"
+  /><link rel="manifest" href="/manifest.webmanifest" /><link
+    rel="apple-touch-icon"
+    href="/icon.png"
+  /><title>LOOTVAULT V{{VERSION}}</title
+  ><link rel="stylesheet" href="/assets/index.css" />
+  <div
+    id="creatorWatermark"
+    aria-hidden="true"
+    style="background-image: url(/assets/brand-465eef7a1c.webp)"
+    hidden
+  ></div>
+  <main class="app-shell">
+    <aside class="sidebar">
+      <a class="side-brand" href="/" aria-label="LOOTVAULT Startseite"
+        ><span class="side-mark">LV</span
+        ><span class="side-name"
+          >LOOTVAULT<small>COLLECTION SYSTEM</small></span
+        ></a
+      >
+      <div class="nav-section-label">VAULT</div>
+      <nav class="side-nav" aria-label="Hauptnavigation">
+        <button
+          type="button"
+          class="nav-link is-active"
+          id="navOverview"
+          data-screen="overview"
+          aria-current="page"
+          data-screen-link="overview"
+        >
+          <span class="nav-icon" aria-hidden="true">⌂</span
+          ><span>Übersicht</span></button
+        ><button
+          type="button"
+          class="nav-link"
+          id="showInventory"
+          data-screen="inventory"
+          aria-pressed="false"
+          data-shortcut="all"
+        >
+          <span class="nav-icon" aria-hidden="true">▤</span
+          ><span>Inventar</span></button
+        ><button
+          type="button"
+          class="nav-link"
+          id="navCapture"
+          data-screen="capture"
+          data-screen-link="capture"
+        >
+          <span class="nav-icon" aria-hidden="true">＋</span
+          ><span>Artikel erfassen</span></button
+        ><button
+          type="button"
+          class="nav-link"
+          id="showGiveaways"
+          data-screen="giveaways"
+          aria-pressed="false"
+          data-shortcut="giveaways"
+        >
+          <span class="nav-icon" aria-hidden="true">🎁</span
+          ><span>Giveaway-Pool</span>
+        </button>
+        <div class="nav-divider"></div>
+        <div class="nav-section-label">VERWALTEN</div>
+        <button
+          type="button"
+          class="nav-link"
+          id="collectionTools"
+          aria-haspopup="dialog"
+        >
+          <span class="nav-icon" aria-hidden="true">⌘</span
+          ><span>Sammlung &amp; Tools</span></button
+        ><a
+          class="nav-link"
+          href="/api/export"
+          aria-label="Sammlung als CSV oder Excel-Datei exportieren"
+          ><span class="nav-icon" aria-hidden="true">⇩</span
+          ><span>Export</span></a
+        ><button type="button" class="nav-link" id="settingsOpen">
+          <span class="nav-icon" aria-hidden="true">⚙</span
+          ><span>Einstellungen</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span>YOUR LOOT. YOUR RULES.</span><small>LOOTVAULT · xDScSimon</small>
+      </div>
+    </aside>
+    <div class="app-workspace">
+      <div class="account-bar">
+        <button type="button" class="secondary" id="passwordChange">
+          Vault-Passwort ändern</button
+        ><button type="button" class="secondary" id="logout">Abmelden</button>
+      </div>
+      <header>
+        <div class="brand">
+          <div class="brand-content">
+            <h1 class="brand-heading">
+              <img
+                class="brand-wordmark"
+                src="/assets/brand-95d11a70bb.webp"
+                alt="LOOTVAULT – Your Loot. Your Rules."
+              />
+            </h1>
+            <small>xDScSimon / COLLECTION SYSTEM / V{{VERSION}}</small
+            ><br /><small id="syncStatus" role="status" data-state="waiting"
+              >Verbindung wird geprüft …</small
+            ><small id="lastSyncTime" class="sync-time"
+              >Letzter Sync: noch keiner</small
+            >
+            <div class="sync-actions">
+              <button
+                type="button"
+                class="secondary"
+                id="syncToggle"
+                aria-pressed="true"
+              >
+                Live-Sync: AN</button
+              ><button type="button" class="secondary" id="syncNow">
+                ↻ Jetzt synchronisieren
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="page-breadcrumb" id="pageTitle">Übersicht</span
+          ><button id="quickAdd" data-screen-link="capture">
+            + Artikel erfassen
+          </button>
+        </div>
+      </header>
+      <section class="screen overview-screen" id="screen-overview">
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">DEIN VAULT</p>
+            <h2>Übersicht</h2>
+            <p>Bestand, Aktivität und Schnellzugriffe auf einen Blick.</p>
+          </div>
+          <button class="secondary" type="button" data-screen-link="inventory">
+            Zum Inventar <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <section class="stats" id="stats"></section>
+        <details class="tool-section" id="dashboardDetails" open>
+          <summary>Sammlungs-Dashboard</summary>
+          <p id="dashboardSummary"></p>
+          <h3>Bestand nach Kategorie</h3>
+          <div id="dashboardCats"></div>
+          <h3>Zuletzt erfasste Positionen</h3>
+          <small
+            >Nach interner ID sortiert; nach einem Import kann die Reihenfolge
+            abweichen.</small
+          >
+          <div id="dashboardRecent"></div>
+        </details>
+      </section>
+      <section class="screen capture-screen" id="screen-capture" hidden>
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">NEUEN LOOT ERFASSEN</p>
+            <h2>Artikel erfassen</h2>
+            <p>
+              Produktdaten zuerst, optionale Fotos, Scanner und Online-Daten
+              danach.
+            </p>
+          </div>
+        </div>
+        <div class="form-layout">
+          <section class="panel">
+            <h2 id="formTitle">+ Schnellerfassung</h2>
+            <p class="form-intro">
+              Erst die Produktdaten eintragen, dann bei Bedarf Fotos, Barcode
+              oder Online-Daten ergänzen.
+            </p>
+            <form id="form">
+              <fieldset class="form-section">
+                <legend>1 · Produktdaten</legend>
+                <label
+                  >Box-Monat (bleibt gespeichert)<input
+                    type="month"
+                    id="month"
+                    required /></label
+                ><label
+                  >Artikelname *<input
+                    id="name"
+                    maxlength="300"
+                    required
+                    maxlength="300"
+                    placeholder="z. B. Vault Boy Figur" /></label
+                ><label
+                  >Franchise<input
+                    id="franchise"
+                    maxlength="300"
+                    list="franchises"
+                    placeholder="Fallout" /><datalist
+                    id="franchises"
+                  ></datalist></label
+                ><label
+                  >Kategorie<select id="category"></select
+                  ><button type="button" class="secondary" id="customCategory">
+                    + Eigene Kategorie
+                  </button></label
+                >
+                <div class="pair">
+                  <label
+                    >Anzahl<input
+                      id="qty"
+                      type="number"
+                      min="1"
+                      value="1"
+                      required /></label
+                  ><label
+                    >Stückwert (€)<input
+                      id="price"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      placeholder="unbekannt"
+                  /></label>
+                </div>
+                <label>Verwendung / Status<select id="status"></select></label
+                ><label
+                  >Inventarbereich<select id="inventory_group">
+                    <option>Behalten</option>
+                    <option>Giveaway</option>
+                    <option>Nicht mehr vorhanden</option>
+                    <option>Wunschliste</option>
+                  </select></label
+                ><label
+                  >Besitz<select id="in_stock">
+                    <option value="1">Noch vorhanden</option>
+                    <option value="0">Nicht mehr vorhanden</option>
+                  </select></label
+                >
+              </fieldset>
+              <div class="save-bar" id="saveBar">
+                <button id="save" type="submit">Artikel speichern</button
+                ><button id="skipWeb" type="button" class="secondary" hidden>
+                  Online-Suche überspringen</button
+                ><small
+                  id="saveHint"
+                  role="status"
+                  aria-live="polite"
+                  hidden
+                ></small>
+              </div>
+              <fieldset class="form-section">
+                <legend>2 · Fotos &amp; Barcode</legend>
+                <p class="field-help">
+                  Ein Barcode genügt zur Produktsuche. Ein Produktfoto kannst du
+                  zusätzlich für Katalog und Wiedererkennung speichern.
+                </p>
+                <label
+                  >Barcode (optional)<input
+                    id="barcode"
+                    maxlength="64"
+                    inputmode="numeric"
+                    placeholder="EAN oder USB-Scanner"
+                    autocomplete="off"
+                /></label>
+                <div class="capture-row">
+                  <label class="capture-btn"
+                    >📷 Produkt fotografieren<input
+                      type="file"
+                      id="photoFile"
+                      accept="image/*"
+                      capture="environment"
+                      aria-label="Produkt fotografieren" /></label
+                  ><label class="capture-btn"
+                    >🏷 Barcode fotografieren<input
+                      type="file"
+                      id="barcodeFile"
+                      accept="image/*"
+                      capture="environment"
+                      aria-label="Barcode fotografieren"
+                  /></label>
+                </div>
+                <label class="capture-btn secondary"
+                  >🖼 Foto aus Galerie wählen<input
+                    type="file"
+                    id="galleryFile"
+                    accept="image/*"
+                    aria-label="Foto aus Galerie wählen" /></label
+                ><small
+                  >Fotoaufnahme funktioniert auch über HTTP. Der Live-Scanner
+                  benötigt HTTPS.</small
+                >
+              </fieldset>
+              <small class="field-help"
+                >Automatische Fotoauswertung und Online-Produktsuche sind
+                aktiviert. Unter Erkennung kannst du die Optionen prüfen oder
+                die Suche überspringen.</small
+              >
+              <div id="msg" role="status" aria-live="polite"></div>
+              <img id="preview" hidden /><button
+                type="button"
+                class="secondary"
+                id="clearPhoto"
+                hidden
+              >
+                Foto entfernen
+              </button>
+              <details class="form-advanced" id="processingOptions">
+                <summary>3 · Erkennung, Online-Daten &amp; Automatik</summary>
+                <p class="field-help">
+                  Die lokale Erkennung nutzt Ollama. Online-Suche sendet
+                  Produktname, Franchise und EAN; EAN-Abfrage sendet nur den
+                  Barcode.
+                </p>
+                <div class="pair">
+                  <button type="button" class="secondary" id="scan">
+                    Foto auf Barcode prüfen</button
+                  ><button type="button" class="secondary" id="identify">
+                    Foto lokal erkennen
+                  </button>
+                </div>
+                <button type="button" class="secondary" id="value">
+                  EAN / Barcode nachschlagen</button
+                ><button type="button" class="secondary" id="manualSearch">
+                  🌐 Online-Produktdaten &amp; Preise suchen
+                </button>
+                <details id="researchDetails" hidden>
+                  <summary id="researchSummary">
+                    Online-Treffer anzeigen
+                  </summary>
+                  <a
+                    id="searchLink"
+                    class="btn secondary"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    hidden
+                    >Suchergebnisse öffnen</a
+                  >
+                  <section id="research" aria-live="polite" hidden></section>
+                </details>
+                <label
+                  ><input
+                    id="autoScan"
+                    type="checkbox"
+                    checked
+                    style="width: auto"
+                  />
+                  Foto automatisch auswerten</label
+                ><label
+                  ><input
+                    id="autoWeb"
+                    type="checkbox"
+                    checked
+                    style="width: auto"
+                  />
+                  Automatisch online nach Produktdaten &amp; Preisen
+                  suchen</label
+                ><small
+                  >Nur Produktname, Franchise und EAN werden an die Websuche
+                  gesendet. Fotos bleiben bei Ollama.</small
+                ><small id="aiHint"></small
+                ><label
+                  ><input id="seriesMode" type="checkbox" style="width: auto" />
+                  Serienmodus: nach dem Speichern zum Foto-Button
+                  springen</label
+                >
+              </details>
+              <details class="form-advanced" id="smartCameraDetails">
+                <summary>
+                  4 · Live-Scanner &amp; OBS-Fotoversand (optional)
+                </summary>
+                <p class="field-help">
+                  Für Video-Scanning braucht der Browser eine HTTPS-Verbindung
+                  und eine freigegebene Kamera.
+                </p>
+                <label for="cameraSource">Kameraquelle</label>
+                <div class="camera-select-row">
+                  <select id="cameraSource" aria-label="Kameraquelle">
+                    <option value="">Automatisch (Rückkamera bevorzugt)</option>
+                    <option value="back">Rückkamera</option>
+                    <option value="front">Frontkamera</option></select
+                  ><button type="button" class="secondary" id="cameraRefresh">
+                    Kameras freigeben / suchen
+                  </button>
+                </div>
+                <small id="cameraInfo" role="status"
+                  >Für eine vollständige Kameraliste bitte Zugriff
+                  erlauben.</small
+                ><button type="button" class="secondary" id="liveScan">
+                  Smart Camera · Live-Scanner</button
+                ><small id="scannerState" role="status"></small
+                ><button
+                  type="button"
+                  class="secondary"
+                  id="openSecureScanner"
+                  hidden
+                >
+                  HTTPS-Scanner öffnen</button
+                ><video
+                  id="cameraView"
+                  playsinline
+                  muted
+                  hidden
+                  style="width: 100%"
+                ></video>
+                <div id="smartControls" hidden class="smart-controls">
+                  <div class="camera-select-row">
+                    <button type="button" id="cameraBarcode">
+                      Barcode jetzt scannen</button
+                    ><button type="button" class="secondary" id="cameraArm">
+                      Auto-Scan starten / pausieren
+                    </button>
+                  </div>
+                  <div class="camera-select-row">
+                    <button type="button" id="cameraProduct">
+                      Produktfoto aufnehmen</button
+                    ><button type="button" class="secondary" id="cameraExtra">
+                      Zusatzfoto aufnehmen
+                    </button>
+                  </div>
+                  <div class="camera-select-row" id="cameraHardware" hidden>
+                    <label id="cameraZoomWrap" hidden
+                      >Zoom <input id="cameraZoom" type="range" /></label
+                    ><button
+                      type="button"
+                      class="secondary"
+                      id="cameraTorch"
+                      hidden
+                    >
+                      Licht umschalten</button
+                    ><button
+                      type="button"
+                      class="secondary"
+                      id="cameraFocus"
+                      hidden
+                    >
+                      Autofokus
+                    </button>
+                  </div>
+                  <label
+                    ><input
+                      id="cameraObsAuto"
+                      type="checkbox"
+                      style="width: auto"
+                    />
+                    Aufgenommene Produktfotos sofort an OBS senden (auch
+                    ungespeichert)</label
+                  >
+                  <div class="camera-select-row">
+                    <button type="button" class="secondary" id="cameraObsSend">
+                      Hauptfoto an OBS senden</button
+                    ><button
+                      type="button"
+                      class="secondary"
+                      id="cameraObsClear"
+                    >
+                      OBS-Foto ausblenden
+                    </button>
+                  </div>
+                  <small
+                    id="cameraStatus"
+                    role="status"
+                    aria-live="polite"
+                  ></small>
+                </div>
+                <button type="button" id="stopCamera" hidden>
+                  Kamera schließen
+                </button>
+              </details>
+              <details class="form-advanced">
+                <summary>5 · Weitere Artikeldaten &amp; Zusatzfotos</summary>
+                <label
+                  >Lagerort<input
+                    id="location"
+                    maxlength="200"
+                    placeholder="Regal / Vitrine / Karton" /></label
+                ><label
+                  >Zustand<select id="condition">
+                    <option value="">Nicht angegeben</option>
+                    <option>OVP</option>
+                    <option>Wie neu</option>
+                    <option>Gut</option>
+                    <option>Gebraucht</option>
+                    <option>Beschädigt</option>
+                  </select></label
+                ><input id="extra_photos" type="hidden" value="[]" /><label
+                  class="capture-btn secondary"
+                  >Weitere Fotos (max. 3)<input
+                    id="extraFile"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                /></label>
+                <div id="extraPreview"></div>
+                <label
+                  >Notizen<textarea
+                    id="notes"
+                    maxlength="32000"
+                    rows="2"
+                    placeholder="Optional: Besonderheiten, Kaufdetails …"
+                  ></textarea>
+                </label>
+              </details>
+              <div class="form-secondary-actions">
+                <button type="button" class="secondary" id="newDraft">
+                  Neuen Entwurf beginnen</button
+                ><button type="button" class="secondary" id="cancel" hidden>
+                  Bearbeitung abbrechen
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+      <section class="screen inventory-screen" id="screen-inventory" hidden>
+        <div class="screen-heading">
+          <div>
+            <p class="eyebrow">DEINE SAMMLUNG</p>
+            <h2>Inventar</h2>
+            <p>
+              Durchsuchen, filtern und Bereiche direkt an den Artikeln ändern.
+            </p>
+          </div>
+        </div>
+        <section class="panel">
+          <div class="inventory-head">
+            <h2>Inventar</h2>
+            <div class="view-switch" aria-label="Inventaransicht">
+              <button class="secondary" id="listMode" aria-pressed="false">
+                Liste</button
+              ><button class="secondary" id="galleryMode" aria-pressed="true">
+                Galerie
+              </button>
+            </div>
+          </div>
+          <div class="filters">
+            <input
+              id="search"
+              aria-label="Inventar durchsuchen"
+              placeholder="Artikel, EAN oder Franchise suchen …"
+            /><select
+              id="filterMonth"
+              aria-label="Nach Box-Monat filtern"
+            ></select
+            ><select
+              id="filterStatus"
+              aria-label="Nach Verwendungsstatus filtern"
+            ></select
+            ><select id="filterGroup" aria-label="Nach Inventarbereich filtern">
+              <option value="">Alle Inventarbereiche</option>
+              <option>Behalten</option>
+              <option>Giveaway</option>
+              <option>Nicht mehr vorhanden</option>
+              <option>Wunschliste</option></select
+            ><select id="filterStock" aria-label="Bestandsfilter">
+              <option value="">Alle (inkl. Archiv)</option>
+              <option value="1">Noch vorhanden</option>
+              <option value="0">Nicht mehr vorhanden</option>
+            </select>
+          </div>
+          <p><small id="count"></small></p>
+          <div id="list"></div>
+          <h2>Monatsübersicht</h2>
+          <div id="chart"></div>
+        </section>
+      </section>
+      <footer class="footer">
+        <span>LOOTVAULT {{VERSION}} · Inventarbereiche · © 2026 xDScSimon</span
+        ><button class="secondary" id="creditsOpen">Über LOOTVAULT</button>
+      </footer>
+    </div>
+  </main>
+  <dialog class="dialog" id="detailDialog" aria-labelledby="detailTitle">
+    <div class="dialog-head">
+      <h2 id="detailTitle">Artikel</h2>
+      <button class="secondary" id="detailClose" aria-label="Schließen">
+        ×
+      </button>
+    </div>
+    <div id="detailContent"></div>
+    <button id="detailEdit">Artikel bearbeiten</button
+    ><button class="secondary" id="detailStock" type="button">
+      Bestandsstatus ändern
+    </button>
+  </dialog>
+  <dialog class="dialog" id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="dialog-head">
+      <h2 id="settingsTitle">Einstellungen</h2>
+      <button class="secondary" id="settingsClose" aria-label="Schließen">
+        ×
+      </button>
+    </div>
+    <div class="settings-tabs" role="group" aria-label="Einstellungsbereiche">
+      <button
+        type="button"
+        class="secondary"
+        data-settings="design"
+        aria-pressed="true"
+      >
+        Design</button
+      ><button
+        type="button"
+        class="secondary"
+        data-settings="connections"
+        aria-pressed="false"
+      >
+        Verbindungen &amp; KI</button
+      ><button
+        type="button"
+        class="secondary"
+        data-settings="maintenance"
+        aria-pressed="false"
+      >
+        Systemverwaltung</button
+      ><button type="button" class="secondary" id="settingsCreditsOpen">
+        Credits ↗
+      </button>
+    </div>
+    <div class="settings-page" id="settings-design">
+      <p>Dein Design wird auf diesem Gerät gespeichert.</p>
+      <div class="themes" id="themes"></div>
+      <section class="tool-section" id="privacySettings">
+        <h3>Privatmodus</h3>
+        <label class="toggle-row"
+          ><input id="localMode" type="checkbox" checked /> Lokalbetrieb
+          verwenden</label
+        ><small
+          >Gilt für alle Geräte. Im Privatmodus bleiben EANs, Suchbegriffe und
+          Fotos in deiner Vault.</small
+        ><label class="toggle-row"
+          ><input id="eanOnline" type="checkbox" checked /> EAN online
+          nachschlagen</label
+        ><small
+          >Bei ausgeschaltetem Privatmodus darf LootVault den Barcode in der
+          öffentlichen Produktdatenbank nachschlagen.</small
+        >
+      </section>
+      <section class="tool-section" id="watermarkSettings">
+        <h3>Creator-Hintergrund</h3>
+        <label
+          ><input id="creatorBg" type="checkbox" checked /> xDScSimon-Logo
+          dezent anzeigen</label
+        ><label for="creatorOpacity"
+          >Sichtbarkeit:
+          <output id="creatorOpacityLabel" for="creatorOpacity"
+            >8 %</output
+          ></label
+        ><input
+          id="creatorOpacity"
+          type="range"
+          min="3"
+          max="18"
+          step="1"
+          value="8"
+          aria-label="Sichtbarkeit des Creator-Hintergrunds"
+        /><label for="creatorFit"
+          >Darstellung<select id="creatorFit">
+            <option value="contain">Ganzes Logo (proportional)</option>
+            <option value="cover">Fenster ausfüllen (Randbeschnitt)</option>
+          </select></label
+        ><small
+          >Nur auf diesem Gerät. Das Logo skaliert mit dem Fenster und blockiert
+          keine Buttons.</small
+        >
+      </section>
+      <section class="tool-section" id="rgbSettings">
+        <h3>RGB-Rahmen</h3>
+        <label
+          ><input checked="" id="rgbBorders" type="checkbox" /> Animierte
+          RGB-Umrandungen</label
+        ><label
+          >Farbwechsel-Geschwindigkeit<select id="rgbSpeed">
+            <option value="16s">Langsam</option>
+            <option value="9s">Normal</option>
+            <option value="4s">Schnell</option>
+          </select></label
+        ><small
+          >Gilt für dieses Gerät und alle Designs. Bei reduzierter Bewegung im
+          Betriebssystem bleiben die Rahmen statisch.</small
+        >
+      </section>
+      <details>
+        <summary>Eigene Farben</summary>
+        <label
+          >Akzent<input id="accentColor" type="color" value="#a4f94d" /></label
+        ><label
+          >Hintergrund<input id="bgColor" type="color" value="#0b100e" /></label
+        ><button id="applyColors">Farben übernehmen</button
+        ><button class="secondary" id="resetColors">Standardfarben</button>
+      </details>
+    </div>
+    <div class="settings-page" id="settings-maintenance" hidden>
+      <h3 class="maintenance-title">Updates &amp; Datensicherung</h3>
+      <section class="tool-section" id="updateSettings">
+        <h3>Software-Updates</h3>
+        <p class="maintenance-note">
+          <strong>Automatische Sicherung vor jedem Update</strong><br />Das
+          Update beginnt erst, wenn die Datensicherung erfolgreich abgeschlossen
+          ist. Bei einem Sicherungsfehler wird die Installation abgebrochen.
+        </p>
+        <p aria-live="polite" id="updateState" role="status">
+          Updates im Windows-Desktop-Fenster oder über LOOTVAULT_UPDATER.exe
+          verwalten.
+        </p>
+        <div hidden="" id="updateControls">
+          <label class="toggle-row"
+            ><input id="updateEnabled" type="checkbox" /> Online-Updates
+            aktivieren</label
+          ><label
+            >Update-Modus<select id="updateMode">
+              <option value="ask">Nachfragen</option>
+            </select></label
+          ><small
+            >Die Installation erfordert deine Bestätigung und eine gültige
+            Release-Signatur.</small
+          >
+          <div>
+            <button class="secondary" id="updateSave" type="button">
+              Update-Einstellungen speichern
+            </button>
+            <button id="updateCheck" type="button">Nach Updates suchen</button>
+          </div>
+          <p
+            id="updateNotes"
+            style="white-space: pre-wrap; max-height: 240px; overflow: auto"
+          ></p>
+          <div hidden="" id="updateProgressBox">
+            <progress
+              id="updateProgressBar"
+              max="100"
+              style="width: 100%; accent-color: var(--green)"
+            ></progress>
+            <p aria-live="polite" id="updateProgressDetail" role="status"></p>
+          </div>
+          <button hidden="" id="updateInstall" type="button">
+            Update installieren &amp; neu starten
+          </button>
+        </div>
+      </section>
+      <details class="maintenance-group" id="backupGroup">
+        <summary>
+          <strong>Datensicherung &amp; Wiederherstellung</strong
+          ><small>JSON-, SQLite- und externe Sicherungen verwalten</small>
+        </summary>
+        <div class="maintenance-content">
+          <section class="tool-section">
+            <h3>Sicherung erstellen</h3>
+            <p>
+              Inventar inklusive Fotos als JSON exportieren oder eine lokale
+              SQLite-Sicherung auf dem Server erstellen.
+            </p>
+            <div class="backup-actions">
+              <button id="createBackup" type="button">
+                Sicherung jetzt erstellen</button
+              ><a class="btn secondary" download="" href="/api/backup"
+                >Aktuellen Bestand als JSON herunterladen</a
+              >
+            </div>
+            <small
+              >Automatische tägliche SQLite-Sicherungen: bis zu 14 Tagesstände.
+              Vor Update und Wiederherstellung wird zusätzlich gesichert.
+              Wichtige Backups extern ablegen.</small
+            >
+          </section>
+          <section class="tool-section">
+            <div class="backup-heading">
+              <h3>Vorhandene Sicherungen</h3>
+              <button class="secondary" id="backupRefresh" type="button">
+                Aktualisieren
+              </button>
+            </div>
+            <div id="backupList"></div>
+            <small
+              >Gespeicherte Datenbank-Sicherungen können hier als Inventar-JSON
+              exportiert werden.</small
+            >
+          </section>
+          <section class="tool-section backup-restore">
+            <h3>Bestand wiederherstellen</h3>
+            <p>
+              Das Einspielen ersetzt den gesamten Inventarbestand. Vorher wird
+              serverseitig eine SQLite-Sicherung angelegt.
+            </p>
+            <button class="secondary" id="restoreChoose" type="button">
+              Backup einspielen (JSON)</button
+            ><input
+              accept=".json,application/json"
+              hidden=""
+              id="restoreFile"
+              type="file"
+            />
+          </section>
+          <section class="tool-section" id="externalBackupSection">
+            <h3>Externe Sicherungen</h3>
+            <p>
+              Automatisch täglich auf ein lokal konfiguriertes NAS, USB- oder
+              Netzlaufwerk sichern. Enthält Inventar und Fotos.
+            </p>
+            <small
+              >Pfad in CONFIG_LOOTVAULT.bat setzen (LOOTVAULT_EXTERNAL_BACKUP),
+              dann Server neu starten. Zielordner vorher anlegen.</small
+            >
+            <p id="externalState" role="status">Status wird geladen …</p>
+            <button id="externalNow" type="button" disabled>
+              Externe Sicherung jetzt erstellen
+            </button>
+          </section>
+          <section class="tool-section">
+            <h3>Diagnose-Center</h3>
+            <p>
+              Server, Datenbank, Speicher, Bibliotheken, Ollama und Sicherungen
+              prüfen. Es werden keine Produktfotos übertragen.
+            </p>
+            <button id="diagnosticsRun" type="button">
+              Systemdiagnose starten
+            </button>
+            <div id="diagnosticsResult" aria-live="polite"></div>
+          </section>
+          <p aria-live="polite" id="backupMessage" role="status"></p>
+        </div>
+      </details>
+      <div class="settings-page" id="settings-connections" hidden>
+        <h3 class="maintenance-title">Sicher verbinden</h3>
+        <section class="tool-section connection-card">
+          <h3>Fernzugriff über Tailscale</h3>
+          <p>
+            Privater HTTPS-Zugriff für deine eigenen Geräte. Es wird keine
+            Router-Portfreigabe benötigt.
+          </p>
+          <ol>
+            <li>
+              Tailscale auf Vault-PC und Handy installieren und mit demselben
+              Konto verbinden.
+            </li>
+            <li>LOOTVAULT auf dem PC starten und PowerShell öffnen.</li>
+            <li>
+              <code>tailscale serve --bg 8765</code> ausführen; Status und
+              HTTPS-Adresse zeigt <code>tailscale serve status</code>.
+            </li>
+            <li>
+              Die HTTPS-Adresse am Handy öffnen. Tailscale muss auf beiden
+              Geräten verbunden sein.
+            </li>
+          </ol>
+          <p class="maintenance-note">
+            <strong>Wichtig:</strong> Kein Tailscale Funnel und keine
+            öffentliche Router-Portfreigabe einschalten. Bei Fernzugriff müssen
+            PC und LOOTVAULT laufen.
+          </p>
+          <button type="button" class="secondary" id="copyTailscaleCommand">
+            PowerShell-Befehl kopieren</button
+          ><small
+            id="remoteHelpStatus"
+            role="status"
+            aria-live="polite"
+          ></small>
+        </section>
+        <section class="tool-section connection-card">
+          <h3>Optionale lokale KI</h3>
+          <p>
+            LOOTVAULT kann Produktfotos mit Ollama auf diesem oder einem eigenen
+            Rechner auswerten. Das Foto bleibt bei der lokalen KI;
+            Internet-/EAN-Suche ist davon getrennt.
+          </p>
+          <p>
+            Standardmodell: <code>qwen2.5vl:3b</code>. Ollama installieren,
+            Modell einmalig laden und den Dienst starten. Einrichtung:
+            <code>ollama pull qwen2.5vl:3b</code>
+          </p>
+          <button type="button" class="secondary" id="aiStatusCheck">
+            KI-Verbindung prüfen</button
+          ><small id="aiStatus" role="status" aria-live="polite"
+            >Noch nicht geprüft.</small
+          >
+          <p class="field-help">
+            Ohne Ollama bleiben Inventar, Barcode-Suche und manuelle Eingabe
+            verfügbar. Für einen anderen Rechner muss die Ollama-Adresse lokal
+            in CONFIG_LOOTVAULT.bat gesetzt sein; Ollama nicht ungeschützt ins
+            Internet freigeben.
+          </p>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog class="dialog" id="creditsDialog" aria-labelledby="creditsTitle">
+    <div class="dialog-head">
+      <h2 id="creditsTitle">Credits &amp; Über LOOTVAULT</h2>
+      <button class="secondary" id="creditsClose" aria-label="Schließen">
+        ×
+      </button>
+    </div>
+    <section class="credits" id="credits">
+      <img
+        alt="LOOTVAULT Logo"
+        class="credits-wordmark"
+        src="/assets/brand-95d11a70bb.webp"
+      />
+      <h2>LOOTVAULT {{VERSION}}</h2>
+      <small>YOUR LOOT. YOUR RULES.</small>
+      <p>
+        <small>KONZEPT · PROJEKTLEITUNG</small><b>xDScSimon</b
+        ><img
+          alt="xDScSimon Creator-Logo"
+          class="creator-badge"
+          src="/assets/brand-81cf36a3f8.webp"
+        />
+      </p>
+      <div class="credit-socials">
+        <h3>CONNECT WITH xDScSimon</h3>
+        <small>Creator · Community · Development</small>
+        <nav aria-label="Social Media und Projektlinks" class="social-grid">
+          <a
+            class="social-link"
+            href="https://www.twitch.tv/xdscsimon"
+            rel="noopener noreferrer"
+            style="--social: #9146ff"
+            target="_blank"
+            >Twitch <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://www.youtube.com/@xDScSimon"
+            rel="noopener noreferrer"
+            style="--social: #ff4141"
+            target="_blank"
+            >YouTube <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://www.instagram.com/xdscsimon/"
+            rel="noopener noreferrer"
+            style="--social: #e879b4"
+            target="_blank"
+            >Instagram <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://www.tiktok.com/@xdscsimon"
+            rel="noopener noreferrer"
+            style="--social: #54e5e5"
+            target="_blank"
+            >TikTok <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://xdscsimon.info/"
+            rel="noopener noreferrer"
+            style="--social: #a4f94d"
+            target="_blank"
+            >Website <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://doras.to/xdscsimon"
+            rel="noopener noreferrer"
+            style="--social: #b9a2ff"
+            target="_blank"
+            >Doras <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://github.com/xDScSimon/LootVault"
+            rel="noopener noreferrer"
+            style="--social: #b7c1d0"
+            target="_blank"
+            >GitHub <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://kick.com/xDScSimon"
+            rel="noopener noreferrer"
+            style="--social: #53fc18"
+            target="_blank"
+            >Kick <span aria-hidden="true">↗</span></a
+          ><a
+            class="social-link"
+            href="https://discord.gg/Kzcc6TDbXA"
+            rel="noopener noreferrer"
+            style="--social: #5865f2"
+            target="_blank"
+            >Discord <span aria-hidden="true">↗</span></a
+          >
+        </nav>
+      </div>
+      <p>
+        <small>KI-UNTERSTÜTZTE ENTWICKLUNG · CODE · DESIGN</small
+        ><b>AXIOM / ChatGPT</b>
+      </p>
+      <p>Inspiriert durch Lootchest. Unabhängiges Sammlungsprojekt.</p>
+      <small>Born from a Lootchest. Built from chaos.</small>
+      <p>
+        <small>DEVELOPMENT DIVISION · xDScSimon × AXIOM</small
+        ><b>One idea. One Vault. Endless Loot.</b>
+      </p>
+      <p>V{{VERSION}} – signierte Updates, Privatmodus und Fotospeicher.</p>
+      <p>
+        <small>Technologien &amp; Lizenzhinweise</small
+        ><a
+          href="https://www.python.org/"
+          rel="noopener noreferrer"
+          target="_blank"
+          >Python</a
+        >
+        ·
+        <a href="https://sqlite.org/" rel="noopener noreferrer" target="_blank"
+          >SQLite</a
+        >
+        ·
+        <a
+          href="https://fastapi.tiangolo.com/"
+          rel="noopener noreferrer"
+          target="_blank"
+          >FastAPI</a
+        >
+        ·
+        <a href="https://ollama.com/" rel="noopener noreferrer" target="_blank"
+          >Ollama</a
+        >
+        · Qwen · WebView2 · ZXing
+      </p>
+      <small>Weitere Hinweise im mitgelieferten LIZENZHINWEISE.txt.</small>
+      <p>© 2026 xDScSimon</p>
+    </section>
+  </dialog>
+  <dialog class="dialog" id="toolsDialog">
+    <div class="dialog-head">
+      <h2>Sammlung &amp; Tools</h2>
+      <button class="secondary" id="toolsClose">×</button>
+    </div>
+    <div class="tool-section">
+      <h3>Bestand &amp; Auswertung</h3>
+      <div id="boxArchive"></div>
+      <div id="collectionStats"></div>
+    </div>
+    <div class="tool-section">
+      <h3>Achievements</h3>
+      <div id="awards"></div>
+    </div>
+    <div class="tool-section">
+      <h3>Wunschliste</h3>
+      <button class="secondary" id="wishlistShow">Wunschliste anzeigen</button
+      ><button id="wishAdd">Wunschartikel erfassen</button>
+    </div>
+    <div class="tool-section">
+      <h3>Papierkorb</h3>
+      <div id="trashList"></div>
+    </div>
 
-<div class="tool-section"><h3>Geräte verbinden</h3><label>HTTPS-Scanner-Adresse (z. B. Tailscale)<input id="httpsAddress" type="url" placeholder="https://pc.example.ts.net"></label><button id="saveHttps">HTTPS-Quelle speichern</button><button class="secondary" id="httpsQR">HTTPS-Adresse als QR-Code</button><small id="httpsMessage" role="status"></small><input id="qrAddress" placeholder="http://192.168.x.x:8765" list="addresses"><datalist id="addresses"></datalist><button id="makeQR">QR-Code erstellen</button><img id="qrImage" hidden alt="QR-Code für Handy"><small id="qrMessage"></small></div>
-<div class="tool-section"><h3>Sammlung exportieren</h3><button id="printBtn">Bebilderten Katalog drucken / PDF</button><small>Verwendet den Druckdialog des Browsers.</small></div>
-<div class="tool-section"><h3>Creator Mode / OBS</h3><button type="button" id="obsSetup">OBS-Setup öffnen</button></div>
-<div class="tool-section"><h3>Hinweise</h3><label><input id="newNotice" type="checkbox" style="width:auto"> Neu sichtbare Artikel melden (in geöffneter App)</label><div id="noticeStatus" role="status"></div></div>
-<div class="tool-section"><h3>Updates verwalten</h3><small>Im Windows-Desktop unter Einstellungen findest du die Update-Einstellungen. Lokale ZIP-Installation bleibt verfügbar.</small></div>
-</dialog><dialog class="dialog" id="obsDialog" aria-labelledby="obsTitle">
-  <div class="dialog-head"><h2 id="obsTitle">OBS-Setup</h2><button type="button" class="secondary" id="obsClose" aria-label="Schließen">×</button></div>
-  <form id="obsForm">
-    <p class="setup-intro">Richte die Verbindung ein, prüfe die Vorschau und übernimm danach die Browserquellen in OBS.</p>
-    <div class="tool-section setup-step">
-      <h3><span>01</span> Verbindung</h3>
-      <label>LOOTVAULT-Adresse für OBS<input type="url" id="obsAddress" placeholder="http://192.168.1.20:8765" spellcheck="false" autocomplete="off"></label>
-      <small>Leer lassen für diese Adresse. Für OBS auf einem zweiten PC die LAN- oder Tailscale-Adresse des LOOTVAULT-PCs eintragen.</small>
-      <label>Box-Monat<input type="month" id="obsMonth"></label>
+    <div class="tool-section">
+      <h3>Geräte verbinden</h3>
+      <label
+        >HTTPS-Scanner-Adresse (z. B. Tailscale)<input
+          id="httpsAddress"
+          type="url"
+          placeholder="https://pc.example.ts.net" /></label
+      ><button id="saveHttps">HTTPS-Quelle speichern</button
+      ><button class="secondary" id="httpsQR">HTTPS-Adresse als QR-Code</button
+      ><small id="httpsMessage" role="status"></small
+      ><input
+        id="qrAddress"
+        placeholder="http://192.168.x.x:8765"
+        list="addresses"
+      /><datalist id="addresses"></datalist
+      ><button id="makeQR">QR-Code erstellen</button
+      ><img id="qrImage" hidden alt="QR-Code für Handy" /><small
+        id="qrMessage"
+      ></small>
     </div>
-    <div class="tool-section setup-step">
-      <h3><span>02</span> Overlay gestalten</h3>
-      <label>Akzentfarbe <input type="color" id="obsAccent" value="#a4f94d"></label>
-      <label>Anzeigedauer in Sekunden (0 = dauerhaft)<input type="number" id="obsSeconds" min="0" max="300" step="1" value="0" required></label>
-      <iframe id="obsPreview" title="Vorschau des Inventar-Overlays mit Beispieldaten" style="width:100%;height:200px;border:1px solid var(--line);border-radius:10px"></iframe>
-      <button type="button" class="secondary" id="obsReplay">Vorschau neu starten</button>
+    <div class="tool-section">
+      <h3>Sammlung exportieren</h3>
+      <button id="printBtn">Bebilderten Katalog drucken / PDF</button
+      ><small>Verwendet den Druckdialog des Browsers.</small>
     </div>
-    <div class="tool-section setup-step">
-      <h3><span>03</span> Browserquellen übernehmen</h3>
-      <label>Inventar-Link<input id="obsLink" readonly placeholder="Übertragung zuerst aktivieren"></label>
-      <button type="button" class="secondary" id="obsCopy">Inventar-Link kopieren</button>
-      <small>Empfohlene Quellengröße 800 × 350 px</small>
-      <label>Smart-Camera-Fotolink<input id="obsCameraLink" readonly placeholder="Übertragung zuerst aktivieren"></label>
-      <button type="button" class="secondary" id="obsCameraCopy">Kamera-Link kopieren</button>
-      <small>Für aufgenommene Fotos. Die Quellengröße an deine OBS-Szene anpassen.</small>
-      <small>Beide Links vertraulich behandeln. In OBS jeweils eine Browserquelle hinzufügen und den passenden Link einfügen. Nach Änderungen an Adresse, Farbe oder Dauer die Quelle in OBS aktualisieren.</small>
+    <div class="tool-section">
+      <h3>Creator Mode / OBS</h3>
+      <button type="button" id="obsSetup">OBS-Setup öffnen</button>
     </div>
-    <div class="form-secondary-actions obs-actions">
-    <button type="submit" id="obsStart">Übertragung aktivieren</button>
-    <button type="button" class="secondary" id="obsStop">Übertragung deaktivieren</button>
+    <div class="tool-section">
+      <h3>Hinweise</h3>
+      <label
+        ><input id="newNotice" type="checkbox" style="width: auto" /> Neu
+        sichtbare Artikel melden (in geöffneter App)</label
+      >
+      <div id="noticeStatus" role="status"></div>
     </div>
-    <p id="obsStatus" role="status"></p>
-  </form>
-</dialog>
-<div id="catalogPrint"></div><script src="/assets/index.js"></script></html>
+    <div class="tool-section">
+      <h3>Updates verwalten</h3>
+      <small
+        >Im Windows-Desktop unter Einstellungen findest du die
+        Update-Einstellungen. Lokale ZIP-Installation bleibt verfügbar.</small
+      >
+    </div>
+  </dialog>
+  <dialog class="dialog" id="obsDialog" aria-labelledby="obsTitle">
+    <div class="dialog-head">
+      <h2 id="obsTitle">OBS-Setup</h2>
+      <button
+        type="button"
+        class="secondary"
+        id="obsClose"
+        aria-label="Schließen"
+      >
+        ×
+      </button>
+    </div>
+    <form id="obsForm">
+      <p class="setup-intro">
+        Richte die Verbindung ein, prüfe die Vorschau und übernimm danach die
+        Browserquellen in OBS.
+      </p>
+      <div class="tool-section setup-step">
+        <h3><span>01</span> Verbindung</h3>
+        <label
+          >LOOTVAULT-Adresse für OBS<input
+            type="url"
+            id="obsAddress"
+            placeholder="http://192.168.1.20:8765"
+            spellcheck="false"
+            autocomplete="off"
+        /></label>
+        <small
+          >Leer lassen für diese Adresse. Für OBS auf einem zweiten PC die LAN-
+          oder Tailscale-Adresse des LOOTVAULT-PCs eintragen.</small
+        >
+        <label>Box-Monat<input type="month" id="obsMonth" /></label>
+      </div>
+      <div class="tool-section setup-step">
+        <h3><span>02</span> Overlay gestalten</h3>
+        <label
+          >Akzentfarbe <input type="color" id="obsAccent" value="#a4f94d"
+        /></label>
+        <label
+          >Anzeigedauer in Sekunden (0 = dauerhaft)<input
+            type="number"
+            id="obsSeconds"
+            min="0"
+            max="300"
+            step="1"
+            value="0"
+            required
+        /></label>
+        <iframe
+          id="obsPreview"
+          title="Vorschau des Inventar-Overlays mit Beispieldaten"
+          style="
+            width: 100%;
+            height: 200px;
+            border: 1px solid var(--line);
+            border-radius: 10px;
+          "
+        ></iframe>
+        <button type="button" class="secondary" id="obsReplay">
+          Vorschau neu starten
+        </button>
+      </div>
+      <div class="tool-section setup-step">
+        <h3><span>03</span> Browserquellen übernehmen</h3>
+        <label
+          >Inventar-Link<input
+            id="obsLink"
+            readonly
+            placeholder="Übertragung zuerst aktivieren"
+        /></label>
+        <button type="button" class="secondary" id="obsCopy">
+          Inventar-Link kopieren
+        </button>
+        <small>Empfohlene Quellengröße 800 × 350 px</small>
+        <label
+          >Smart-Camera-Fotolink<input
+            id="obsCameraLink"
+            readonly
+            placeholder="Übertragung zuerst aktivieren"
+        /></label>
+        <button type="button" class="secondary" id="obsCameraCopy">
+          Kamera-Link kopieren
+        </button>
+        <small
+          >Für aufgenommene Fotos. Die Quellengröße an deine OBS-Szene
+          anpassen.</small
+        >
+        <small
+          >Beide Links vertraulich behandeln. In OBS jeweils eine Browserquelle
+          hinzufügen und den passenden Link einfügen. Nach Änderungen an
+          Adresse, Farbe oder Dauer die Quelle in OBS aktualisieren.</small
+        >
+      </div>
+      <div class="form-secondary-actions obs-actions">
+        <button type="submit" id="obsStart">Übertragung aktivieren</button>
+        <button type="button" class="secondary" id="obsStop">
+          Übertragung deaktivieren
+        </button>
+      </div>
+      <p id="obsStatus" role="status"></p>
+    </form>
+  </dialog>
+  <div id="catalogPrint"></div>
+  <script src="/assets/index.js"></script>
+</html>

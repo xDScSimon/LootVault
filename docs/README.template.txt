@@ -1,0 +1,75 @@
+LOOTVAULT {{VERSION}} • Installation und Betrieb
+
+Erstinstallation und Wechsel von 1.3.x
+Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
+den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
+Lade die veröffentlichte LOOTVAULT_SIGNED_v{{VERSION}}.zip und ihre .zip.sig
+in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
+über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
+Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v{{VERSION}}.zip herausgeber.pub C:\LootVault-Neu
+Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
+
+Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
+und eine vollständige Kopie des bisherigen Programm- und Datenordners anlegen.
+Kopiere aus dem gestoppten Datenordner lootvault.db samt vorhandenen -wal/-shm,
+login.secret bzw. vault-auth.db, creator_state.json, scanner_source.json und
+backups in einen separaten Datenordner. Übernimm deine CONFIG_LOOTVAULT.bat und
+update_channel.json in den neuen Programmordner und setze dort beispielsweise
+  set "LOOTVAULT_DATA=D:\LootVault-Daten"
+Kontrolliere bei externen Datenpfaden, dass die neue Installation auf die Kopie
+zeigt. Hebe die Sicherung für eine Rückkehr zur vorherigen Version auf.
+Der Updater aus 1.3.x beherrscht die neue Signaturprüfung noch nicht.
+
+LOOTVAULT.exe starten. Bei einer neuen Vault fragt ein lokaler Dialog nach einem
+Passwort. Ein altes Vault-Passwort bleibt gültig. Nach der Umstellung liegen sein
+Hash und die Sitzungen in vault-auth.db. Alte Sicherungskopien können das frühere
+Klartextpasswort enthalten. Bei Verlust am PC RESET_VAULTPW.bat ausführen.
+Bei LOOTVAULT_PASSWORD verwaltest du das Passwort über die Umgebung.
+
+Inventar, Fotos und Wiederherstellung
+Unter Erfassen Artikel anlegen, im Inventar den Bereich direkt am Artikel wählen.
+Behalten und Giveaway zählen zum Bestand, Wunschliste und Nicht mehr vorhanden
+liegen außerhalb. Verkauft und Verschenkt bleiben als Detail erhalten. Vor einer
+Änderung prüft die Vault die Artikelversion. Bei Konflikten den Entwurf abgleichen.
+Fotos und Vorschaubilder liegen in lootvault.db. Beim ersten Start mit Altdaten
+entsteht vorher ein geprüftes SQLite-Backup. Plane freien Platz für Datenbank,
+Sicherung und Migration ein. Bei einem defekten Foto nennt das Startprotokoll
+die Artikel-ID. Die ursprüngliche Tabelle bleibt erhalten.
+Unter Einstellungen > System kannst du JSON mit Fotos herunterladen und einspielen.
+Die Wiederherstellung ersetzt nach Validierung und Sicherung den Bestand. Die
+Anmeldung bleibt getrennt. Im Papierkorb lassen sich einzelne Artikel zurückholen
+oder nach Bestätigung endgültig löschen. Tägliche Sicherungen bleiben 14 Tage
+bzw. 14 Tagesdateien erhalten. Der Updater behält fünf sichtbare Updatesicherungen
+und fünf abgeschlossene neue Programm-Snapshots. Manuelle Sicherungen separat
+archivieren. LOOTVAULT_EXTERNAL_BACKUP kann einen vorhandenen externen Ordner angeben.
+
+Privatmodus, EAN, OBS und Fernzugriff
+Die Datenschutzeinstellungen gelten für die gesamte Vault. Im Privatmodus sucht
+EAN nur im eigenen Inventar. Für öffentliche Produktdaten den Privatmodus ausschalten
+und EAN online aktivieren. Online-Recherche benötigt keinen KI-Schlüssel. Für
+Fotoerkennung kann ein selbst konfigurierter Ollama-Dienst verwendet werden.
+LOOTVAULT_LOCAL_ONLY=1 erzwingt den Privatmodus. Theme und RGB sind gerätebezogen.
+Im OBS-Setup den Monat wählen, Overlay aktivieren, Darstellung einstellen und den
+erzeugten Link als Browserquelle in OBS einsetzen. Der Link gewährt Zugriff auf
+das Overlay. Übertragung beenden widerruft ihn.
+
+Standard am PC: http://127.0.0.1:8765. Für eigene Geräte außerhalb des Heimnetzes
+kann ein privater HTTPS-Proxy wie Tailscale Serve auf diesen Port weiterleiten.
+Für direktes LAN in CONFIG_LOOTVAULT.bat ausdrücklich LOOTVAULT_HOST=0.0.0.0 setzen.
+Dann kann HANDY_ADRESSE.txt die lokalen IPv4-Adressen anzeigen. HTTP im LAN ist
+unverschlüsselt, Kamerafunktionen im mobilen Browser benötigen teilweise HTTPS.
+Docker: .env.example als .env speichern, Passwort setzen, docker compose up --build -d.
+Die Standard-Portfreigabe liegt auf 127.0.0.1 und ./data enthält die Daten.
+
+Updates und Diagnose
+Ab dieser Ausgabe prüft sowohl der Desktop-Updater als auch LOOTVAULT_UPDATER.exe
+die Signatur mit dem bereits installierten Schlüssel. ZIP und .zip.sig gehören
+zusammen. Die Installation benötigt deine Bestätigung und eine erfolgreiche Sicherung.
+Bei Startproblemen launcher.log lesen, bei Updatefehlern update.log. Port 8765,
+WebView2, Python, OpenSSH und freien Speicher prüfen. Bei Versionskonflikten den
+Artikel erneut öffnen. Die Reichweite von EAN-Anbietern und Preise sind variabel.
+Plattformprüfung und Grenzen stehen in TESTBERICHT.txt.
+
+Versionsgeschichte
+{{CHANGELOG}}

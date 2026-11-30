@@ -1,4 +1,5 @@
 """Create or reset a password at the machine that owns the vault."""
+
 import getpass
 import os
 import socket
@@ -9,7 +10,9 @@ from vault_auth import VaultAuth
 
 
 def auth_store():
-    return VaultAuth(os.environ.get("LOOTVAULT_DATA") or Path(__file__).resolve().parent)
+    return VaultAuth(
+        os.environ.get("LOOTVAULT_DATA") or Path(__file__).resolve().parent
+    )
 
 
 def setup_desktop():
@@ -18,14 +21,22 @@ def setup_desktop():
         return True
     import tkinter as tk
     from tkinter import messagebox, simpledialog
+
     root = tk.Tk()
     root.withdraw()
     try:
         while True:
-            new = simpledialog.askstring("LootVault einrichten", "Passwort für deine Vault festlegen (8–256 Zeichen)", show="*", parent=root)
+            new = simpledialog.askstring(
+                "LootVault einrichten",
+                "Passwort für deine Vault festlegen (8–256 Zeichen)",
+                show="*",
+                parent=root,
+            )
             if new is None:
                 return False
-            repeat = simpledialog.askstring("LootVault einrichten", "Passwort wiederholen", show="*", parent=root)
+            repeat = simpledialog.askstring(
+                "LootVault einrichten", "Passwort wiederholen", show="*", parent=root
+            )
             if repeat is None:
                 return False
             if new == repeat:
@@ -35,7 +46,9 @@ def setup_desktop():
                 except ValueError as exc:
                     messagebox.showerror("Passwort", str(exc), parent=root)
             else:
-                messagebox.showerror("Passwort", "Die Eingaben unterscheiden sich.", parent=root)
+                messagebox.showerror(
+                    "Passwort", "Die Eingaben unterscheiden sich.", parent=root
+                )
     finally:
         root.destroy()
 
@@ -60,7 +73,9 @@ def main():
     except ValueError as exc:
         print(exc)
         return 1
-    print("Passwort gespeichert. Bei allen Geräten ist eine neue Anmeldung erforderlich.")
+    print(
+        "Passwort gespeichert. Bei allen Geräten ist eine neue Anmeldung erforderlich."
+    )
     return 0
 
 

@@ -1,4 +1,5 @@
 """Stream legacy-compatible JSON and CSV; stage imports before replacing live rows."""
+
 import csv
 import io
 import json
@@ -10,7 +11,15 @@ from contextlib import closing
 from itertools import chain
 from pathlib import Path
 
-from vault_inventory import COLUMNS, Item, SCHEMA, create_schema, database, public_row, with_images, write_item
+from vault_inventory import (
+    Item,
+    SCHEMA,
+    create_schema,
+    database,
+    public_row,
+    with_images,
+    write_item,
+)
 
 
 def snapshot(source_path, target):
@@ -19,7 +28,10 @@ def snapshot(source_path, target):
     os.close(fd)
     tmp = Path(filename)
     try:
-        with database(source_path, read_only=True) as src, closing(sqlite3.connect(tmp)) as dst:
+        with (
+            database(source_path, read_only=True) as src,
+            closing(sqlite3.connect(tmp)) as dst,
+        ):
             src.backup(dst)
             if dst.execute("PRAGMA quick_check").fetchall() != [("ok",)]:
                 raise RuntimeError("SQLite-Sicherung fehlerhaft.")
@@ -38,30 +50,55 @@ def json_rows(path, *, active=False, order_by_month=False):
         sep = b""
         for row in conn.execute(f"SELECT * FROM items{where} ORDER BY {order}"):
             item = with_images(conn, row) if modern else dict(row)
-            yield sep + json.dumps(item, ensure_ascii=False, separators=(",", ":")).encode()
+            yield (
+                sep
+                + json.dumps(item, ensure_ascii=False, separators=(",", ":")).encode()
+            )
             sep = b","
         yield b"]"
 
 
 def csv_rows(path):
-    columns = ["id", "month", "name", "franchise", "category", "qty", "price", "status",
-               "barcode", "notes", "in_stock", "location", "condition", "inventory_group"]
+    columns = [
+        "id",
+        "month",
+        "name",
+        "franchise",
+        "category",
+        "qty",
+        "price",
+        "status",
+        "barcode",
+        "notes",
+        "in_stock",
+        "location",
+        "condition",
+        "inventory_group",
+    ]
     output = io.StringIO(newline="")
     writer = csv.writer(output, delimiter=";")
     writer.writerow(columns)
     yield "\ufeff" + output.getvalue()
     with database(path, read_only=True) as conn:
-        for record in conn.execute("SELECT * FROM items WHERE trashed_at IS NULL ORDER BY month DESC,id DESC"):
+        for record in conn.execute(
+            "SELECT * FROM items WHERE trashed_at IS NULL ORDER BY month DESC,id DESC"
+        ):
             output.seek(0)
             output.truncate()
             row = public_row(record)
             cells = (row[k] for k in columns)
-            writer.writerow("'" + v if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@")) else v for v in cells)
+            writer.writerow(
+                "'" + v
+                if isinstance(v, str) and v.lstrip().startswith(("=", "+", "-", "@"))
+                else v
+                for v in cells
+            )
             yield output.getvalue()
 
 
 def import_backup(source, db_path, staged):
     import ijson
+
     with database(staged) as target, open(source, "rb") as stream:
         target.execute("BEGIN")
         create_schema(target)
@@ -71,15 +108,27 @@ def import_backup(source, db_path, staged):
             if first != ("", "start_array", None):
                 raise ValueError("Das Backup muss eine JSON-Liste sein.")
             count = 0
-            for count, values in enumerate(ijson.items(chain((first,), events), "item"), 1):
+            for count, values in enumerate(
+                ijson.items(chain((first,), events), "item"), 1
+            ):
                 try:
                     item = Item.model_validate(values)
                     old_id = values.get("id")
-                    if old_id is not None and (type(old_id) is not int or not 1 <= old_id <= 2**63 - 1):
+                    if old_id is not None and (
+                        type(old_id) is not int or not 1 <= old_id <= 2**63 - 1
+                    ):
                         raise ValueError("Ungültige Artikel-ID.")
-                    write_item(target, item.model_dump(), item_id=old_id, supplied=item.model_fields_set, deleted=item.deleted)
+                    write_item(
+                        target,
+                        item.model_dump(),
+                        item_id=old_id,
+                        supplied=item.model_fields_set,
+                        deleted=item.deleted,
+                    )
                 except (ValueError, sqlite3.IntegrityError, ArithmeticError) as exc:
-                    raise ValueError(f"Datensatz {count} ist ungültig. Bitte Eingaben und Fotos prüfen.") from exc
+                    raise ValueError(
+                        f"Datensatz {count} ist ungültig. Bitte Eingaben und Fotos prüfen."
+                    ) from exc
         except ijson.JSONError as exc:
             raise ValueError("Unvollständiges oder ungültiges JSON-Backup.") from exc
     folder = Path(db_path).parent / "backups"

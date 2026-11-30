@@ -1,0 +1,3 @@
+Diese Ausgabe der 1.x-Reihe führt signierte Updates, einen serverseitigen Privatmodus und einzeln widerrufbare Anmeldungen ein. EAN-Suche mit Internet bleibt optional. Fotos und Vorschaubilder liegen separat in SQLite. Die Direktzuordnung zu Inventarbereichen, OBS-Overlays und RGB-Einstellungen sind enthalten.
+
+**Wechsel von v1.3.x:** Den alten Server vollständig beenden und den Datenordner sichern. Für die erste signierte Installation ZIP und passende .zip.sig gemeinsam herunterladen und den Herausgeberschlüssel unabhängig bestätigen. Die einzelnen Schritte stehen in [README.txt](https://github.com/xDScSimon/LootVault/blob/v1.4.0/README.txt). Bei zukünftigen Updates prüft die installierte Vault den Schlüssel selbst.

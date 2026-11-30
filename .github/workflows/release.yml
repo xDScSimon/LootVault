@@ -1,108 +1,89 @@
-name: Build and publish LOOTVAULT release
-
+name: LootVault CI and release
 on:
   push:
-    branches:
-      - main
+    branches: [main, 'release/**']
+  pull_request:
   workflow_dispatch:
-
 permissions:
-  contents: write
-
+  contents: read
 jobs:
-  build-release:
-    runs-on: windows-latest
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: '3.10'}
+          - {os: ubuntu-latest, python: '3.13'}
+          - {os: windows-latest, python: '3.12'}
+    runs-on: ${{ matrix.os }}
     steps:
-      - name: Check out main branch
-        uses: actions/checkout@v4
-
-      - name: Check version and avoid duplicate releases
-        id: release_check
-        shell: pwsh
-        run: |
-          $version = (Get-Content VERSION.txt -Raw).Trim()
-          if ($version -notmatch '^\d+\.\d+\.\d+$') {
-            throw "VERSION.txt must use MAJOR.MINOR.PATCH"
-          }
-          $tag = "v$version"
-          $existing = git ls-remote --tags origin "refs/tags/$tag"
-          if ($LASTEXITCODE -eq 0 -and $existing) {
-            "should_release=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            Write-Host "Release $tag already exists; skipping."
-          } else {
-            "should_release=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-            "VERSION=$version" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-          }
-
-      - name: Build Windows launchers
-        if: steps.release_check.outputs.should_release == 'true'
-        shell: pwsh
-        run: |
-          $env:GOOS = "windows"
-          $env:GOARCH = "amd64"
-          $env:CGO_ENABLED = "0"
-          go build -trimpath -ldflags "-s -w -H windowsgui" -o LOOTVAULT.exe launcher.go
-          if ($LASTEXITCODE -ne 0) { throw "LOOTVAULT launcher build failed" }
-          go build -trimpath -ldflags "-s -w -H windowsgui" -o LOOTVAULT_UPDATER.exe updater_launcher.go
-          if ($LASTEXITCODE -ne 0) { throw "Updater launcher build failed" }
-
-      - name: Assemble versioned update package
-        if: steps.release_check.outputs.should_release == 'true'
-        shell: pwsh
-        run: |
-          $stage = Join-Path $env:RUNNER_TEMP "lootvault-package"
-          New-Item -ItemType Directory -Force -Path $stage | Out-Null
-          [IO.File]::WriteAllBytes((Join-Path $stage "LOOTVAULT.ico"), [Convert]::FromBase64String((Get-Content build-assets/LOOTVAULT.ico.b64 -Raw)))
-          [IO.File]::WriteAllBytes((Join-Path $stage "icon.png"), [Convert]::FromBase64String((Get-Content build-assets/icon.png.b64 -Raw)))
-          $files = git ls-files | Where-Object {
-            $_ -notmatch '^build-assets/' -and
-            $_ -notmatch '^\.github/' -and
-            $_ -notmatch '\.md$' -and
-            $_ -notmatch '^LOOTVAULT(_UPDATER)?\.exe$' -and
-            $_ -notmatch '(^|/)\.env$' -and
-            $_ -notmatch '(^|/)(lootvault\.db|login\.secret|creator_state\.json)$'
-          }
-          foreach ($file in $files) {
-            $destination = Join-Path $stage $file
-            New-Item -ItemType Directory -Force -Path (Split-Path $destination) | Out-Null
-            Copy-Item -LiteralPath $file -Destination $destination -Force
-          }
-          $releaseVersion = (Get-Content VERSION.txt -Raw).Trim()
-          $htmlPath = Join-Path $stage "index.html"
-          $html = [IO.File]::ReadAllText($htmlPath)
-          $htmlPatterns = @(
-            '(?<=LOOTVAULT V)\d+\.\d+\.\d+',
-            '(?<=COLLECTION SYSTEM / V)\d+\.\d+\.\d+',
-            '(?<=LOOTVAULT )\d+\.\d+\.\d+(?= · Inventarbereiche)',
-            '(?<=<p>V)\d+\.\d+\.\d+(?= – Versionierte Updatepakete)'
-          )
-          foreach ($pattern in $htmlPatterns) {
-            if ([regex]::Matches($html, $pattern).Count -ne 1) {
-              throw "Expected exactly one UI version marker for pattern $pattern"
-            }
-            $html = [regex]::Replace($html, $pattern, $releaseVersion)
-          }
-          [IO.File]::WriteAllText($htmlPath, $html, [Text.UTF8Encoding]::new($false))
-          $appPath = Join-Path $stage "app.py"
-          $app = [IO.File]::ReadAllText($appPath)
-          $apiPattern = "version='\d+\.\d+\.\d+'"
-          if ([regex]::Matches($app, $apiPattern).Count -ne 1) {
-            throw "Expected exactly one API version marker"
-          }
-          $app = [regex]::Replace($app, $apiPattern, "version='$releaseVersion'")
-          [IO.File]::WriteAllText($appPath, $app, [Text.UTF8Encoding]::new($false))
-          Copy-Item LOOTVAULT.exe, LOOTVAULT_UPDATER.exe -Destination $stage
-          $archive = "LOOTVAULT_UPDATE_v$((Get-Content VERSION.txt -Raw).Trim()).zip"
-          Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $archive -CompressionLevel Optimal
-          if (-not (Test-Path $archive)) { throw "Update ZIP was not created" }
-          "ASSET_NAME=$archive" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
-
-      - name: Publish GitHub release
-        if: steps.release_check.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v2
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
-          name: LOOTVAULT v${{ env.VERSION }}
-          tag_name: v${{ env.VERSION }}
-          target_commitish: ${{ github.sha }}
-          generate_release_notes: true
-          files: ${{ env.ASSET_NAME }}
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install --require-hashes -r requirements.txt -r requirements-web.txt -r requirements-desktop.txt
+      - run: python -m pip install pytest httpx httpx2
+      - run: python -m pytest -q
+      - run: python tools/build_release.py --check-readme
+      - shell: bash
+        run: for file in assets/*.js; do node --check "$file"; done
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.25.5'
+          cache: false
+      - name: Build Windows launchers and package
+        env:
+          GOOS: windows
+          GOARCH: amd64
+          CGO_ENABLED: '0'
+        run: |
+          go build -trimpath -buildvcs=false -ldflags '-buildid= -s -w -H windowsgui' -o LOOTVAULT.exe launcher.go
+          go build -trimpath -buildvcs=false -ldflags '-buildid= -s -w -H windowsgui' -o LOOTVAULT_UPDATER.exe updater_launcher.go
+          python tools/build_release.py | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/check_package.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-package
+          path: dist/*.zip
+  release:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    concurrency: lootvault-release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-package
+          path: dist
+      - name: Prepare draft and publish when the exact ZIP is signed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(cat VERSION.txt)
+          tag="v$v"
+          zip="dist/LOOTVAULT_SIGNED_v$v.zip"
+          sig="release-approvals/$tag.sig"
+          head=$(git ls-remote origin refs/heads/main | cut -f1)
+          [[ "$head" == "$GITHUB_SHA" ]] || exit 0
+          if gh release view "$tag" --json isDraft --jq '.isDraft' > "$RUNNER_TEMP/lv-draft"; then
+            [[ $(cat "$RUNNER_TEMP/lv-draft") == true ]] || exit 0
+          else
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "LootVault $tag" --notes-file docs/RELEASE.md
+          fi
+          if [[ ! -f "$sig" ]]; then
+            echo "Entwurf vorbereitet. Öffentliche Freigabedateien stehen noch aus." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cp "$sig" "$zip.sig"
+          python -c 'from release_verify import verify; import sys; verify(sys.argv[1])' "$zip"
+          gh release upload "$tag" "$zip" "$zip.sig" --clobber
+          gh release edit "$tag" --target "$GITHUB_SHA" --notes-file docs/RELEASE.md --draft=false --latest

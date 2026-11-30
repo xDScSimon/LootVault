@@ -1,4 +1,5 @@
 """Create reproducible Windows ZIPs from the shared installation manifest."""
+
 import hashlib
 import re
 import sys
@@ -38,7 +39,9 @@ def main():
         readme.write_bytes(render_readme().encode())
         return
     if readme.read_text(encoding="utf-8") != render_readme():
-        raise SystemExit("Bitte python tools/build_release.py --write-readme ausführen.")
+        raise SystemExit(
+            "Bitte python tools/build_release.py --write-readme ausführen."
+        )
     if sys.argv[1:] == ["--check-readme"]:
         return
     out = ROOT / "dist" / f"LOOTVAULT_SIGNED_v{version}.zip"
