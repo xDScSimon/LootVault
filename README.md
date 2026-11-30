@@ -6,6 +6,8 @@ Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. D
 
 Das Inventar öffnet als Register oder Galerie. Die Bereichsfilter und das Auswahlfeld an jedem Artikel organisieren Behalten, Giveaway, Wunschliste und ausgeschiedene Artikel. Artikelname und Produktbild öffnen die Artikelakte. Über die Kopfleiste erreichst du Erfassung, Auswertung, OBS-Studio und Einstellungen.
 
+[Desktop-Ansicht](docs/vorschau/inventar-desktop.webp) · [Smartphone-Ansicht](docs/vorschau/inventar-mobil.webp)
+
 ## Release für die 1.x-Reihe
 
 GitHub Actions testet Änderungen unter Windows und Linux und baut beide Windows-Launcher aus dem Go-Quelltext. Für eine neue Version bereitet der Workflow auf main einen GitHub-Release als Entwurf vor. Der bisherige öffentliche Release bleibt bis zur geprüften Freigabe aktuell.
