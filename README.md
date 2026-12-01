@@ -19,4 +19,14 @@ GitHub Actions testet Änderungen unter Windows und Linux und baut beide Windows
 3. Aus dem erzeugten Ordner **release-freigabe** nur **release-trust.pub** ins Projektstammverzeichnis und **vVERSION.sig** nach **release-approvals/** übernehmen. Beide öffentlichen Dateien gemeinsam auf main einchecken. Der private Schlüssel verbleibt auf dem Signierrechner.
 4. Der Workflow baut erneut, verifiziert die Freigabe gegen die tatsächlich erzeugte ZIP und veröffentlicht ZIP und Signatur gemeinsam. Bei geänderten Paketbytes ist eine neue Freigabe erforderlich. Den öffentlichen Schlüssel für die Erstinstallation zusätzlich über einen unabhängigen Kanal bestätigen.
 
+### Signatur aus einem Python-Skript übernehmen
+
+Das Signierpaket enthält `tools/approve_release.py`. Mit `--signature-stdout` liefert der Prozess die geprüfte öffentliche Signatur direkt auf der Standardausgabe. Hinweise und Rückfragen erscheinen auf stderr. Die üblichen Freigabedateien entstehen zusätzlich im Ausgabeordner.
+
+```powershell
+py -3 tools/approve_release.py --sha256 <SHA-256-aus-dem-Build> --signature-stdout
+```
+
+Ersetze in der Befehlszeile den Platzhalter durch die 64-stellige Prüfsumme. Wenn mehrere ZIPs im Ordner liegen, gib den Pfad zur gewünschten ZIP als erstes Argument an. Bei einem Aufruf aus Python liefert `subprocess.run(..., check=True, stdout=subprocess.PIPE).stdout` die Signaturbytes. OpenSSH verwendet dabei den lokalen Schlüssel und fragt bei Bedarf nach seiner Passphrase.
+
 Die Versionsquelle ist VERSION.txt. Nach Änderungen an der [Anleitungsvorlage](docs/README.template.txt) oder dem Changelog die README mit `python tools/build_release.py --write-readme` aktualisieren. Die Prüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt).
