@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#181724">
+    <meta name="theme-color" content="#0b1210">
     <link rel="icon" href="/favicon.ico">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -21,87 +21,74 @@
     <header class="mast">
       <div class="mast-inner">
         <a href="/" class="wordmark" aria-label="LootVault Startseite">
-          <i aria-hidden="true">
-          </i>
-          LootVault
+          <span class="vault-mark" aria-hidden="true"></span>
+          Loot<span>Vault</span>
         </a>
         <nav class="main-nav" aria-label="Hauptnavigation">
-          <button id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">
-            Inventar
+          <button type="button" id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">
+            <span class="nav-icon nav-icon-grid" aria-hidden="true"></span> Inventar
           </button>
-          <button id="navOverview" data-screen="overview" data-screen-link="overview">
-            Auswertung
+          <button type="button" id="navOverview" data-screen="overview" data-screen-link="overview">
+            <span class="nav-icon nav-icon-chart" aria-hidden="true"></span> Auswertung
           </button>
-          <button id="obsSetup" aria-haspopup="dialog">
-            OBS-Studio
+          <button type="button" id="obsSetup" aria-haspopup="dialog">
+            <span class="nav-icon nav-icon-monitor" aria-hidden="true"></span> OBS-Studio
           </button>
         </nav>
         <div class="account">
-          <button id="settingsOpen" aria-haspopup="dialog">
-            Einstellungen
-          </button>
+          <button type="button" id="settingsOpen" aria-haspopup="dialog">Einstellungen</button>
           <details class="account-menu">
-            <summary aria-label="Konto und Synchronisation">
-              Konto
-            </summary>
+            <summary>Konto</summary>
             <div>
-              <strong id="syncStatus" role="status">
-                Verbindung wird geprüft …
-              </strong>
-              <small id="lastSyncTime">
-              </small>
-              <button id="syncNow">
-                Jetzt synchronisieren
-              </button>
-              <button id="syncToggle">
-                Live-Sync
-              </button>
-              <button id="passwordChange">
-                Passwort ändern
-              </button>
-              <button id="logout">
-                Abmelden
-              </button>
+              <button type="button" id="passwordChange">Passwort ändern</button>
+              <button type="button" id="logout">Abmelden</button>
             </div>
           </details>
         </div>
+        <a class="mast-privacy" href="/datenschutz">Datenschutz</a>
       </div>
     </header>
     <main id="workspace" tabindex="-1">
+      <div class="workspace-tools">
+        <div class="sync-panel" aria-label="Inventarabgleich">
+          <div class="sync-copy">
+            <span id="syncLabel">Live-Sync</span>
+            <small id="syncStatus" role="status">Verbindung wird geprüft …</small>
+            <small id="lastSyncTime"></small>
+          </div>
+          <!--
+          From Uiverse.io by OfficialRedx09 - https://uiverse.io/OfficialRedx09/hot-rattlesnake-41
+          MIT License, Copyright (c) gharsh11032000 (Harsh Gupta), OfficialRedx09
+          -->
+          <label class="lv-sync-switch">
+            <input id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel">
+            <span class="lv-sync-slider" aria-hidden="true"></span>
+          </label>
+          <button type="button" class="sync-now" id="syncNow">Jetzt abgleichen</button>
+        </div>
+      </div>
       <div class="titlebar">
-        <h1 id="pageTitle" tabindex="-1">
-          Mein Inventar
-        </h1>
+        <h1 id="pageTitle" tabindex="-1">Mein Inventar</h1>
         <button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">
           + Artikel erfassen
         </button>
       </div>
       <section id="screen-inventory" aria-label="Inventar">
-        <div class="shelf">
-          <div class="shelf-text">
-            <span class="overline">
-              Sammlung
-            </span>
-            <strong id="shelfTitle">
-              Deine Vault
-            </strong>
-            <span id="shelfCaption" class="shelf-caption">
-              Bestand wird geladen …
-            </span>
+        <dl class="inventory-metrics">
+          <div class="inventory-metric">
+            <dt>Stück im Bestand</dt>
+            <dd id="metricStock">–</dd>
           </div>
-          <div class="spines" aria-hidden="true">
-            <i>
-            </i>
-            <i>
-            </i>
-            <i>
-            </i>
-            <i>
-            </i>
-            <i>
-            </i>
+          <div class="inventory-metric">
+            <dt>Stück im Giveaway</dt>
+            <dd id="metricGiveaway">–</dd>
           </div>
-        </div>
+          <div class="inventory-metric">
+            <dt>Bekannter Bestandswert</dt>
+            <dd id="metricValue">–</dd>
+          </div>
+        </dl>
+        <div class="catalog">
         <nav class="groups" aria-label="Inventarbereiche">
           <button data-group-tab="" aria-pressed="true">
             Alle
@@ -165,7 +152,7 @@
           </details>
           <div class="view-switch">
             <button id="listMode" aria-pressed="true">
-              Register
+              Liste
             </button>
             <button id="galleryMode" aria-pressed="false">
               Galerie
@@ -199,7 +186,10 @@
             CSV exportieren
           </a>
         </div>
-        <div id="list">
+        <div class="catalog-columns" id="catalogColumns" aria-hidden="true">
+          <span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
+        </div>
+        <div id="list"></div>
         </div>
       </section>
       <section id="screen-overview" aria-label="Auswertung" hidden>
@@ -566,7 +556,12 @@
                   hidden
                 ></small>
               </div></form></section>
-<footer><span>LootVault · v{{VERSION}}</span><button id="creditsOpen" class="text-btn">Info &amp; Credits</button></footer></main>
+      <footer>
+        <span>LootVault · v{{VERSION}}</span>
+        <a href="/datenschutz">Datenschutz</a>
+        <button id="creditsOpen" class="text-btn">Info &amp; Credits</button>
+      </footer>
+    </main>
 <dialog class="dialog" id="detailDialog" aria-labelledby="detailTitle">
     <div class="dialog-head">
       <h2 id="detailTitle">Artikel</h2>
@@ -800,6 +795,7 @@
       </details>
       <div class="settings-page" id="settings-connections" hidden>
 <section class="tool-section" id="privacySettings">
+        <a href="/datenschutz">Datenschutzerklärung öffnen</a>
         <h3>Privatmodus</h3>
         <label class="toggle-row"
           ><input id="localMode" type="checkbox" checked /> Lokalbetrieb

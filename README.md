@@ -2,9 +2,11 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
-## Inventar ab 1.5.0
+## Inventar ab 1.6.0
 
-Das Inventar öffnet als Register oder Galerie. Die Bereichsfilter und das Auswahlfeld an jedem Artikel organisieren Behalten, Giveaway, Wunschliste und ausgeschiedene Artikel. Artikelname und Produktbild öffnen die Artikelakte. Über die Kopfleiste erreichst du Erfassung, Auswertung, OBS-Studio und Einstellungen.
+LootVault öffnet das Inventar mit Bestandskennzahlen, Bereichsfiltern und Liste oder Galerie. Die Hauptnavigation führt zu Auswertung, OBS-Studio und Einstellungen. Live-Sync lässt sich direkt im Arbeitsbereich ein- und ausschalten.
+
+Die Datenschutzhinweise sind vor und nach der Anmeldung unter `/datenschutz` erreichbar. Die [Anleitung für Betreiber](docs/DATENSCHUTZ.md) beschreibt, welche Angaben du bei einer gemeinsam genutzten Vault ergänzen kannst.
 
 [Desktop-Ansicht](docs/vorschau/inventar-desktop.webp) · [Smartphone-Ansicht](docs/vorschau/inventar-mobil.webp)
 

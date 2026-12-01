@@ -3,30 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#181724">
+  <meta name="theme-color" content="#0b1210">
   <link rel="icon" href="/favicon.ico">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon.png">
   <link rel="stylesheet" href="/assets/login.css">
-  <title>LootVault · Anmelden</title>
+  <title>LootVault · {{PUBLIC_TITLE}}</title>
 </head>
 <body>
-  <main>
-    <div class="cover">
-      <span class="brand"><i aria-hidden="true"></i>LootVault</span>
-      <div class="spines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-      <small>Version {{VERSION}}</small>
-    </div>
-    <section aria-labelledby="title">
-      <h1 id="title">Vault öffnen</h1>
-      <form id="f">
-        <label for="pw">Vault-Passwort</label>
-        <input id="pw" type="password" autocomplete="current-password" required>
-        <button>Anmelden</button>
-      </form>
-      <p id="msg" role="status"></p>
+  <main class="login" {{LOGIN_HIDDEN}}>
+    <div class="brand"><span class="vault-mark" aria-hidden="true"></span>Loot<span>Vault</span></div>
+    <h1>Vault öffnen</h1>
+    <form id="f">
+      <label for="pw">Vault-Passwort</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button>Anmelden</button>
+    </form>
+    <p id="msg" role="status"></p>
+    <footer><span>Version {{VERSION}}</span><a href="/datenschutz">Datenschutz</a></footer>
+  </main>
+  <main class="privacy" {{PRIVACY_HIDDEN}}>
+    <header>
+      <div class="brand"><span class="vault-mark" aria-hidden="true"></span>Loot<span>Vault</span></div>
+      <a href="/">Zur Vault</a>
+    </header>
+    <h1>Datenschutz</h1>
+    <p>Diese Hinweise beschreiben die Datenverarbeitung dieser LootVault-Installation. Welche Dienste beteiligt sind, hängt von den aktivierten Funktionen und dem Betrieb der Vault ab.</p>
+
+    <section>
+      <h2>Wer betreibt diese Vault?</h2>
+      <p {{NO_OPERATOR_HIDDEN}}>Für den rein lokalen Betrieb verwaltest du die Daten auf deinem eigenen Rechner. Wird dir diese Vault von einer anderen Person oder Organisation bereitgestellt, frag diese nach den ergänzenden Datenschutzinformationen für ihren Betrieb.</p>
+      <p class="operator-notice" {{OPERATOR_HIDDEN}}>{{OPERATOR_NOTICE}}</p>
+    </section>
+
+    <section>
+      <h2>Inventar, Kamera und Live-Sync</h2>
+      <p>Die Vault speichert deine Angaben wie Artikel, EAN, Werte, Notizen und Fotos in ihrer lokalen Datenbank. Die Kamera benötigt die Freigabe im Browser. Die Barcode-Erkennung und Verarbeitung deiner Aufnahmen erfolgen innerhalb deiner Vault, solange du keine optionale Online-Funktion, Fotoerkennung oder OBS-Freigabe dafür nutzt.</p>
+      <p>Live-Sync fragt regelmäßig bei der verbundenen Vault-Instanz nach Änderungen. Das ist bei einer geteilten Vault der Rechner, auf dem ihr sie betreibt. Bei abgeschaltetem Live-Sync kannst du den Bestand manuell abgleichen.</p>
+    </section>
+
+    <section>
+      <h2>Anmeldung und Einstellungen im Browser</h2>
+      <p>Das Cookie <code>lv_session</code> hält deine Anmeldung bis zu sieben Tage aktiv. In der Vault liegen Passwort- und Sitzungs-Hashes. Beim Abmelden wird die aktuelle Sitzung widerrufen. Passwortänderungen beenden alle bestehenden Sitzungen.</p>
+      <p>Der Browser speichert Einstellungen wie Theme, Live-Sync, letzten Abgleich, Box-Monat und OBS-Darstellung im lokalen Speicher. Diese Einstellungen bleiben bis zur Änderung oder bis du die Website-Daten löschst. Fehlgeschlagene Anmeldungen werden anhand der IP-Adresse kurzzeitig im Arbeitsspeicher begrenzt. Server- oder Proxy-Protokolle können zusätzlich Verbindungsdaten enthalten.</p>
+      <p>LootVault verwendet keine Werbe- oder Analyse-Tracker.</p>
+    </section>
+
+    <section>
+      <h2>Optionale externe Verbindungen</h2>
+      <p>Im Privatmodus sucht LootVault im eigenen Inventar und sperrt Online-Recherche und Ollama-Fotoerkennung. Den Privatmodus findest du unter Einstellungen → Datenschutz &amp; Verbindungen. Welche Verbindungen auch unabhängig davon entstehen können, steht hier.</p>
+      <ul>
+        <li><strong>EAN-Suche:</strong> Bei aktivierter Online-EAN-Suche und einem fehlenden lokalen Treffer kann LootVault die EAN an Open Products Facts senden.</li>
+        <li><strong>Online-Recherche:</strong> DuckDuckGo, Brave und Yahoo erhalten je nach Suche EAN oder eingegebene Produktbegriffe. Bei der EAN-Recherche kann zusätzlich UPCitemdb angefragt werden. Wenn du einen externen Treffer öffnest, rufst du die Website des Anbieters auf. Bei der manuellen Google-Suche sendet dein Browser den Suchbegriff an Google.</li>
+        <li><strong>Fotoerkennung:</strong> Wenn du die optionale Erkennung verwendest, geht das gewählte Foto an den konfigurierten Ollama-Endpunkt. Standardmäßig liegt dieser auf demselben Rechner. Bei einem anderen Endpunkt gelten dessen Betriebs- und Datenschutzhinweise. Eine ausgeführte Diagnose kann die Modellliste am konfigurierten Endpunkt abfragen.</li>
+        <li><strong>Installation und Updates:</strong> Bei der Einrichtung können Python-Pakete über den konfigurierten Paketindex (standardmäßig PyPI) geladen werden. Die Online-Updateprüfung und der Download verbinden sich mit GitHub.</li>
+      </ul>
+      <p>Externe Dienste erhalten bei einer Anfrage technische Verbindungsdaten wie die öffentliche IP-Adresse. Speicherdauer und mögliche Weiterverarbeitung richten sich nach dem jeweils eingesetzten Dienst.</p>
+    </section>
+
+    <section>
+      <h2>OBS, Fernzugriff und Sicherungen</h2>
+      <p>Wenn du das OBS-Overlay aktivierst, können Empfänger mit dem Freigabelink Artikelnamen, Preis, Foto und Box-Gesamtwert abrufen. Eine separat freigegebene Kameraaufnahme ist bis zu zehn Minuten abrufbar. Beende die Übertragung im OBS-Setup, um die Links zu widerrufen. Werden die Daten gestreamt oder aufgezeichnet, können sie außerhalb der Vault sichtbar bleiben.</p>
+      <p>Bei Fernzugriff stellt der Betreiber die Verbindung bereit, etwa über einen HTTPS-Proxy oder ein VPN. Solche Dienste können eigene Verbindungsdaten verarbeiten. Bei einer externen Sicherung werden Inventardaten an den von dir eingerichteten Speicherort kopiert.</p>
+      <p>Artikel bleiben bis zur Löschung gespeichert. Gelöschte Artikel liegen bis zur endgültigen Löschung im Papierkorb. In älteren Exporten oder Sicherungen können Kopien fortbestehen. Die Vault hält bis zu 14 Tagesdateien der lokalen automatischen Sicherung vor. Manuelle Sicherungen und externe Kopien verwaltet der Betreiber selbst.</p>
+    </section>
+
+    <section>
+      <h2>Fragen zu deinen Daten</h2>
+      <p>Bei einer bereitgestellten Vault erreichst du die verantwortliche Stelle über die Angaben des Betreibers. Soweit die DSGVO anwendbar ist, kannst du dort unter den jeweiligen Voraussetzungen Auskunft, Berichtigung, Löschung, Einschränkung oder Datenübertragbarkeit verlangen und Widerspruch einlegen. Du kannst eine erteilte Einwilligung widerrufen und dich bei einer Datenschutzaufsicht beschweren.</p>
     </section>
   </main>
-  <script src="/assets/login.js"></script>
+  {{LOGIN_SCRIPT}}
 </body>
 </html>

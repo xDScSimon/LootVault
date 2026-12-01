@@ -1,17 +1,17 @@
-LOOTVAULT 1.5.0 • Installation und Betrieb
+LOOTVAULT 1.6.0 • Installation und Betrieb
 
-Update von 1.4.x
+Update ab 1.4.0
 In Einstellungen > Systemverwaltung die Software-Updates öffnen und nach Updates suchen.
 Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
 
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.5.0.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.6.0.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.5.0.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.6.0.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -34,9 +34,11 @@ Bei LOOTVAULT_PASSWORD verwaltest du das Passwort über die Umgebung.
 Inventar, Fotos und Wiederherstellung
 Die Vault öffnet das Inventar. Mit „Artikel erfassen“ einen Eintrag anlegen.
 Oben nach Alle, Behalten, Giveaway, Wunschliste oder Nicht mehr vorhanden filtern.
-Im Register und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
+In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
 Auswertung öffnet Statistiken und Box-Monate. OBS-Studio öffnet das Overlay-Setup.
+Live-Sync aktualisiert den Bestand regelmäßig von der verbundenen Vault.
+Der Schalter steht oben im Arbeitsbereich. „Jetzt abgleichen“ funktioniert unabhängig davon.
 Behalten und Giveaway zählen zum Bestand, Wunschliste und Nicht mehr vorhanden
 liegen außerhalb. Verkauft und Verschenkt bleiben als Detail erhalten. Vor einer
 Änderung prüft die Vault die Artikelversion. Bei Konflikten den Entwurf abgleichen.
@@ -51,6 +53,14 @@ oder nach Bestätigung endgültig löschen. Tägliche Sicherungen bleiben 14 Tag
 bzw. 14 Tagesdateien erhalten. Der Updater behält fünf sichtbare Updatesicherungen
 und fünf abgeschlossene neue Programm-Snapshots. Manuelle Sicherungen separat
 archivieren. LOOTVAULT_EXTERNAL_BACKUP kann einen vorhandenen externen Ordner angeben.
+
+Datenschutz bei lokaler und geteilter Nutzung
+Die Anmeldung und das Menü Datenschutz & Verbindungen verlinken /datenschutz.
+Die Seite beschreibt die Datenverarbeitung der Anwendung und die optionalen Dienste.
+Wenn andere die Vault nutzen, ergänze dort die für deinen Betrieb geltenden Angaben.
+Dazu datenschutz-betreiber.txt als UTF-8-Textdatei im Vault-Datenordner
+(LOOTVAULT_DATA, sonst Programmordner) ablegen. Der Inhalt ist vor Anmeldung
+sichtbar. Veröffentliche darin nur die vorgesehenen Kontakt- und Datenschutzangaben.
 
 Privatmodus, EAN, OBS und Fernzugriff
 Die Datenschutzeinstellungen gelten für die gesamte Vault. Im Privatmodus sucht
@@ -188,3 +198,6 @@ Versionsgeschichte
       Paketprüfsummen für Python, automatisierte Tests und Windows-Build.
 1.5.0  Neue Inventaroberfläche mit horizontaler Navigation, Register, Galerie,
        Bereichsfiltern und Artikelakte. Neue Anmeldung, Erfassung und Auswertung.
+1.6.0  Neues Carbon-Grün-Layout mit Seitennavigation und Bestandskennzahlen.
+       Live-Sync als animierter und tastaturbedienbarer Schalter.
+       Datenschutzhinweise vor und nach Anmeldung mit optionalen Betreiberangaben.

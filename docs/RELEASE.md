@@ -1,9 +1,11 @@
-## Neue Oberfläche für die Sammlung
+## Carbon Grün für LootVault
 
-Die Vault startet im Inventar. Über die fünf Bereichsfilter findest du Behalten, Giveaway, Wunschliste und ausgeschiedene Artikel. Der Bereich lässt sich im Register und in der Galerie direkt am Artikel ändern. Ein Klick auf Bild oder Name öffnet die Artikelakte.
+Die Navigation sitzt am Desktop links. Auf dem Smartphone liegt sie oberhalb des Inventars. Die Startansicht zeigt Bestand, Giveaway-Menge und bekannten Bestandswert. Der grün animierte Live-Sync-Schalter ist im Arbeitsbereich sichtbar und lässt sich mit der Tastatur bedienen. Der manuelle Abgleich bleibt direkt daneben erreichbar.
 
-Erfassung, Auswertung und OBS-Setup sind über die Kopfleiste erreichbar. Die Anmeldung und die mobile Ansicht sind neu gestaltet. Deine vorhandenen Artikel und gerätebezogenen Theme- und RGB-Einstellungen werden übernommen.
+Für Neuinstallationen ist Carbon Grün vorausgewählt. Beim ersten Start von v1.6.0 wechselt auch Studio Violett zu Carbon Grün, sofern keine eigenen Farben gespeichert sind. Studio Violett lässt sich unter Einstellungen → Design wieder wählen.
 
-[Desktop-Vorschau](https://github.com/xDScSimon/LootVault/blob/v1.5.0/docs/vorschau/inventar-desktop.webp) · [Smartphone-Vorschau](https://github.com/xDScSimon/LootVault/blob/v1.5.0/docs/vorschau/inventar-mobil.webp)
+Die Datenschutzhinweise erklären vor und nach Anmeldung die Verarbeitung von Inventar- und Anmeldedaten, die optionalen Online-Dienste und den Zugriff über OBS und Fernzugriff. Betreiber einer geteilten Vault können eigene Angaben ergänzen.
 
-**Update von v1.4.x** – Öffne in der Vault Einstellungen → Systemverwaltung → Software-Updates und suche nach dem Update. Für Erstinstallationen und den Wechsel von v1.3.x gilt die [Installationsanleitung](https://github.com/xDScSimon/LootVault/blob/v1.5.0/README.txt).
+[Desktop-Vorschau](https://github.com/xDScSimon/LootVault/blob/v1.6.0/docs/vorschau/inventar-desktop.webp) · [Smartphone-Vorschau](https://github.com/xDScSimon/LootVault/blob/v1.6.0/docs/vorschau/inventar-mobil.webp)
+
+**Update ab v1.4.0** – Öffne Einstellungen → Systemverwaltung → Software-Updates. Für die Erstinstallation und für den Umstieg von v1.3.x gilt die [Installationsanleitung](https://github.com/xDScSimon/LootVault/blob/v1.6.0/README.txt).

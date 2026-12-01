@@ -1,5 +1,6 @@
 import sqlite3, json, io, os
 from contextlib import closing
+from html import escape
 from threading import RLock
 import shutil, sys, importlib.util
 from pathlib import Path
@@ -70,6 +71,7 @@ async def guard(request: Request, call_next):
     path = request.url.path
     public = path.startswith(("/overlay/", "/assets/")) or path in (
         "/login",
+        "/datenschutz",
         "/manifest.webmanifest",
         "/sw.js",
         "/icon.png",
@@ -108,7 +110,36 @@ async def guard(request: Request, call_next):
 
 @app.get("/login")
 def login_page():
-    return html_page("login.html", {"X-LootVault-Instance": INSTANCE})
+    return public_page(privacy=False, headers={"X-LootVault-Instance": INSTANCE})
+
+
+@app.get("/datenschutz")
+def privacy_page():
+    return public_page(privacy=True)
+
+
+def public_page(*, privacy, headers=None):
+    operator = ""
+    if privacy:
+        try:
+            with (DATA / "datenschutz-betreiber.txt").open(encoding="utf-8-sig") as file:
+                notice = file.read(32769)
+                if len(notice) <= 32768:
+                    operator = notice.strip()
+        except (OSError, UnicodeError):
+            pass
+    template = (ROOT / "login.html").read_text(encoding="utf-8")
+    page = (
+        template.replace("{{VERSION}}", VERSION)
+        .replace("{{PUBLIC_TITLE}}", "Datenschutz" if privacy else "Anmelden")
+        .replace("{{LOGIN_HIDDEN}}", "hidden" if privacy else "")
+        .replace("{{PRIVACY_HIDDEN}}", "" if privacy else "hidden")
+        .replace("{{OPERATOR_HIDDEN}}", "" if operator else "hidden")
+        .replace("{{NO_OPERATOR_HIDDEN}}", "hidden" if operator else "")
+        .replace("{{LOGIN_SCRIPT}}", "" if privacy else '<script src="/assets/login.js"></script>')
+        .replace("{{OPERATOR_NOTICE}}", escape(operator))
+    )
+    return HTMLResponse(page, headers=headers)
 
 
 class Login(BaseModel):
