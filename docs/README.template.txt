@@ -34,11 +34,15 @@ Bei LOOTVAULT_PASSWORD verwaltest du das Passwort über die Umgebung.
 Inventar, Fotos und Wiederherstellung
 Die Vault öffnet das Inventar. Mit „Artikel erfassen“ einen Eintrag anlegen.
 Oben nach Alle, Behalten, Giveaway, Wunschliste oder Nicht mehr vorhanden filtern.
+Die Startansicht zeigt die Sammlung und den Live-Sync neben der Artikelliste.
+Auf schmalen Bildschirmen steht Live-Sync oberhalb des Katalogs.
+Liste und Galerie zeigen je 24 Positionen pro Seite. Die Suche erfasst den gesamten
+Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
 Auswertung öffnet Statistiken und Box-Monate. OBS-Studio öffnet das Overlay-Setup.
 Live-Sync aktualisiert den Bestand regelmäßig von der verbundenen Vault.
-Der Schalter steht oben im Arbeitsbereich. „Jetzt abgleichen“ funktioniert unabhängig davon.
+Der Schalter steht in der Live-Sync-Karte. „Jetzt abgleichen“ funktioniert unabhängig davon.
 Behalten und Giveaway zählen zum Bestand, Wunschliste und Nicht mehr vorhanden
 liegen außerhalb. Verkauft und Verschenkt bleiben als Detail erhalten. Vor einer
 Änderung prüft die Vault die Artikelversion. Bei Konflikten den Entwurf abgleichen.
@@ -55,7 +59,12 @@ und fünf abgeschlossene neue Programm-Snapshots. Manuelle Sicherungen separat
 archivieren. LOOTVAULT_EXTERNAL_BACKUP kann einen vorhandenen externen Ordner angeben.
 
 Datenschutz bei lokaler und geteilter Nutzung
-Die Anmeldung und das Menü Datenschutz & Verbindungen verlinken /datenschutz.
+Die Anmeldung und Einstellungen > Datenschutz & Verbindungen verlinken /datenschutz.
+Im Einstellungsbereich siehst du den aktiven Privatmodus, die EAN-Freigabe,
+die aktuelle Vault-Adresse, die Verfügbarkeit der Browser-Kamera und die gespeicherte
+HTTPS-Scanner-Adresse. OBS-Setup und Hinweise zum HTTPS-Zugriff sind dort erreichbar.
+Die Credits mit Creator-Kanälen, Versionsangabe und Lizenzhinweisen öffnen sich
+über Einstellungen > Credits oder über den Link im Fußbereich.
 Die Seite beschreibt die Datenverarbeitung der Anwendung und die optionalen Dienste.
 Wenn andere die Vault nutzen, ergänze dort die für deinen Betrieb geltenden Angaben.
 Dazu datenschutz-betreiber.txt als UTF-8-Textdatei im Vault-Datenordner

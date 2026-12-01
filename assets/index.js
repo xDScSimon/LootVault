@@ -32,6 +32,8 @@ let data = [],
   revision = -1,
   viewMode = "list",
   detailId = null;
+const pageSize = 24;
+let catalogPage = 0;
 const fields = [
   "month",
   "name",
@@ -272,6 +274,7 @@ async function load(options = {}) {
   if (r.revision < revision) return;
   data = r.items;
   revision = r.revision;
+  renderCollection();
   render();
   syncReady();
 }
@@ -376,89 +379,105 @@ function catalogEntry(x) {
     <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
     <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
 }
-function render() {
+function renderCollection() {
   dashboardRender();
-  let months = [
-      ...new Set(
-        data.filter((x) => x.status !== "Wunschliste").map((x) => x.month),
-      ),
-    ]
-      .sort()
-      .reverse(),
-    old = $("filterMonth").value;
+  const byMonth = new Map();
+  const byGroup = new Map();
+  let units = 0, giveawayUnits = 0, knownValue = 0;
+  for (const item of data) {
+    const group = item.inventory_group || "Behalten";
+    byGroup.set(group, (byGroup.get(group) || 0) + 1);
+    if (item.status !== "Wunschliste")
+      byMonth.set(item.month, (byMonth.get(item.month) || 0) + item.qty);
+    if (!item.in_stock) continue;
+    units += item.qty;
+    if (group === "Giveaway") giveawayUnits += item.qty;
+    knownValue += item.qty * (item.price ?? 0);
+  }
+
+  const months = [...byMonth.keys()].sort().reverse();
+  const oldMonth = $("filterMonth").value;
   $("filterMonth").innerHTML = opt(months, "Alle Monate");
-  $("filterMonth").value = months.includes(old) ? old : "";
+  $("filterMonth").value = months.includes(oldMonth) ? oldMonth : "";
   $("franchises").innerHTML = opt([
-    ...new Set(data.map((x) => x.franchise).filter(Boolean)),
+    ...new Set(data.map(item => item.franchise).filter(Boolean)),
   ]);
-  let active = data.filter((x) => !!x.in_stock),
-    sum = (a) => a.reduce((s, x) => s + x.qty, 0);
-  const knownValue = eur(active.reduce((total, item) => total + item.qty * (item.price ?? 0), 0));
+  $("metricStock").textContent = units.toLocaleString("de-DE");
+  $("metricGiveaway").textContent = giveawayUnits.toLocaleString("de-DE");
+  $("metricValue").textContent = eur(knownValue);
   $("stats").innerHTML = [
     ["Box-Monate", months.length],
-    ["Artikel im Bestand", sum(active)],
-    [
-      "Bekannter Bestandswert",
-      knownValue,
-    ],
-    ["Giveaway-Pool", sum(active.filter((x) => x.status === "Giveaway"))],
+    ["Artikel im Bestand", units],
+    ["Bekannter Bestandswert", eur(knownValue)],
+    ["Giveaway-Pool", giveawayUnits],
   ]
-    .map(([k, v]) => `<div class="stat"><small>${k}</small><b>${v}</b></div>`)
+    .map(([label, value]) => `<div class="stat"><small>${label}</small><b>${value}</b></div>`)
     .join("");
-  let q = $("search").value.trim().toLowerCase(),
-    f = data.filter(
-      (x) =>
-        (!$("filterMonth").value ||
-          (x.month === $("filterMonth").value && x.status !== "Wunschliste")) &&
-        (!$("filterStatus").value || x.status === $("filterStatus").value) &&
-        (!$("filterGroup").value ||
-          x.inventory_group === $("filterGroup").value) &&
-        (!$("filterStock").value ||
-          String(Number(!!x.in_stock)) === $("filterStock").value) &&
-        [
-          x.name,
-          x.franchise,
-          x.category,
-          x.barcode,
-          x.notes,
-          x.location,
-          x.condition,
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(q),
-    );
-
-  $("metricStock").textContent = sum(active).toLocaleString("de-DE");
-  $("metricGiveaway").textContent = sum(active.filter(x => x.inventory_group === "Giveaway")).toLocaleString("de-DE");
-  $("metricValue").textContent = knownValue;
   for (const tab of document.querySelectorAll("[data-group-tab]")) {
     const group = tab.dataset.groupTab;
-    tab.setAttribute("aria-pressed", String($("filterGroup").value === group));
-    tab.querySelector("b").textContent = group
-      ? data.filter(item => item.inventory_group === group).length
-      : data.length;
+    tab.querySelector("b").textContent = group ? byGroup.get(group) || 0 : data.length;
   }
-  $("count").textContent = f.length + (f.length === 1 ? " Position · " : " Positionen · ") + sum(f) + " Stück";
-  $("catalogColumns").hidden = viewMode === "gallery" || f.length === 0;
-  $("list").className = viewMode === "gallery" ? "gallery" : "register";
-  $("list").innerHTML = f.map(catalogEntry).join("") || (data.length
-    ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
-    : '<div class="blank"><h2>Dein Inventar ist leer</h2><button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></div>');
-  let counts = months.map((m) => [
-      m,
-      sum(data.filter((x) => x.month === m && x.status !== "Wunschliste")),
-    ]),
-    max = Math.max(1, ...counts.map((x) => x[1]));
-  $("chart").innerHTML =
-    counts
-      .map(
-        ([m, n]) =>
-          `<div><small>${m} · ${n} Stück</small><i style="width:${(100 * n) / max}%"></i></div>`,
-      )
-      .join("") || "<small>Noch keine Boxen erfasst.</small>";
+
+  const max = Math.max(1, ...byMonth.values());
+  $("chart").innerHTML = months.map(month => {
+    const count = byMonth.get(month);
+    return `<div><small>${esc(month)} · ${count} Stück</small><i style="width:${(100 * count) / max}%"></i></div>`;
+  }).join("") || "<small>Noch keine Boxen erfasst.</small>";
+
   if (detailId !== null && $("detailDialog").open) renderDetail();
 }
+
+function render() {
+  const month = $("filterMonth").value;
+  const status = $("filterStatus").value;
+  const group = $("filterGroup").value;
+  const stock = $("filterStock").value;
+  const query = $("search").value.trim().toLowerCase();
+  const matches = data.filter(item =>
+    (!month || (item.month === month && item.status !== "Wunschliste")) &&
+    (!status || item.status === status) &&
+    (!group || item.inventory_group === group) &&
+    (!stock || String(Number(!!item.in_stock)) === stock) &&
+    (!query || [item.name, item.franchise, item.category, item.barcode, item.notes, item.location, item.condition]
+      .join(" ").toLowerCase().includes(query))
+  );
+  for (const tab of document.querySelectorAll("[data-group-tab]"))
+    tab.setAttribute("aria-pressed", String(group === tab.dataset.groupTab));
+
+  const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+  catalogPage = Math.max(0, Math.min(catalogPage, pageCount - 1));
+  const first = catalogPage * pageSize;
+  const pageItems = matches.slice(first, first + pageSize);
+  $("pagination").hidden = pageCount === 1;
+  $("pageRange").textContent = pageCount === 1 ? "" : `${catalogPage + 1} / ${pageCount}`;
+  $("pagePrev").disabled = catalogPage === 0;
+  $("pageNext").disabled = catalogPage + 1 === pageCount;
+  $("count").textContent = matches.length > pageSize
+    ? `${first + 1}–${first + pageItems.length} von ${matches.length} Positionen`
+    : `${matches.length} ${matches.length === 1 ? "Position" : "Positionen"} · ${matches.reduce((sum, item) => sum + item.qty, 0)} Stück`;
+  $("catalogColumns").hidden = viewMode === "gallery" || matches.length === 0;
+  $("list").className = viewMode === "gallery" ? "gallery" : "register";
+  $("list").innerHTML = pageItems.map(catalogEntry).join("") || (data.length
+    ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
+    : '<div class="blank"><h2>Dein Inventar ist leer</h2><button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></div>');
+}
+
+function resetCatalogPage() {
+  catalogPage = 0;
+  render();
+}
+
+function stepCatalogPage(step) {
+  catalogPage += step;
+  render();
+  $("list").scrollIntoView({ block: "nearest" });
+  if (document.activeElement === document.body)
+    $(step > 0 ? "pagePrev" : "pageNext").focus({ preventScroll: true });
+}
+
+$("pagePrev").onclick = () => stepCatalogPage(-1);
+$("pageNext").onclick = () => stepCatalogPage(1);
+
 let stockPending = new Set();
 async function toggleStock(id) {
   let x = data.find((x) => x.id === id);
@@ -827,7 +846,7 @@ $("form").onsubmit = async (e) => {
   }
 };
 ["search", "filterMonth", "filterStatus", "filterGroup", "filterStock"].forEach(
-  (k) => ($(k).oninput = render),
+  (k) => ($(k).oninput = resetCatalogPage),
 );
 $("restoreFile").onchange = async () => {
   let file = $("restoreFile").files[0];
@@ -1246,6 +1265,11 @@ function refreshScannerState() {
     ? "Live-Kamera verfügbar. Quelle wählen und Kamerazugriff erlauben."
     : "Live-Kamera benötigt eine gültige HTTPS-Verbindung. Foto-Scanner bleibt verfügbar.";
   $("openSecureScanner").hidden = supported || !secureScannerAddress;
+  $("connectionOrigin").textContent = location.origin;
+  $("connectionCamera").textContent = supported
+    ? "Kamera-API verfügbar. Beim Öffnen fragt der Browser nach Zugriff."
+    : "Live-Kamera benötigt localhost oder HTTPS.";
+  $("connectionScanner").textContent = secureScannerAddress || "Keine HTTPS-Adresse gespeichert";
 }
 async function loadScannerAddress() {
   try {
@@ -1256,6 +1280,7 @@ async function loadScannerAddress() {
   } catch (e) {
     $("scannerState").textContent =
       "Scanner-Einstellungen nicht abrufbar: " + e.message;
+    $("connectionScanner").textContent = "Scanner-Adresse nicht abrufbar";
   }
 }
 function cameraSupported() {
@@ -1674,49 +1699,73 @@ $("logout").onclick = async () => {
   }
 };
 let serverPrivacy = { local: true, ean_online: false, locked: true };
+let privacyRequest = 0;
+let privacySaving = false;
 function localModeEnabled() {
   return serverPrivacy.local;
 }
-function showPrivacy(p) {
+function privacyFeedback(message, state) {
+  const feedback = $("privacyFeedback");
+  feedback.textContent = message;
+  feedback.hidden = !message;
+  feedback.dataset.state = state;
+}
+function showPrivacy(p, available = true) {
   serverPrivacy = p;
   $("localMode").checked = p.local;
   $("eanOnline").checked = p.ean_online;
-  $("localMode").disabled = p.locked;
-  $("eanOnline").disabled = p.locked || p.local;
+  $("localMode").disabled = !available || p.locked;
+  $("eanOnline").disabled = !available || p.locked || p.local;
+  const status = available
+    ? p.locked ? "Privatmodus durch Betreiber festgelegt" : p.local ? "Privatmodus aktiv" : "Online-Funktionen verfügbar"
+    : "Status nicht verfügbar";
+  $("privacyStatus").textContent = status;
+  $("privacyStatus").dataset.state = available ? "ready" : "error";
+  $("privacyBadge").textContent = status;
+  $("aiStatusCheck").disabled = !available || p.local;
+  $("aiStatus").textContent = p.local
+    ? "Die Ollama-Verbindung wird im Privatmodus nicht abgefragt."
+    : "Noch nicht geprüft.";
   $("aiHint").textContent = p.local
     ? "Privatmodus aktiv · EAN-Suche nur im Inventar."
-    : (p.ean_online
-        ? "EAN-Onlinesuche aktiviert. "
-        : "EAN-Suche nur im Inventar. ") +
-      "Webrecherche und konfigurierte Foto-KI verfügbar.";
+    : (p.ean_online ? "EAN-Onlinesuche aktiviert. " : "EAN-Suche nur im Inventar. ")
+      + "Webrecherche und konfigurierte Foto-KI verfügbar.";
 }
 async function loadPrivacy() {
+  if (privacySaving) return;
+  const request = ++privacyRequest;
   try {
-    showPrivacy(await api("/api/config"));
+    const state = await api("/api/config");
+    if (request === privacyRequest) showPrivacy(state);
   } catch (e) {
-    showPrivacy({ local: true, ean_online: false, locked: true });
-    $("aiHint").textContent = e.message;
+    if (request !== privacyRequest) return;
+    showPrivacy({ local: true, ean_online: false, locked: true }, false);
+    privacyFeedback("Datenschutzeinstellungen nicht abrufbar. " + e.message, "error");
   }
 }
 async function savePrivacy() {
-  let local = $("localMode").checked,
-    ean_online = $("eanOnline").checked;
+  ++privacyRequest;
+  privacySaving = true;
+  const local = $("localMode").checked;
+  const ean_online = $("eanOnline").checked;
   $("localMode").disabled = $("eanOnline").disabled = true;
+  privacyFeedback("Wird gespeichert …", "working");
   try {
-    showPrivacy(
-      await api("/api/config", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ local, ean_online }),
-      }),
-    );
+    showPrivacy(await api("/api/config", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ local, ean_online }),
+    }));
+    privacyFeedback("Für diese Vault gespeichert.", "ready");
   } catch (e) {
-    await loadPrivacy();
-    alert(e.message);
+    showPrivacy(serverPrivacy);
+    privacyFeedback("Speichern fehlgeschlagen. " + e.message, "error");
+  } finally {
+    privacySaving = false;
   }
 }
 $("localMode").onchange = $("eanOnline").onchange = savePrivacy;
-showPrivacy(serverPrivacy);
+$("localMode").disabled = $("eanOnline").disabled = $("aiStatusCheck").disabled = true;
 loadPrivacy();
 for (const id of ["autoScan", "autoWeb", "seriesMode"]) {
   try {
@@ -1732,9 +1781,10 @@ for (const id of ["autoScan", "autoWeb", "seriesMode"]) {
 if ("serviceWorker" in navigator && isSecureContext)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 
-const defaultTheme = "Carbon Grün";
+const defaultTheme = "Spectrum";
 const themes = [
-  [defaultTheme, "#0b1210", "#111b17", "#04e763", "#a3b6ad", "#2b3933", "#0c1511", "#18271f"],
+  [defaultTheme, "#f0f3fa", "#ffffff", "#2849dd", "#506078", "#dce3f0", "#f7f8fc", "#eef1fa"],
+  ["Carbon Grün", "#0b1210", "#111b17", "#04e763", "#a3b6ad", "#2b3933", "#0c1511", "#18271f"],
   ["Studio Violett","#181724","#222133","#c5b2ff","#b7b3c9","#414054","#1b1a2a","#313047"],
   [
     "Toxic Vault",
@@ -1982,6 +2032,7 @@ function setTheme(name) {
     "--field",
     "--secondary",
   ].forEach((k, i) => document.documentElement.style.setProperty(k, t[i + 1]));
+  document.documentElement.dataset.palette = t[0] === defaultTheme ? "light" : "dark";
   document.querySelector("meta[name=theme-color]").content = t[1];
   store("lvTheme", t[0]);
   if ($("accentColor")) {
@@ -2007,10 +2058,10 @@ $("listMode").onclick = () => setView("list");
 $("galleryMode").onclick = () => setView("gallery");
 const storedColors = preference("lvCustomColors", "");
 const savedTheme = preference("lvTheme", defaultTheme);
-const useNewDefault = savedTheme === "Studio Violett" && !storedColors
-  && preference("lvCarbonThemeIntroduced", "") !== "true";
+const useNewDefault = savedTheme === "Carbon Grün" && !storedColors
+  && preference("lvSpectrumIntroduced", "") !== "true";
 setTheme(useNewDefault ? defaultTheme : savedTheme);
-store("lvCarbonThemeIntroduced", "true");
+store("lvSpectrumIntroduced", "true");
 setView(preference("lvView", "list"));
 function renderDetail() {
   let x = data.find((x) => x.id === detailId);
@@ -2081,6 +2132,10 @@ function settingsPage(name) {
     $("settings-" + b.dataset.settings).hidden = !active;
   }
   $("settingsDialog").scrollTop = 0;
+  if (name === "connections") {
+    loadPrivacy();
+    loadScannerAddress();
+  }
   if (name === "maintenance") {
     refreshBackups();
     externalRefresh();
@@ -2119,6 +2174,11 @@ $("aiStatusCheck").onclick = async () => {
   }
 };
 $("settingsOpen").onclick = () => openSettings();
+$("openPrivacySettings").onclick = () => openSettings("connections");
+$("connectionsObs").onclick = () => {
+  $("settingsDialog").close();
+  $("obsSetup").click();
+};
 let updateVersion = "",
   updateWorking = false;
 const updateBridge = () => window.pywebview && window.pywebview.api;
@@ -2435,7 +2495,7 @@ function filterBox(m) {
   $("search").value = "";
   $("toolsDialog").close();
   setScreen("inventory");
-  render();
+  resetCatalogPage();
   $("list").scrollIntoView({ block: "start" });
 }
 async function refreshTools() {
@@ -2530,7 +2590,7 @@ $("wishlistShow").onclick = () => {
   $("search").value = "";
   $("toolsDialog").close();
   setScreen("inventory");
-  render();
+  resetCatalogPage();
 };
 $("wishAdd").onclick = () => {
   if (busy || saving || photoLoading) return;
@@ -2849,7 +2909,7 @@ document.addEventListener("click", async (e) => {
       $("filterGroup").value = "Giveaway";
       $("filterStock").value = "1";
     }
-    render();
+    resetCatalogPage();
     return;
   }
   if (action === "theme") return setTheme(themes[Number(index)][0]);
@@ -2883,7 +2943,7 @@ document.addEventListener("click", async (e) => {
 document.querySelectorAll("[data-group-tab]").forEach(tab => {
   tab.addEventListener("click", () => {
     $("filterGroup").value = tab.dataset.groupTab;
-    render();
+    resetCatalogPage();
   });
 });
 $("detailTrash").addEventListener("click", async () => {
@@ -2891,8 +2951,16 @@ $("detailTrash").addEventListener("click", async () => {
   if (Number.isSafeInteger(id)) await del(id);
 });
 document.addEventListener("click", event => {
-  for (const menu of document.querySelectorAll(".account-menu[open], .filter-menu[open]")) {
+  for (const menu of document.querySelectorAll(".account-menu[open], .filter-menu[open], .catalog-actions[open]")) {
     if (!menu.contains(event.target)) menu.open = false;
   }
 });
 setScreen("inventory");
+
+document.addEventListener("keydown", event => {
+  if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||
+      event.target.closest("input, textarea, select, [contenteditable]") ||
+      $("screen-inventory").hidden || document.querySelector("dialog[open]")) return;
+  event.preventDefault();
+  $("search").focus();
+});
