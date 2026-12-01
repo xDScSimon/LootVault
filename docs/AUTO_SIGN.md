@@ -5,7 +5,7 @@ Die automatische Signatur läuft auf dem Windows-PC mit dem vorhandenen LootVaul
 ## Einmalige Einrichtung
 
 1. Im abgeschlossenen Workflow **LootVault CI and release** das Artefakt **release-auto-signer** herunterladen und entpacken.
-2. Auf dem Windows-PC mit dem vorhandenen Schlüssel `AUTO_SIGN_EINRICHTEN.bat` starten. Python ab 3.10, Windows-OpenSSH und die GitHub CLI müssen verfügbar sein. `gh auth login --hostname github.com --web` meldet die CLI an, falls erforderlich.
+2. Auf dem Windows-PC mit dem vorhandenen Schlüssel `AUTO_SIGN_EINRICHTEN.bat` starten. Python ab 3.10, Windows-OpenSSH und die GitHub CLI müssen verfügbar sein. Bei einer fehlenden oder abgelaufenen Anmeldung startet die Einrichtung die GitHub-Anmeldung im Browser. Bestätige sie mit dem Konto, das Schreibzugriff auf LootVault hat. Anschließend läuft die Einrichtung im gleichen Fenster weiter.
 3. `main` eintippen, wenn künftig erfolgreiche Builds dieses Branches automatisch signiert werden sollen. Die Vorschau und die Freigabe bilden damit denselben Vertrauenspfad über GitHub. Personen und Dienste mit Schreibzugriff auf `main` können beeinflussen, was signiert wird.
 4. Falls der Schlüssel noch nicht im SSH-Agenten liegt, die Passphrase einmal lokal eingeben. Der Standardschlüssel liegt unter `%USERPROFILE%\.ssh\lootvault-release`. Bei einem anderen Schlüsselpfad fragt das Skript nach.
 
