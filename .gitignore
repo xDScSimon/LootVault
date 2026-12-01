@@ -23,3 +23,6 @@ backups/
 data/
 .update-in-progress
 requirements/uv.lock
+
+datenschutz-betreiber.txt
+artifacts/

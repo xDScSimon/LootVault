@@ -257,12 +257,10 @@ function syncReady() {
   });
   $("lastSyncTime").textContent = "Letzter Sync: " + lastSync;
   store("lvLastSync", lastSync);
-  syncState("online", liveSyncEnabled ? "Live-Sync aktiv" : "Live-Sync aus");
+  syncState("online", liveSyncEnabled ? "Aktiv" : "Pausiert");
 }
 function syncButtons() {
-  $("syncToggle").textContent =
-    "Live-Sync: " + (liveSyncEnabled ? "AN" : "AUS");
-  $("syncToggle").setAttribute("aria-pressed", String(liveSyncEnabled));
+  $("syncToggle").checked = liveSyncEnabled;
   $("syncNow").disabled = !!syncJob?.manual;
 }
 async function load(options = {}) {
@@ -321,8 +319,8 @@ async function sync(force = false) {
     }
   }
 }
-$("syncToggle").onclick = () => {
-  liveSyncEnabled = !liveSyncEnabled;
+$("syncToggle").onchange = (event) => {
+  liveSyncEnabled = event.currentTarget.checked;
   store("lvLiveSync", String(liveSyncEnabled));
   if (!liveSyncEnabled) {
     if (syncJob && !syncJob.manual) {
@@ -331,7 +329,7 @@ $("syncToggle").onclick = () => {
     }
     syncState(
       "paused",
-      syncJob?.manual ? "Manueller Abgleich läuft …" : "Live-Sync aus",
+      syncJob?.manual ? "Manueller Abgleich läuft …" : "Pausiert",
     );
   } else {
     syncState("waiting", "Live-Sync wird verbunden …");
@@ -431,10 +429,9 @@ function render() {
           .includes(q),
     );
 
-  $("shelfTitle").textContent = sum(active).toLocaleString("de-DE") + " Stück im Bestand";
-  $("shelfCaption").textContent = data.length
-    ? knownValue + " bekannter Bestandswert"
-    : "Erfasse deinen ersten Artikel, um die Sammlung zu starten.";
+  $("metricStock").textContent = sum(active).toLocaleString("de-DE");
+  $("metricGiveaway").textContent = sum(active.filter(x => x.inventory_group === "Giveaway")).toLocaleString("de-DE");
+  $("metricValue").textContent = knownValue;
   for (const tab of document.querySelectorAll("[data-group-tab]")) {
     const group = tab.dataset.groupTab;
     tab.setAttribute("aria-pressed", String($("filterGroup").value === group));
@@ -443,6 +440,7 @@ function render() {
       : data.length;
   }
   $("count").textContent = f.length + (f.length === 1 ? " Position · " : " Positionen · ") + sum(f) + " Stück";
+  $("catalogColumns").hidden = viewMode === "gallery" || f.length === 0;
   $("list").className = viewMode === "gallery" ? "gallery" : "register";
   $("list").innerHTML = f.map(catalogEntry).join("") || (data.length
     ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
@@ -1734,7 +1732,9 @@ for (const id of ["autoScan", "autoWeb", "seriesMode"]) {
 if ("serviceWorker" in navigator && isSecureContext)
   navigator.serviceWorker.register("/sw.js").catch(() => {});
 
+const defaultTheme = "Carbon Grün";
 const themes = [
+  [defaultTheme, "#0b1210", "#111b17", "#04e763", "#a3b6ad", "#2b3933", "#0c1511", "#18271f"],
   ["Studio Violett","#181724","#222133","#c5b2ff","#b7b3c9","#414054","#1b1a2a","#313047"],
   [
     "Toxic Vault",
@@ -1965,7 +1965,7 @@ function applyRgbBorders() {
   store("lvRgbBorders", String(enabled));
   store("lvRgbSpeed", speed);
 }
-$("rgbBorders").checked = preference("lvRgbBorders", "true") !== "false";
+$("rgbBorders").checked = preference("lvRgbBorders", "false") !== "false";
 $("rgbSpeed").value = preference("lvRgbSpeed", "9s");
 if (!$("rgbSpeed").value) $("rgbSpeed").value = "9s";
 $("rgbBorders").onchange = applyRgbBorders;
@@ -2006,7 +2006,11 @@ function setView(mode) {
 $("listMode").onclick = () => setView("list");
 $("galleryMode").onclick = () => setView("gallery");
 const storedColors = preference("lvCustomColors", "");
-setTheme(preference("lvTheme", "Studio Violett"));
+const savedTheme = preference("lvTheme", defaultTheme);
+const useNewDefault = savedTheme === "Studio Violett" && !storedColors
+  && preference("lvCarbonThemeIntroduced", "") !== "true";
+setTheme(useNewDefault ? defaultTheme : savedTheme);
+store("lvCarbonThemeIntroduced", "true");
 setView(preference("lvView", "list"));
 function renderDetail() {
   let x = data.find((x) => x.id === detailId);
@@ -2281,7 +2285,7 @@ try {
 } catch (e) {}
 $("applyColors").onclick = () =>
   customColors($("accentColor").value, $("bgColor").value);
-$("resetColors").onclick = () => setTheme(preference("lvTheme", "Toxic Vault"));
+$("resetColors").onclick = () => setTheme(preference("lvTheme", defaultTheme));
 function extraList() {
   try {
     return JSON.parse($("extra_photos").value || "[]");
@@ -2789,7 +2793,7 @@ syncState(
   "waiting",
   liveSyncEnabled
     ? "Verbindung wird geprüft …"
-    : "Live-Sync aus · Bestand wird geladen …",
+    : "Pausiert · Bestand wird geladen …",
 );
 load().catch((e) => {
   syncState(

@@ -4,7 +4,9 @@ pytest prüft Migration alter Inventare, Fotos, Preise, Papierkorb, JSON-Restore
 Sessionwiderruf, Privatmodus, EAN, If-Match, OBS-HTTP-Endpunkte, Archivregeln, Signaturprüfung,
 Rollback bei unterbrochener Installation und Aufbewahrung der Updatesicherungen.
 Ein Chromium-Browserlauf prüft Anmeldung, Erfassung, Änderung der Inventargruppe, Bereichsfilter,
-Artikelakte, Galerie, OBS-Setup, Einstellungen und mobile Navigation. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
+Artikelakte, Galerie, OBS-Setup, Einstellungen und mobile Navigation. Live-Sync wird
+per Maus und Tastatur geprüft, einschließlich gespeichertem Aus-Zustand und manuellem
+Abgleich. Der Test öffnet die Datenschutzhinweise vor der Anmeldung. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
 Der Paketbau kompiliert beide Go-Launcher für Windows x64 und vergleicht den Paketinhalt mit
 der Installationsliste. Der Veröffentlichungsschritt prüft die separate Signatur.
 Ein Windows-Runner ersetzt keinen Praxistest am Stream-PC. Für die Abnahme dort offen:
