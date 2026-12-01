@@ -5,6 +5,7 @@ import hashlib
 import hmac
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 from pathlib import Path
@@ -14,7 +15,7 @@ from release_verify import NAMESPACE, signature_path, signer, verify
 from update_install import validate_archive
 
 
-def approve(candidate, digest, key, out):
+def approve(candidate, digest, key, out) -> bytes:
     if not hmac.compare_digest(
         hashlib.sha256(candidate.read_bytes()).hexdigest(), digest.strip().lower()
     ):
@@ -39,6 +40,7 @@ def approve(candidate, digest, key, out):
                 "LootVault Releases",
             ],
             check=True,
+            stdout=sys.stderr,
         )
     pub = Path(str(key) + ".pub").read_text(encoding="ascii")
     with tempfile.TemporaryDirectory() as directory:
@@ -63,17 +65,22 @@ def approve(candidate, digest, key, out):
         subprocess.run(
             [ssh, "-Y", "sign", "-n", NAMESPACE, "-f", str(key), str(approved)],
             check=True,
+            stdout=sys.stderr,
         )
         verify(approved, work)
+        signature = signature_path(approved).read_bytes()
         out.mkdir(parents=True, exist_ok=True)
         (out / "release-trust.pub").write_bytes(normalized)
-        shutil.copyfile(signature_path(approved), out / f"v{version}.sig")
+        (out / f"v{version}.sig").write_bytes(signature)
         print(
-            f"Signierte Ausgabe v{version}: {hashlib.sha256(approved.read_bytes()).hexdigest()}"
+            f"Signierte Ausgabe v{version}: {hashlib.sha256(approved.read_bytes()).hexdigest()}",
+            file=sys.stderr,
         )
     print(
-        f"Freigabe bereit in {out}. Nur release-trust.pub und v{version}.sig weitergeben."
+        f"Freigabe bereit in {out}. Nur release-trust.pub und v{version}.sig weitergeben.",
+        file=sys.stderr,
     )
+    return signature
 
 
 def main():
@@ -84,13 +91,24 @@ def main():
         "--key", type=Path, default=Path.home() / ".ssh" / "lootvault-release"
     )
     parser.add_argument("--out", type=Path, default=ROOT / "release-freigabe")
+    parser.add_argument(
+        "--signature-stdout",
+        action="store_true",
+        help="Die geprüfte öffentliche SSH-Signatur als Bytes auf stdout ausgeben.",
+    )
     args = parser.parse_args()
     bundled = list(ROOT.glob("LOOTVAULT_SIGNED_v*.zip"))
-    candidate = args.candidate or (bundled[0] if len(bundled)==1 else None)
+    candidate = args.candidate or (bundled[0] if len(bundled) == 1 else None)
     if candidate is None:
-        candidate = Path(input("Pfad zur geprüften ZIP: ").strip().strip('"'))
-    digest = args.sha256 or input("SHA-256 aus der GitHub Actions Zusammenfassung: ")
-    approve(candidate, digest, args.key, args.out)
+        print("Pfad zur geprüften ZIP: ", end="", file=sys.stderr, flush=True)
+        candidate = Path(input().strip().strip('"'))
+    digest = args.sha256
+    if not digest:
+        print("SHA-256 aus der GitHub Actions Zusammenfassung: ", end="", file=sys.stderr, flush=True)
+        digest = input()
+    signature = approve(candidate, digest, args.key, args.out)
+    if args.signature_stdout:
+        sys.stdout.buffer.write(signature)
 
 
 if __name__ == "__main__":

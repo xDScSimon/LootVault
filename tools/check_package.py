@@ -6,7 +6,6 @@ import tempfile
 from pathlib import Path
 from zipfile import ZipFile
 
-from approve_release import approve
 from build_release import ROOT, archive
 from release_verify import verify
 
@@ -22,11 +21,22 @@ def main():
         fixture = work / "fixture.zip"
         with ZipFile(candidate) as z:
             archive(fixture, lambda n: b"# Configure test key\n" if n == "release-trust.pub" else z.read(n))
-        approve(fixture, hashlib.sha256(fixture.read_bytes()).hexdigest(), key, work)
+        result = subprocess.run(
+            [
+                sys.executable, str(ROOT / "tools/approve_release.py"), str(fixture),
+                "--sha256", hashlib.sha256(fixture.read_bytes()).hexdigest(),
+                "--key", str(key), "--out", str(work), "--signature-stdout",
+            ],
+            check=True,
+            stdout=subprocess.PIPE,
+        )
+        signature = work / f"v{version}.sig"
+        assert result.stdout == signature.read_bytes()
+        assert result.stdout.startswith(b"-----BEGIN SSH SIGNATURE-----")
         signed = work / candidate.name
         with ZipFile(fixture) as z:
             archive(signed, lambda n: (work/n).read_bytes() if n=="release-trust.pub" else z.read(n))
-        (work/f"v{version}.sig").rename(str(signed)+".sig")
+        signature.rename(str(signed) + ".sig")
         verify(signed, work)
         target = work/"installed"
         subprocess.run([sys.executable,str(ROOT/"tools/first_install.py"),str(signed),str(work/"release-trust.pub"),str(target)],check=True)
