@@ -15,6 +15,7 @@ import subprocess
 import sys
 from tempfile import TemporaryDirectory
 import time
+import webbrowser
 from zipfile import ZipFile
 
 from release_verify import MAX_ZIP, NAMESPACE, signature_path, signer, verify
@@ -205,10 +206,29 @@ def ensure_github_access():
         message = str(err).lower()
         if "gh auth login" not in message and "http 401" not in message:
             raise
-        print("GitHub CLI ist nicht angemeldet. Bestätige jetzt die Anmeldung im Browser.", flush=True)
-        run([executable, "auth", "login", "--hostname", "github.com", "--web"],
-            timeout=600, interactive=True)
-        repository = github_json(endpoint)
+        print(
+            "Gib den von GitHub CLI angezeigten Code unter https://github.com/login/device ein.",
+            flush=True,
+        )
+        try:
+            webbrowser.open("https://github.com/login/device")
+        except webbrowser.Error:
+            pass
+        result = subprocess.run(
+            [executable, "auth", "login", "--hostname", "github.com", "--web"],
+            env={**os.environ, "GH_PROMPT_DISABLED": "1"},
+            timeout=600,
+            check=False,
+        )
+        try:
+            repository = github_json(endpoint)
+        except RuntimeError as status_error:
+            if result.returncode:
+                raise RuntimeError(
+                    "GitHub-Anmeldung fehlgeschlagen. Bestätige den Zugriff im Browser "
+                    "und starte die Einrichtung erneut."
+                ) from status_error
+            raise
     if not repository.get("permissions", {}).get("push"):
         raise RuntimeError(
             f"Das aktive GitHub-Konto braucht Schreibzugriff auf {REPO}. "
