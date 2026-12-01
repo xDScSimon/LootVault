@@ -90,6 +90,35 @@ class ReleaseSignerCase(unittest.TestCase):
             self.assertEqual(signing.find_artifact(HEAD), artifact)
             self.assertEqual(request.call_count, 2)
 
+    @patch.object(signing.shutil, "which", return_value="gh")
+    def test_setup_logs_in_once_if_github_cli_has_no_session(self, which):
+        with patch.object(signing, "github_json", side_effect=[
+            RuntimeError("To get started with GitHub CLI, please run: gh auth login"),
+            {"permissions": {"push": True}},
+        ]) as repo, patch.object(signing, "run") as run:
+            signing.ensure_github_access()
+        run.assert_called_once_with(
+            ["gh", "auth", "login", "--hostname", "github.com", "--web"],
+            timeout=600, interactive=True,
+        )
+        self.assertEqual(repo.call_count, 2)
+
+    @patch.object(signing.shutil, "which", return_value="gh")
+    def test_setup_does_not_open_login_for_other_errors(self, which):
+        with patch.object(signing, "github_json", side_effect=RuntimeError("DNS unavailable")), \
+                patch.object(signing, "run") as run:
+            with self.assertRaisesRegex(RuntimeError, "DNS unavailable"):
+                signing.ensure_github_access()
+        run.assert_not_called()
+
+    @patch.object(signing.shutil, "which", return_value="gh")
+    def test_setup_rejects_an_account_without_write_access(self, which):
+        with patch.object(signing, "github_json", return_value={"permissions": {"push": False}}), \
+                patch.object(signing, "run") as run:
+            with self.assertRaisesRegex(RuntimeError, "Schreibzugriff"):
+                signing.ensure_github_access()
+        run.assert_not_called()
+
     @unittest.skipUnless(os.environ.get("LOOTVAULT_TEST_AGENT") == "1", "requires a CI SSH agent")
     def test_signing_uses_the_agent_and_verifies_the_result(self):
         with TemporaryDirectory() as work:

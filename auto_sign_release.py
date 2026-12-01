@@ -12,6 +12,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import time
 from zipfile import ZipFile
@@ -192,11 +193,33 @@ def sign_latest():
     return f"{tag} · signiert und an GitHub übergeben ({submitted[:8]})"
 
 
+def ensure_github_access():
+    executable = shutil.which("gh")
+    if executable is None:
+        raise RuntimeError("GitHub CLI (gh) installieren und die Einrichtung neu starten.")
+
+    endpoint = f"repos/{REPO}"
+    try:
+        repository = github_json(endpoint)
+    except RuntimeError as err:
+        message = str(err).lower()
+        if "gh auth login" not in message and "http 401" not in message:
+            raise
+        print("GitHub CLI ist nicht angemeldet. Bestätige jetzt die Anmeldung im Browser.", flush=True)
+        run([executable, "auth", "login", "--hostname", "github.com", "--web"],
+            timeout=600, interactive=True)
+        repository = github_json(endpoint)
+    if not repository.get("permissions", {}).get("push"):
+        raise RuntimeError(
+            f"Das aktive GitHub-Konto braucht Schreibzugriff auf {REPO}. "
+            "Mit gh auth switch das passende Konto auswählen."
+        )
+
+
 def install():
     if os.name != "nt":
         raise RuntimeError("Die automatische Einrichtung ist für Windows vorgesehen.")
-    if not github_json(f"repos/{REPO}").get("permissions", {}).get("push"):
-        raise RuntimeError("GitHub CLI braucht Schreibzugriff auf xDScSimon/LootVault. Mit gh auth login anmelden.")
+    ensure_github_access()
     print("Ein erfolgreicher Release-Build aus main gilt als Freigabe zum Signieren.")
     print("Personen und Dienste mit Schreibzugriff auf main beeinflussen damit, was signiert wird.")
     if input("Automatische Freigabe für main einrichten? Tippe main und drücke Enter: ").strip() != BRANCH:
@@ -227,7 +250,6 @@ def install():
 
 
 def register_task(target):
-    import sys
     from xml.sax.saxutils import escape
 
     account = run(["whoami", "/user", "/fo", "csv", "/nh"])
@@ -299,4 +321,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as err:
+        print(f"LootVault-Signierer: {err}", file=sys.stderr)
+        sys.exit(1)
