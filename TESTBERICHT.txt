@@ -6,7 +6,10 @@ Rollback bei unterbrochener Installation und Aufbewahrung der Updatesicherungen.
 Ein Chromium-Browserlauf prüft Anmeldung, Erfassung, Änderung der Inventargruppe, Bereichsfilter,
 Artikelakte, Galerie, OBS-Setup, Einstellungen und mobile Navigation. Live-Sync wird
 per Maus und Tastatur geprüft, einschließlich gespeichertem Aus-Zustand und manuellem
-Abgleich. Der Test öffnet die Datenschutzhinweise vor der Anmeldung. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
+Abgleich. Der Test öffnet die Datenschutzhinweise vor der Anmeldung, wechselt
+zwischen Systemverwaltung und Datenschutz und ändert Privatmodus und EAN-Freigabe.
+Er öffnet die Credits aus dem Datenschutz-Bereich und kehrt dorthin zurück.
+Bei 28 Artikeln prüft er Seitennavigation und eine Suche über alle Artikel. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
 Der Paketbau kompiliert beide Go-Launcher für Windows x64 und vergleicht den Paketinhalt mit
 der Installationsliste. Der Veröffentlichungsschritt prüft die separate Signatur.
 Ein Windows-Runner ersetzt keinen Praxistest am Stream-PC. Für die Abnahme dort offen:

@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#0b1210">
+    <meta name="theme-color" content="#f0f3fa">
     <link rel="icon" href="/favicon.ico">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/icon.png">
@@ -21,19 +21,12 @@
     <header class="mast">
       <div class="mast-inner">
         <a href="/" class="wordmark" aria-label="LootVault Startseite">
-          <span class="vault-mark" aria-hidden="true"></span>
-          Loot<span>Vault</span>
+          <span class="vault-mark" aria-hidden="true"></span> LootVault
         </a>
         <nav class="main-nav" aria-label="Hauptnavigation">
-          <button type="button" id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">
-            <span class="nav-icon nav-icon-grid" aria-hidden="true"></span> Inventar
-          </button>
-          <button type="button" id="navOverview" data-screen="overview" data-screen-link="overview">
-            <span class="nav-icon nav-icon-chart" aria-hidden="true"></span> Auswertung
-          </button>
-          <button type="button" id="obsSetup" aria-haspopup="dialog">
-            <span class="nav-icon nav-icon-monitor" aria-hidden="true"></span> OBS-Studio
-          </button>
+          <button type="button" id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">Inventar</button>
+          <button type="button" id="navOverview" data-screen="overview" data-screen-link="overview">Auswertung</button>
+          <button type="button" id="obsSetup" aria-haspopup="dialog">OBS-Studio</button>
         </nav>
         <div class="account">
           <button type="button" id="settingsOpen" aria-haspopup="dialog">Einstellungen</button>
@@ -45,151 +38,112 @@
             </div>
           </details>
         </div>
-        <a class="mast-privacy" href="/datenschutz">Datenschutz</a>
       </div>
     </header>
     <main id="workspace" tabindex="-1">
-      <div class="workspace-tools">
-        <div class="sync-panel" aria-label="Inventarabgleich">
-          <div class="sync-copy">
-            <span id="syncLabel">Live-Sync</span>
-            <small id="syncStatus" role="status">Verbindung wird geprüft …</small>
-            <small id="lastSyncTime"></small>
-          </div>
-          <!--
-          From Uiverse.io by OfficialRedx09 - https://uiverse.io/OfficialRedx09/hot-rattlesnake-41
-          MIT License, Copyright (c) gharsh11032000 (Harsh Gupta), OfficialRedx09
-          -->
-          <label class="lv-sync-switch">
-            <input id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel">
-            <span class="lv-sync-slider" aria-hidden="true"></span>
-          </label>
-          <button type="button" class="sync-now" id="syncNow">Jetzt abgleichen</button>
-        </div>
-      </div>
       <div class="titlebar">
         <h1 id="pageTitle" tabindex="-1">Mein Inventar</h1>
-        <button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">
-          + Artikel erfassen
-        </button>
+        <button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">+ Artikel erfassen</button>
       </div>
       <section id="screen-inventory" aria-label="Inventar">
-        <dl class="inventory-metrics">
-          <div class="inventory-metric">
-            <dt>Stück im Bestand</dt>
-            <dd id="metricStock">–</dd>
-          </div>
-          <div class="inventory-metric">
-            <dt>Stück im Giveaway</dt>
-            <dd id="metricGiveaway">–</dd>
-          </div>
-          <div class="inventory-metric">
-            <dt>Bekannter Bestandswert</dt>
-            <dd id="metricValue">–</dd>
-          </div>
-        </dl>
-        <div class="catalog">
-        <nav class="groups" aria-label="Inventarbereiche">
-          <button data-group-tab="" aria-pressed="true">
-            Alle
-            <b>
-              0
-            </b>
-          </button>
-          <button data-group-tab="Behalten" aria-pressed="false">
-            Behalten
-            <b>
-              0
-            </b>
-          </button>
-          <button id="showGiveaways" data-group-tab="Giveaway" aria-pressed="false">
-            Giveaway
-            <b>
-              0
-            </b>
-          </button>
-          <button data-group-tab="Wunschliste" aria-pressed="false">
-            Wunschliste
-            <b>
-              0
-            </b>
-          </button>
-          <button data-group-tab="Nicht mehr vorhanden" aria-pressed="false">
-            Nicht mehr vorhanden
-            <b>
-              0
-            </b>
-          </button>
-        </nav>
-        <div class="toolbar">
-          <label class="search">
-            <span aria-hidden="true">
-              ⌕
-            </span>
-            <input id="search" type="search" aria-label="Inventar durchsuchen" placeholder="Im Inventar suchen" title="Nach Artikel, Franchise oder EAN suchen">
-          </label>
-          <details class="filter-menu">
-            <summary>
-              Filter
-            </summary>
-            <div>
-              <select id="filterMonth" aria-label="Nach Box-Monat filtern" >
-              </select >
-              <select id="filterStatus" aria-label="Nach Verwendungsstatus filtern" >
-              </select >
-              <select id="filterStock" aria-label="Bestandsfilter">
-                <option value="">
-                  Alle (inkl. Archiv)
-                </option>
-                <option value="1">
-                  Noch vorhanden
-                </option>
-                <option value="0">
-                  Nicht mehr vorhanden
-                </option>
-              </select>
+        <div class="inventory-layout">
+          <section class="sync-panel" aria-label="Inventarabgleich">
+            <div class="sync-copy">
+              <h2 id="syncLabel">Live-Sync</h2>
+              <small id="syncStatus" role="status">Verbindung wird geprüft …</small>
             </div>
-          </details>
-          <div class="view-switch">
-            <button id="listMode" aria-pressed="true">
-              Liste
-            </button>
-            <button id="galleryMode" aria-pressed="false">
-              Galerie
-            </button>
+            <!--
+            From Uiverse.io by OfficialRedx09 - https://uiverse.io/OfficialRedx09/hot-rattlesnake-41
+            MIT License, Copyright (c) gharsh11032000 (Harsh Gupta), OfficialRedx09
+            -->
+            <label class="lv-sync-switch">
+              <input id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel">
+              <span class="lv-sync-slider" aria-hidden="true"></span>
+            </label>
+            <small id="lastSyncTime"></small>
+            <button type="button" class="sync-now" id="syncNow">Jetzt abgleichen</button>
+          </section>
+          <div class="catalog">
+            <div class="toolbar">
+              <label class="search">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="search" type="search" aria-label="Inventar durchsuchen" placeholder="Artikel oder EAN suchen" title="Nach Artikel, Franchise oder EAN suchen">
+                <kbd aria-hidden="true">/</kbd>
+              </label>
+              <details class="filter-menu">
+                <summary>Filter</summary>
+                <div>
+                  <select id="filterMonth" aria-label="Nach Box-Monat filtern"></select>
+                  <select id="filterStatus" aria-label="Nach Verwendungsstatus filtern"></select>
+                  <select id="filterStock" aria-label="Bestandsfilter">
+                    <option value="">Alle (inkl. Archiv)</option>
+                    <option value="1">Noch vorhanden</option>
+                    <option value="0">Nicht mehr vorhanden</option>
+                  </select>
+                </div>
+              </details>
+              <div class="view-switch" role="group" aria-label="Ansicht">
+                <button type="button" id="listMode" aria-pressed="true">Liste</button>
+                <button type="button" id="galleryMode" aria-pressed="false">Galerie</button>
+              </div>
+            </div>
+            <nav class="groups" aria-label="Inventarbereiche">
+              <button type="button" data-group-tab="" aria-pressed="true">Alle <b>0</b></button>
+              <button type="button" data-group-tab="Behalten" aria-pressed="false">Behalten <b>0</b></button>
+              <button type="button" id="showGiveaways" data-group-tab="Giveaway" aria-pressed="false">Giveaway <b>0</b></button>
+              <button type="button" data-group-tab="Wunschliste" aria-pressed="false">Wunschliste <b>0</b></button>
+              <button type="button" data-group-tab="Nicht mehr vorhanden" aria-pressed="false">Nicht mehr vorhanden <b>0</b></button>
+            </nav>
+            <select hidden id="filterGroup" aria-label="Aktiver Inventarbereich">
+              <option value="">Alle</option>
+              <option value="Behalten">Behalten</option>
+              <option value="Giveaway">Giveaway</option>
+              <option value="Wunschliste">Wunschliste</option>
+              <option value="Nicht mehr vorhanden">Nicht mehr vorhanden</option>
+            </select>
+            <div class="catalog-columns" id="catalogColumns" aria-hidden="true" hidden>
+              <span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
+            </div>
+            <div id="list" aria-label="Artikel"></div>
+            <div class="list-line">
+              <span id="count" role="status"></span>
+              <div class="pagination" id="pagination" aria-label="Artikelseiten" hidden>
+                <button type="button" id="pagePrev" aria-label="Vorherige Seite">‹</button>
+                <span id="pageRange"></span>
+                <button type="button" id="pageNext" aria-label="Nächste Seite">›</button>
+              </div>
+              <details class="catalog-actions">
+                <summary>Aktionen</summary>
+                <div>
+                  <button type="button" class="text-btn" id="collectionTools">Sammlungswerkzeuge</button>
+                  <a href="/api/export">CSV exportieren</a>
+                </div>
+              </details>
+            </div>
           </div>
-        </div>
-        <select hidden id="filterGroup" aria-label="Aktiver Inventarbereich">
-          <option value="">
-            Alle
-          </option>
-          <option value="Behalten">
-            Behalten
-          </option>
-          <option value="Giveaway">
-            Giveaway
-          </option>
-          <option value="Wunschliste">
-            Wunschliste
-          </option>
-          <option value="Nicht mehr vorhanden">
-            Nicht mehr vorhanden
-          </option>
-        </select>
-        <div class="list-line">
-          <span id="count" role="status">
-          </span>
-          <button class="text-btn" id="collectionTools">
-            Sammlungswerkzeuge
-          </button>
-          <a href="/api/export">
-            CSV exportieren
-          </a>
-        </div>
-        <div class="catalog-columns" id="catalogColumns" aria-hidden="true">
-          <span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
-        </div>
-        <div id="list"></div>
+          <aside class="inventory-aside" aria-label="Sammlung und Verbindung">
+            <section class="collection-card">
+              <h2>Deine Sammlung</h2>
+              <dl class="inventory-metrics">
+                <div class="inventory-metric">
+                  <dt>Bekannter Bestandswert</dt>
+                  <dd id="metricValue">–</dd>
+                </div>
+                <div class="inventory-metric">
+                  <dt>Stück im Bestand</dt>
+                  <dd id="metricStock">–</dd>
+                </div>
+                <div class="inventory-metric">
+                  <dt>Stück im Giveaway</dt>
+                  <dd id="metricGiveaway">–</dd>
+                </div>
+              </dl>
+            </section>
+            <button type="button" class="privacy-shortcut" id="openPrivacySettings" aria-haspopup="dialog">
+              <span><strong>Datenschutz &amp; Verbindungen</strong><small id="privacyBadge">Status wird geladen …</small></span>
+              <span aria-hidden="true">›</span>
+            </button>
+          </aside>
         </div>
       </section>
       <section id="screen-overview" aria-label="Auswertung" hidden>
@@ -583,7 +537,8 @@
         ×
       </button>
     </div>
-    <div class="settings-tabs" role="group" aria-label="Einstellungsbereiche">
+    <div class="settings-layout">
+    <nav class="settings-tabs" aria-label="Einstellungsbereiche">
       <button
         type="button"
         class="secondary"
@@ -606,9 +561,10 @@
       >
         Systemverwaltung</button
       ><button type="button" class="secondary" id="settingsCreditsOpen">
-        Credits ↗
+        Credits
       </button>
-    </div>
+    </nav>
+    <div class="settings-pages">
     <div class="settings-page" id="settings-design">
       <p>Dein Design wird auf diesem Gerät gespeichert.</p>
       <div class="themes" id="themes"></div>
@@ -793,217 +749,100 @@
           <p aria-live="polite" id="backupMessage" role="status"></p>
         </div>
       </details>
-      <div class="settings-page" id="settings-connections" hidden>
-<section class="tool-section" id="privacySettings">
-        <a href="/datenschutz">Datenschutzerklärung öffnen</a>
-        <h3>Privatmodus</h3>
-        <label class="toggle-row"
-          ><input id="localMode" type="checkbox" checked /> Lokalbetrieb
-          verwenden</label
-        ><small
-          >Gilt für alle Geräte. Im Privatmodus bleiben EANs, Suchbegriffe und
-          Fotos in deiner Vault.</small
-        ><label class="toggle-row"
-          ><input id="eanOnline" type="checkbox" checked /> EAN online
-          nachschlagen</label
-        ><small
-          >Bei ausgeschaltetem Privatmodus darf LootVault den Barcode in der
-          öffentlichen Produktdatenbank nachschlagen.</small
-        >
-      </section>
-        <h3 class="maintenance-title">Sicher verbinden</h3>
-        <section class="tool-section connection-card">
-          <h3>Fernzugriff über Tailscale</h3>
-          <p>
-            Privater HTTPS-Zugriff für deine eigenen Geräte. Es wird keine
-            Router-Portfreigabe benötigt.
-          </p>
-          <ol>
-            <li>
-              Tailscale auf Vault-PC und Handy installieren und mit demselben
-              Konto verbinden.
-            </li>
-            <li>LOOTVAULT auf dem PC starten und PowerShell öffnen.</li>
-            <li>
-              <code>tailscale serve --bg 8765</code> ausführen; Status und
-              HTTPS-Adresse zeigt <code>tailscale serve status</code>.
-            </li>
-            <li>
-              Die HTTPS-Adresse am Handy öffnen. Tailscale muss auf beiden
-              Geräten verbunden sein.
-            </li>
-          </ol>
-          <p class="maintenance-note">
-            <strong>Wichtig:</strong> Kein Tailscale Funnel und keine
-            öffentliche Router-Portfreigabe einschalten. Bei Fernzugriff müssen
-            PC und LOOTVAULT laufen.
-          </p>
-          <button type="button" class="secondary" id="copyTailscaleCommand">
-            PowerShell-Befehl kopieren</button
-          ><small
-            id="remoteHelpStatus"
-            role="status"
-            aria-live="polite"
-          ></small>
-        </section>
-        <section class="tool-section connection-card">
-          <h3>Optionale lokale KI</h3>
-          <p>
-            LOOTVAULT kann Produktfotos mit Ollama auf diesem oder einem eigenen
-            Rechner auswerten. Das Foto bleibt bei der lokalen KI;
-            Internet-/EAN-Suche ist davon getrennt.
-          </p>
-          <p>
-            Standardmodell: <code>qwen2.5vl:3b</code>. Ollama installieren,
-            Modell einmalig laden und den Dienst starten. Einrichtung:
-            <code>ollama pull qwen2.5vl:3b</code>
-          </p>
-          <button type="button" class="secondary" id="aiStatusCheck">
-            KI-Verbindung prüfen</button
-          ><small id="aiStatus" role="status" aria-live="polite"
-            >Noch nicht geprüft.</small
-          >
-          <p class="field-help">
-            Ohne Ollama bleiben Inventar, Barcode-Suche und manuelle Eingabe
-            verfügbar. Für einen anderen Rechner muss die Ollama-Adresse lokal
-            in CONFIG_LOOTVAULT.bat gesetzt sein; Ollama nicht ungeschützt ins
-            Internet freigeben.
-          </p>
-        </section>
+    </div>
+    <div class="settings-page" id="settings-connections" hidden>
+      <div class="settings-intro">
+        <h3>Datenschutz &amp; Verbindungen</h3>
+        <p>Wähle, welche Daten deine Vault verlassen dürfen, und prüfe, wie dieses Gerät verbunden ist.</p>
       </div>
+      <section class="tool-section" id="privacySettings" aria-labelledby="privacySettingsTitle">
+        <div class="section-heading">
+          <h3 id="privacySettingsTitle">Datenverarbeitung</h3>
+          <span id="privacyStatus" class="status-chip" role="status">Wird geladen …</span>
+        </div>
+        <div class="privacy-options">
+          <div>
+            <label class="toggle-row"><input id="localMode" type="checkbox" aria-describedby="localModeHelp" checked> Privatmodus</label>
+            <p id="localModeHelp">Gilt für alle Geräte. Die Produktsuche bleibt im Inventar. Webrecherche und Ollama-Fotoerkennung sind gesperrt.</p>
+          </div>
+          <div>
+            <label class="toggle-row"><input id="eanOnline" type="checkbox" aria-describedby="eanOnlineHelp"> EAN online nachschlagen</label>
+            <p id="eanOnlineHelp">Außerhalb des Privatmodus darf LootVault eine EAN ohne lokalen Treffer bei Open Products Facts nachschlagen.</p>
+          </div>
+        </div>
+        <p id="privacyFeedback" role="status" hidden></p>
+        <a class="btn" href="/datenschutz">Datenschutzerklärung öffnen</a>
+      </section>
+      <section class="tool-section connection-card" aria-labelledby="connectionTitle">
+        <h3 id="connectionTitle">Dieses Gerät</h3>
+        <dl class="connection-facts">
+          <div><dt>Vault-Adresse</dt><dd id="connectionOrigin"></dd></div>
+          <div><dt>Browser-Kamera</dt><dd id="connectionCamera"></dd></div>
+          <div><dt>Gespeicherte Scanner-Adresse</dt><dd id="connectionScanner">Wird geladen …</dd></div>
+        </dl>
+        <details>
+          <summary>Handy per HTTPS verbinden</summary>
+          <ol>
+            <li>Tailscale auf Vault-PC und Handy installieren und mit demselben Konto verbinden.</li>
+            <li>LootVault starten und auf dem Vault-PC <code>tailscale serve --bg 8765</code> in PowerShell ausführen.</li>
+            <li>Die mit <code>tailscale serve status</code> angezeigte HTTPS-Adresse auf dem Handy öffnen.</li>
+          </ol>
+          <button type="button" id="copyTailscaleCommand">Befehl kopieren</button>
+          <small id="remoteHelpStatus" role="status"></small>
+        </details>
+      </section>
+      <section class="tool-section connection-card" aria-labelledby="integrationTitle">
+        <h3 id="integrationTitle">Optionale Verbindungen</h3>
+        <div class="integration-row">
+          <div><strong>OBS-Studio</strong><p>Freigabelinks für dein Overlay und Kameraaufnahmen verwaltest du im OBS-Setup.</p></div>
+          <button type="button" id="connectionsObs">OBS-Setup öffnen</button>
+        </div>
+        <div class="integration-row">
+          <div><strong>Ollama</strong><p>Bei aktiver Fotoerkennung verarbeitet der konfigurierte Ollama-Dienst das Produktfoto.</p></div>
+          <button type="button" id="aiStatusCheck">Verbindung prüfen</button>
+        </div>
+        <small id="aiStatus" role="status">Noch nicht geprüft.</small>
+      </section>
+    </div>
+    </div>
     </div>
   </dialog>
   <dialog class="dialog" id="creditsDialog" aria-labelledby="creditsTitle">
     <div class="dialog-head">
-      <h2 id="creditsTitle">Credits &amp; Über LOOTVAULT</h2>
-      <button class="secondary" id="creditsClose" aria-label="Schließen">
-        ×
-      </button>
+      <h2 id="creditsTitle">Über LootVault</h2>
+      <button class="secondary" id="creditsClose" aria-label="Schließen">×</button>
     </div>
     <section class="credits" id="credits">
-      <img
-        alt="LOOTVAULT Logo"
-        class="credits-wordmark"
-        src="/assets/brand-95d11a70bb.webp"
-      />
-      <h2>LOOTVAULT {{VERSION}}</h2>
-      <small>YOUR LOOT. YOUR RULES.</small>
-      <p>
-        <small>KONZEPT · PROJEKTLEITUNG</small><b>xDScSimon</b
-        ><img
-          alt="xDScSimon Creator-Logo"
-          class="creator-badge"
-          src="/assets/brand-81cf36a3f8.webp"
-        />
-      </p>
-      <div class="credit-socials">
-        <h3>CONNECT WITH xDScSimon</h3>
-        <small>Creator · Community · Development</small>
-        <nav aria-label="Social Media und Projektlinks" class="social-grid">
-          <a
-            class="social-link"
-            href="https://www.twitch.tv/xdscsimon"
-            rel="noopener noreferrer"
-            style="--social: #9146ff"
-            target="_blank"
-            >Twitch <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://www.youtube.com/@xDScSimon"
-            rel="noopener noreferrer"
-            style="--social: #ff4141"
-            target="_blank"
-            >YouTube <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://www.instagram.com/xdscsimon/"
-            rel="noopener noreferrer"
-            style="--social: #e879b4"
-            target="_blank"
-            >Instagram <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://www.tiktok.com/@xdscsimon"
-            rel="noopener noreferrer"
-            style="--social: #54e5e5"
-            target="_blank"
-            >TikTok <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://xdscsimon.info/"
-            rel="noopener noreferrer"
-            style="--social: #a4f94d"
-            target="_blank"
-            >Website <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://doras.to/xdscsimon"
-            rel="noopener noreferrer"
-            style="--social: #b9a2ff"
-            target="_blank"
-            >Doras <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://github.com/xDScSimon/LootVault"
-            rel="noopener noreferrer"
-            style="--social: #b7c1d0"
-            target="_blank"
-            >GitHub <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://kick.com/xDScSimon"
-            rel="noopener noreferrer"
-            style="--social: #53fc18"
-            target="_blank"
-            >Kick <span aria-hidden="true">↗</span></a
-          ><a
-            class="social-link"
-            href="https://discord.gg/Kzcc6TDbXA"
-            rel="noopener noreferrer"
-            style="--social: #5865f2"
-            target="_blank"
-            >Discord <span aria-hidden="true">↗</span></a
-          >
-        </nav>
+      <div class="credit-project">
+        <div class="wordmark"><span class="vault-mark" aria-hidden="true"></span> LootVault</div>
+        <p>Version {{VERSION}} · Eigenständiges Sammlungsprojekt, inspiriert durch Lootchest.</p>
+        <a class="btn" href="https://github.com/xDScSimon/LootVault" rel="noopener noreferrer" target="_blank">Projekt auf GitHub <span class="external-arrow" aria-hidden="true"></span></a>
       </div>
-      <p>
-        <small>KI-UNTERSTÜTZTE ENTWICKLUNG · CODE · DESIGN</small
-        ><b>AXIOM / ChatGPT</b>
-      </p>
-      <p>Inspiriert durch Lootchest. Unabhängiges Sammlungsprojekt.</p>
-      <small>Born from a Lootchest. Built from chaos.</small>
-      <p>
-        <small>DEVELOPMENT DIVISION · xDScSimon × AXIOM</small
-        ><b>One idea. One Vault. Endless Loot.</b>
-      </p>
-      <p>Version {{VERSION}}</p>
-      <p>
-        <small>Technologien &amp; Lizenzhinweise</small
-        ><a
-          href="https://www.python.org/"
-          rel="noopener noreferrer"
-          target="_blank"
-          >Python</a
-        >
-        ·
-        <a href="https://sqlite.org/" rel="noopener noreferrer" target="_blank"
-          >SQLite</a
-        >
-        ·
-        <a
-          href="https://fastapi.tiangolo.com/"
-          rel="noopener noreferrer"
-          target="_blank"
-          >FastAPI</a
-        >
-        ·
-        <a href="https://ollama.com/" rel="noopener noreferrer" target="_blank"
-          >Ollama</a
-        >
-        · Qwen · WebView2 · ZXing
-      </p>
-      <small>Weitere Hinweise im mitgelieferten LIZENZHINWEISE.txt.</small>
-      <p>© 2026 xDScSimon</p>
+      <div class="credit-people">
+        <div class="credit-person">
+          <img alt="" class="creator-badge" src="/assets/brand-465eef7a1c.webp" width="56" height="56" loading="lazy">
+          <div><h3>xDScSimon</h3><p>Konzept &amp; Projektleitung</p></div>
+        </div>
+        <div class="credit-person">
+          <div class="credit-axiom" aria-hidden="true">A</div>
+          <div><h3>AXIOM / ChatGPT</h3><p>KI-unterstützte Entwicklung &amp; Design</p></div>
+        </div>
+      </div>
+      <h3>Kanäle von xDScSimon</h3>
+      <nav class="social-grid" aria-label="Creator-Kanäle">
+        <a class="social-link" href="https://www.twitch.tv/xdscsimon" rel="noopener noreferrer" target="_blank">Twitch <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://www.youtube.com/@xDScSimon" rel="noopener noreferrer" target="_blank">YouTube <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://www.instagram.com/xdscsimon/" rel="noopener noreferrer" target="_blank">Instagram <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://www.tiktok.com/@xdscsimon" rel="noopener noreferrer" target="_blank">TikTok <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://xdscsimon.info/" rel="noopener noreferrer" target="_blank">Website <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://doras.to/xdscsimon" rel="noopener noreferrer" target="_blank">Doras <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://kick.com/xDScSimon" rel="noopener noreferrer" target="_blank">Kick <span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" href="https://discord.gg/Kzcc6TDbXA" rel="noopener noreferrer" target="_blank">Discord <span class="external-arrow" aria-hidden="true"></span></a>
+      </nav>
+      <details class="credits-licenses">
+        <summary>Technik &amp; Lizenzen</summary>
+        <p>Python, SQLite, FastAPI, ZXing, WebView2 sowie optional Ollama und Qwen. Der Live-Sync-Schalter stammt von <a href="https://uiverse.io/OfficialRedx09/hot-rattlesnake-41" rel="noopener noreferrer" target="_blank">OfficialRedx09 auf Uiverse</a> (MIT). Weitere Angaben stehen in der mitgelieferten <code>LIZENZHINWEISE.txt</code>.</p>
+      </details>
     </section>
   </dialog>
   <dialog class="dialog" id="toolsDialog">

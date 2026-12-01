@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1210">
+  <meta name="theme-color" content="#f0f3fa">
   <link rel="icon" href="/favicon.ico">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" href="/icon.png">
@@ -12,19 +12,22 @@
 </head>
 <body>
   <main class="login" {{LOGIN_HIDDEN}}>
-    <div class="brand"><span class="vault-mark" aria-hidden="true"></span>Loot<span>Vault</span></div>
-    <h1>Vault öffnen</h1>
-    <form id="f">
-      <label for="pw">Vault-Passwort</label>
-      <input id="pw" type="password" autocomplete="current-password" required>
-      <button>Anmelden</button>
-    </form>
-    <p id="msg" role="status"></p>
-    <footer><span>Version {{VERSION}}</span><a href="/datenschutz">Datenschutz</a></footer>
+    <div class="login-form">
+      <div class="brand"><span class="vault-mark" aria-hidden="true"></span>LootVault</div>
+      <h1>Vault öffnen</h1>
+      <form id="f">
+        <label for="pw">Vault-Passwort</label>
+        <input id="pw" type="password" autocomplete="current-password" required>
+        <button>Anmelden</button>
+      </form>
+      <p id="msg" role="status"></p>
+      <footer><span>Version {{VERSION}}</span><a href="/datenschutz">Datenschutz</a></footer>
+    </div>
+    <div class="login-art" aria-hidden="true"><i></i><i></i><i></i></div>
   </main>
   <main class="privacy" {{PRIVACY_HIDDEN}}>
     <header>
-      <div class="brand"><span class="vault-mark" aria-hidden="true"></span>Loot<span>Vault</span></div>
+      <div class="brand"><span class="vault-mark" aria-hidden="true"></span>LootVault</div>
       <a href="/">Zur Vault</a>
     </header>
     <h1>Datenschutz</h1>

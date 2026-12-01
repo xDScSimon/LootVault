@@ -109,3 +109,7 @@
 1.6.0  Neues Carbon-Grün-Layout mit Seitennavigation und Bestandskennzahlen.
        Live-Sync als animierter und tastaturbedienbarer Schalter.
        Datenschutzhinweise vor und nach Anmeldung mit optionalen Betreiberangaben.
+1.7.0  Spectrum-Oberfläche mit neuer Anmeldung, Inventar-Navigation und Credits.
+       Datenschutz & Verbindungen wieder sichtbar. Aktuelle Vault- und
+       Scanner-Adresse, Kamera-Status und Eingaben zum Privatmodus auf einer Seite.
+       Liste und Galerie zeigen 24 Artikel pro Seite, Suche mit / öffnen.
