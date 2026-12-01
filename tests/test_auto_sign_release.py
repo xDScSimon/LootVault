@@ -1,0 +1,123 @@
+import base64
+import hashlib
+import os
+import subprocess
+import time
+import unittest
+from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+from zipfile import ZipFile
+
+import auto_sign_release as signing
+from package_files import PROGRAM
+from release_verify import signer
+
+VERSION = "1.7.0"
+HEAD = "a" * 40
+
+
+class ReleaseSignerCase(unittest.TestCase):
+    def artifact(self, key):
+        package = BytesIO()
+        with ZipFile(package, "w") as archive:
+            for name in sorted(PROGRAM):
+                content = b"fixture"
+                if name == "VERSION.txt":
+                    content = VERSION.encode()
+                elif name == "release-trust.pub":
+                    content = key.encode()
+                archive.writestr(name, content)
+        outer = BytesIO()
+        with ZipFile(outer, "w") as archive:
+            archive.writestr(f"LOOTVAULT_SIGNED_v{VERSION}.zip", package.getvalue())
+        payload = outer.getvalue()
+        return payload, {"digest": "sha256:" + hashlib.sha256(payload).hexdigest()}
+
+    def test_artifact_must_match_digest_version_and_local_key(self):
+        outer, artifact = self.artifact(signer())
+        untrusted, untrusted_artifact = self.artifact("otro")
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            self.assertTrue(signing.extract_candidate(outer, artifact, VERSION, folder).is_file())
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                signing.extract_candidate(outer + b" ", artifact, VERSION, folder)
+            with self.assertRaisesRegex(ValueError, "Release-ZIP"):
+                signing.extract_candidate(outer, artifact, "1.8.0", folder)
+            with self.assertRaisesRegex(ValueError, "öffentliche Schlüssel"):
+                signing.extract_candidate(untrusted, untrusted_artifact, VERSION, folder)
+
+    def test_approval_is_conditional_on_the_exact_main_head(self):
+        with patch.object(signing, "github_json", return_value={
+            "data": {"createCommitOnBranch": {"commit": {"oid": "b" * 40}}}
+        }) as request:
+            self.assertEqual(signing.submit_approval(HEAD, VERSION, b"signature"), "b" * 40)
+        called = request.call_args.kwargs["payload"]["variables"]["input"]
+        self.assertEqual(called["expectedHeadOid"], HEAD)
+        self.assertEqual(called["branch"]["refName"], "refs/heads/main")
+        self.assertEqual(called["fileChanges"]["additions"], [{
+            "path": f"release-approvals/v{VERSION}.sig",
+            "contents": base64.b64encode(b"signature").decode(),
+        }])
+
+    def test_published_release_never_reaches_signing_agent(self):
+        metadata = [
+            {"commit": {"sha": HEAD}},
+            {"content": base64.b64encode(VERSION.encode()).decode()},
+            [{"tag_name": f"v{VERSION}", "draft": False}],
+        ]
+        with patch.object(signing, "github_json", side_effect=metadata), \
+                patch.object(signing, "sign_candidate") as sign:
+            self.assertIn("bereits veröffentlicht", signing.sign_latest())
+            sign.assert_not_called()
+
+    def test_only_successful_push_of_the_exact_head_is_used(self):
+        valid = {
+            "id": 7, "head_sha": HEAD, "head_branch": "main",
+            "head_repository": {"full_name": signing.REPO},
+            "path": signing.WORKFLOW, "event": "push", "conclusion": "success",
+        }
+        artifact = {"name": signing.ARTIFACT, "expired": False}
+        runs = [valid | change for change in (
+            {"event": "pull_request"}, {"head_sha": "b" * 40},
+            {"head_repository": {"full_name": "other/repo"}},
+            {"head_branch": "feature"}, {"conclusion": "failure"}, {},
+        )]
+        with patch.object(signing, "github_json", side_effect=[
+            {"workflow_runs": runs}, {"artifacts": [artifact]}
+        ]) as request:
+            self.assertEqual(signing.find_artifact(HEAD), artifact)
+            self.assertEqual(request.call_count, 2)
+
+    @unittest.skipUnless(os.environ.get("LOOTVAULT_TEST_AGENT") == "1", "requires a CI SSH agent")
+    def test_signing_uses_the_agent_and_verifies_the_result(self):
+        with TemporaryDirectory() as work:
+            folder = Path(work)
+            key, socket = folder / "test-key", folder / "agent"
+            subprocess.run(
+                ["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True
+            )
+            public = " ".join((folder / "test-key.pub").read_text().split()[:2])
+            (folder / "release-trust.pub").write_text(public + "\n", encoding="ascii")
+            outer, metadata = self.artifact(public)
+            agent = subprocess.Popen(
+                ["ssh-agent", "-D", "-a", str(socket)],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.PIPE,
+            )
+            try:
+                for _ in range(50):
+                    if socket.exists() or agent.poll() is not None:
+                        break
+                    time.sleep(.04)
+                with patch.dict(os.environ, {"SSH_AUTH_SOCK": str(socket)}), \
+                        patch.object(signing, "ROOT", folder):
+                    subprocess.run(["ssh-add", str(key)], check=True, timeout=10)
+                    key.unlink()
+                    candidate = signing.extract_candidate(outer, metadata, VERSION, folder)
+                    signature = signing.sign_candidate(candidate)
+                    self.assertTrue(signature.startswith(b"-----BEGIN SSH SIGNATURE-----"))
+            finally:
+                agent.terminate()
+                agent.communicate(timeout=10)

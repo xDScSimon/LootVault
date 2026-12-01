@@ -24,6 +24,8 @@ jobs:
       - run: python -m pip install --require-hashes -r requirements.txt -r requirements-web.txt -r requirements-desktop.txt
       - run: python -m pip install pytest httpx httpx2
       - run: python -m pytest -q
+        env:
+          LOOTVAULT_TEST_AGENT: ${{ matrix.os == 'ubuntu-latest' && matrix.python == '3.13' && '1' || '0' }}
       - name: Exercise browser navigation, capture, groups and settings
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         run: |
@@ -64,6 +66,15 @@ jobs:
         with:
           name: windows-package
           path: release-kit/
+      - name: Assemble local release signer
+        run: |
+          mkdir -p release-signer
+          cp auto_sign_release.py AUTO_SIGN_EINRICHTEN.bat release-trust.pub release_verify.py package_files.py update_install.py release-signer/
+          cp docs/AUTO_SIGN.md release-signer/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-auto-signer
+          path: release-signer/
   release:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     needs: build
