@@ -14,6 +14,12 @@ Unter **Einstellungen → Datenschutz & Verbindungen** findest du Privatmodus, E
 
 GitHub Actions testet Änderungen unter Windows und Linux und baut beide Windows-Launcher aus dem Go-Quelltext. Für eine neue Version bereitet der Workflow auf main einen GitHub-Release als Entwurf vor. Der bisherige öffentliche Release bleibt bis zur geprüften Freigabe aktuell.
 
+### Automatisch signieren und veröffentlichen
+
+Auf dem Windows-PC mit dem vorhandenen Release-Schlüssel einmal das Artefakt **release-auto-signer** aus GitHub Actions entpacken und `AUTO_SIGN_EINRICHTEN.bat` starten. Danach signiert eine lokale Aufgabe erfolgreiche Release-Builds von `main` über den SSH-Agenten. Sie schickt die geprüfte `.sig` an GitHub. Der Release-Workflow übernimmt die Veröffentlichung. [Einrichtung und Fehlerdiagnose](docs/AUTO_SIGN.md)
+
+### Manuelle Freigabe
+
 1. Im erfolgreichen Workflow **LootVault CI and release** das Artefakt **windows-package** herunterladen und entpacken. Die SHA-256 der inneren ZIP steht in der Zusammenfassung des Builds.
 2. Auf dem eigenen Windows-PC im entpackten Artefakt **RELEASE_SIGNIEREN.bat** ausführen und die SHA-256 des Builds eingeben. Die mitgelieferte ZIP wird automatisch ausgewählt. Beim ersten Mal erzeugt OpenSSH einen Ed25519-Schlüssel in deinem Benutzerordner. Eine Passphrase festlegen und den privaten Schlüssel separat sichern.
 3. Aus dem erzeugten Ordner **release-freigabe** nur **release-trust.pub** ins Projektstammverzeichnis und **vVERSION.sig** nach **release-approvals/** übernehmen. Beide öffentlichen Dateien gemeinsam auf main einchecken. Der private Schlüssel verbleibt auf dem Signierrechner.
