@@ -41,3 +41,7 @@ WebView2-Fenster und Tray bedienen, echte OBS-Browserquelle und Kamera prüfen, 
 UI-Polish: HTTP-Test für authentifizierten Konto-Anzeigenamen und Validierung; Browserprüfung für Persistenz, Außenklick und acht Social-Tooltips.
 Browserprüfung: Inventar-Multi-Auswahl und gemeinsame Bereichszuordnung,
 Uiverse-Checkboxen und neuer Live-Sync-Schalter.
+
+Erweiterung v1.9.30: Browserprüfung der Command-Center-Kennzahlen, direkter
+Navigation zu Giveaway und Wunschliste, mobiler Darstellung und des Update Center
+im Hauptfenster. Ergebnisse im zugehörigen GitHub-Actions-Lauf.

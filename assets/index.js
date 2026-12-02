@@ -248,6 +248,8 @@ function dashboardRender() {
 function syncState(state, msg) {
   $("syncStatus").dataset.state = liveSyncEnabled ? state : "paused";
   $("syncStatus").textContent = msg;
+  $("commandSyncStatus").textContent = msg;
+  $("commandSyncDot").dataset.state = liveSyncEnabled ? state : "paused";
   $("syncStatus").title = lastSync
     ? "Letzter erfolgreicher Abgleich: " + lastSync
     : "";
@@ -348,11 +350,14 @@ $("syncNow").onclick = () => sync(true);
 syncButtons();
 function setScreen(name) {
   const screens = {
+      dashboard: "screen-dashboard",
+      updates: "screen-updates",
       overview: "screen-overview",
       inventory: "screen-inventory",
       capture: "screen-capture",
     },
-    target = name === "giveaways" ? "inventory" : name;
+    target = ["giveaways", "wishlist"].includes(name) ? "inventory" : name;
+  if (updateInstalling && target !== "updates") return;
   if (!screens[target]) return;
   for (const [key, id] of Object.entries(screens))
     $(id).hidden = key !== target;
@@ -363,12 +368,16 @@ function setScreen(name) {
     else button.removeAttribute("aria-current");
   });
   const titles = {
+    dashboard: "Command Center",
+    updates: "Update Center",
+    wishlist: "Wunschliste",
     overview: "Auswertung",
     inventory: "Mein Inventar",
     capture: editing !== null ? "Artikel bearbeiten" : "Artikel erfassen",
     giveaways: "Giveaway-Pool",
   };
   $("pageTitle").textContent = titles[name] || "LOOTVAULT";
+  if (target === "updates") loadUpdateSettings();
 }
 function catalogEntry(x) {
   const title = esc(x.name);
@@ -421,6 +430,24 @@ function renderCollection() {
     const group = tab.dataset.groupTab;
     tab.querySelector("b").textContent = group ? byGroup.get(group) || 0 : data.length;
   }
+
+  $("commandStock").textContent = units.toLocaleString("de-DE");
+  $("commandValue").textContent = eur(knownValue);
+  $("commandGiveaway").textContent = giveawayUnits.toLocaleString("de-DE");
+  $("commandMonths").textContent = months.length.toLocaleString("de-DE");
+  const missingPrices = data.filter(item => item.in_stock && item.price == null).length;
+  $("commandPriceNote").textContent = missingPrices ? missingPrices + " Positionen ohne Preis" : "Erfasste Preise";
+  const visibleMonths = months.slice(0, 6).reverse();
+  const chartMax = Math.max(1, ...visibleMonths.map(m => byMonth.get(m)));
+  $("commandChart").innerHTML = visibleMonths.map(m => `<div class="command-chart-row"><span>${esc(m)}</span><div class="command-track"><i style="width:${100 * byMonth.get(m) / chartMax}%"></i></div><b>${byMonth.get(m)}</b></div>`).join("") || "<small>Noch keine Boxen erfasst.</small>";
+  $("commandGroups").innerHTML = inventoryGroups.map(group => {
+    const n = byGroup.get(group) || 0;
+    return `<div class="command-group"><div><span>${esc(group)}</span><b>${n}</b></div><div class="command-track"><i style="width:${data.length ? 100 * n / data.length : 0}%"></i></div></div>`;
+  }).join("");
+  $("commandRecent").innerHTML = [...data].filter(x => x.status !== "Wunschliste").sort((a,b) => b.id-a.id).slice(0,6).map(x => {
+    const photo = x.photo_key ? `<img loading="lazy" alt="" src="/api/items/${x.id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-missing-image="remove">` : "";
+    return `<button class="command-item" data-action="detail" data-id="${x.id}"><span class="command-thumb">${esc(Array.from(x.name.trim())[0] || "◇")}${photo}</span><span class="command-item-name"><strong>${esc(x.name)}</strong><small>${esc(x.category)} · ${esc(x.month)}</small></span><span class="command-item-value"><b>${x.price == null ? "Wert offen" : eur(x.price*x.qty)}</b><small>${esc(x.inventory_group || "Behalten")}</small></span></button>`;
+  }).join("") || '<p class="command-empty">Dein Inventar ist leer. <button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></p>';
 
   const max = Math.max(1, ...byMonth.values());
   $("chart").innerHTML = months.map(month => {
@@ -2625,8 +2652,15 @@ $("updateSave").onclick = () =>
     updateStatus("Update-Einstellungen gespeichert. " + (r.settings.enabled && r.settings.startup_check ? "Startprüfung aktiv." : "Keine automatische Startprüfung."));
   });
 $("updateCheck").onclick = runUpdateCheck;
-$("updateBannerOpen").onclick = () => openSettings("maintenance");
-$("updateBadge").onclick = () => openSettings("maintenance");
+function openUpdateCenter() {
+  if ($("settingsDialog").open) $("settingsDialog").close();
+  setScreen("updates");
+}
+$("updateBannerOpen").onclick = openUpdateCenter;
+$("updateBadge").onclick = openUpdateCenter;
+$("settingsUpdateLink").onclick = openUpdateCenter;
+$("commandObs").onclick = () => $("obsSetup").click();
+$("commandPrivacy").onclick = () => openSettings("connections");
 $("updateBannerLater").onclick = () => {
   updateDismissed = updateVersion;
   $("updateBanner").hidden = true;
@@ -2647,6 +2681,9 @@ $("updateInstall").onclick = () =>
     updateInstalling = true;
     $("settingsClose").disabled = true;
     $("backupGroup").inert = true;
+    document.querySelector(".mast").inert = true;
+    $("navCapture").disabled = true;
+    $("updateBanner").hidden = true;
     $("settingsDialog").querySelector(".settings-tabs").inert = true;
     updateStatus("Download läuft …");
     let box = $("updateProgressBox"),
@@ -2690,12 +2727,13 @@ $("updateInstall").onclick = () =>
       updateInstalling = false;
       $("settingsClose").disabled = false;
       $("backupGroup").inert = false;
+      document.querySelector(".mast").inert = false;
+      $("navCapture").disabled = false;
       $("settingsDialog").querySelector(".settings-tabs").inert = false;
     }
   });
 window.lootvaultUpdateOpen = async (run = false) => {
-  if (!$("settingsDialog").open) $("settingsDialog").showModal();
-  await settingsPage("maintenance");
+  openUpdateCenter();
   if (run && updateBridge()) await runUpdateCheck();
 };
 window.addEventListener("pywebviewready", loadUpdateSettings);
@@ -3298,11 +3336,12 @@ document.addEventListener("click", async (e) => {
     button.dataset;
   if (screenLink) {
     setScreen(screenLink);
-    if (screenLink === "capture") $("name").focus();
+    if (screenLink === "capture" && !updateInstalling) $("name").focus();
     return;
   }
   if (shortcut) {
-    setScreen(shortcut === "all" ? "inventory" : "giveaways");
+    if (updateInstalling) return;
+    setScreen(shortcut === "all" ? "inventory" : shortcut);
     for (const k of [
       "filterStatus",
       "filterGroup",
@@ -3315,6 +3354,7 @@ document.addEventListener("click", async (e) => {
       $("filterGroup").value = "Giveaway";
       $("filterStock").value = "1";
     }
+    if (shortcut === "wishlist") $("filterGroup").value = "Wunschliste";
     resetCatalogPage();
     return;
   }
@@ -3361,7 +3401,7 @@ document.addEventListener("click", event => {
     if (!menu.contains(event.target)) menu.open = false;
   }
 });
-setScreen("inventory");
+setScreen("dashboard");
 
 document.addEventListener("keydown", event => {
   if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey ||

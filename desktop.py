@@ -169,7 +169,7 @@ def main():
             raise_window()
             try:
                 window.evaluate_js('window.lootvaultUpdateOpen && window.lootvaultUpdateOpen('+('true' if run else 'false')+')')
-            except Exception as e: notify('Bitte im Desktop-Fenster anmelden und Einstellungen > Updates öffnen.')
+            except Exception as e: notify('Bitte im Desktop-Fenster anmelden und Update Center öffnen.')
         def check_updates(icon, item):
             show_updates(True)
         def setup_updates(icon, item):

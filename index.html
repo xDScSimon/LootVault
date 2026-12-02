@@ -24,9 +24,16 @@
           <span class="vault-mark" aria-hidden="true"></span> LootVault
         </a>
         <nav class="main-nav" aria-label="Hauptnavigation">
-          <button type="button" id="showInventory" data-screen="inventory" data-shortcut="all" aria-current="page">Inventar</button>
-          <button type="button" id="navOverview" data-screen="overview" data-screen-link="overview">Auswertung</button>
-          <button type="button" id="obsSetup" aria-haspopup="dialog">OBS-Studio</button>
+          <small class="nav-heading">Workspace</small>
+<button type="button" id="navDashboard" data-screen="dashboard" data-screen-link="dashboard" aria-current="page"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg><span>Command Center</span></button>
+<button type="button" id="showInventory" data-screen="inventory" data-shortcut="all"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><span>Inventar</span></button>
+<button type="button" id="sidebarCapture" data-screen="capture" data-screen-link="capture"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M8 12h8"/></svg><span>Artikel erfassen</span></button>
+<button type="button" id="navGiveaways" data-screen="giveaways" data-shortcut="giveaways"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 7 0 12 9c5-9 10 0 0 0"/></svg><span>Giveaways</span></button>
+<button type="button" id="navWishlist" data-screen="wishlist" data-shortcut="wishlist"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21l-8-7C-2 7 7 1 12 8c5-7 14-1 8 6z"/></svg><span>Wunschliste</span></button>
+<button type="button" id="navOverview" data-screen="overview" data-screen-link="overview"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M7 17v-5m5 5V7m5 10v-8"/></svg><span>Auswertung</span></button>
+          <small class="nav-heading">System</small>
+<button type="button" id="obsSetup" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v13H3zM8 22h8M12 18v4"/></svg><span>OBS-Studio</span></button>
+<button type="button" id="navUpdates" data-screen="updates" data-screen-link="updates"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Update Center</span></button>
         </nav>
         <div class="account">
           <button type="button" id="settingsOpen" aria-haspopup="dialog">Einstellungen</button>
@@ -44,7 +51,7 @@
     </header>
     <main id="workspace" tabindex="-1">
       <div class="titlebar">
-        <h1 id="pageTitle" tabindex="-1">Mein Inventar</h1>
+        <div><small class="workspace-label">LOOTVAULT / WORKSPACE</small><h1 id="pageTitle" tabindex="-1">Command Center</h1></div>
         <button class="primary" data-screen-link="capture" data-screen="capture" id="navCapture">+ Artikel erfassen</button>
       </div>
       <section id="updateBanner" class="update-banner" aria-label="Software-Update" hidden>
@@ -60,7 +67,80 @@
           <button type="button" class="secondary" id="updateBannerLater">Später</button>
         </div>
       </section>
-      <section id="screen-inventory" aria-label="Inventar">
+      <section id="screen-dashboard" aria-label="Command Center">
+        <div class="command-intro">
+          <div><small class="workspace-label">DEINE SAMMLUNG. DEINE KONTROLLE.</small><h2>Alles auf einen Blick.</h2><p>Inventar, Giveaways und Box-Monate an einem Ort.</p></div>
+          <div class="command-status"><span class="command-dot" id="commandSyncDot"></span><span><strong>Live-Sync</strong><small id="commandSyncStatus" role="status">Verbindung wird geprüft …</small></span></div>
+        </div>
+        <div class="command-metrics" aria-label="Bestandsübersicht">
+          <article class="stat"><small>Stück im Bestand</small><b id="commandStock">–</b><span>Verfügbare Artikel</span></article>
+          <article class="stat"><small>Bekannter Bestandswert</small><b id="commandValue">–</b><span id="commandPriceNote">Erfasste Preise</span></article>
+          <article class="stat"><small>Giveaway-Pool</small><b id="commandGiveaway">–</b><span>Stück verfügbar</span></article>
+          <article class="stat"><small>Box-Monate</small><b id="commandMonths">–</b><span>Erfasste Monate</span></article>
+        </div>
+        <div class="command-grid">
+          <section class="command-panel"><div class="command-panel-head"><div><h2>Loot nach Box-Monat</h2><small>Stückzahl der erfassten Artikel</small></div><button class="secondary" data-screen-link="overview">Auswertung →</button></div><div id="commandChart" class="command-chart"><small>Inventar wird geladen …</small></div></section>
+          <section class="command-panel"><div class="command-panel-head"><div><h2>Inventarbereiche</h2><small>Positionen nach Zuordnung</small></div></div><div id="commandGroups"></div></section>
+          <section class="command-panel command-recent"><div class="command-panel-head"><div><h2>Zuletzt erfasst</h2><small>Die neuesten Inventarpositionen</small></div><button class="secondary" data-shortcut="all">Inventar →</button></div><div id="commandRecent"></div></section>
+          <section class="command-panel"><h2>Schnellzugriff</h2><div class="command-actions">
+            <button data-screen-link="capture"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5M8 12h8"/></svg><span>Artikel scannen / erfassen</span></button>
+            <button data-shortcut="giveaways"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h18v4H3zM5 13v8h14v-8M12 9v12M12 9C2 9 7 0 12 9c5-9 10 0 0 0"/></svg><span>Giveaways verwalten</span></button>
+            <button id="commandObs"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v13H3zM8 22h8M12 18v4"/></svg><span>OBS verbinden</span></button>
+            <button id="commandPrivacy"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg><span>Geräte &amp; Datenschutz</span></button>
+            <button data-screen-link="updates"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Update Center</span></button>
+          </div></section>
+        </div>
+      </section>
+      <section id="screen-updates" aria-label="Update Center" hidden>
+        <p class="command-update-intro">Updates direkt aus LootVault verwalten. Nach geprüfter Installation startet die Windows-App automatisch neu.</p>
+      <section class="tool-section" id="updateSettings">
+        <div class="section-heading"><h3>Update Center</h3><span class="status-chip" id="updateStatusChip">Desktop</span></div>
+        <div class="update-version-grid">
+          <div><small>Installiert</small><strong id="updateCurrentVersion">v{{VERSION}}</strong></div>
+          <div><small>Verfügbar</small><strong id="updateTargetVersion">–</strong></div>
+        </div>
+        <p class="maintenance-note">
+          <strong>Automatische Sicherung vor jedem Update</strong><br />Das
+          Update beginnt erst, wenn die Datensicherung erfolgreich abgeschlossen
+          ist. Bei einem Sicherungsfehler wird die Installation abgebrochen.
+        </p>
+        <p aria-live="polite" id="updateState" role="status">
+          Updates im Windows-Desktop-Fenster oder über LOOTVAULT_UPDATER.exe
+          verwalten.
+        </p>
+        <div hidden="" id="updateControls">
+          <label class="toggle-row lv-check"
+            ><input id="updateEnabled" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Online-Updates
+            aktivieren</label
+          ><label class="toggle-row lv-check"><input id="updateStartup" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Beim Programmstart automatisch nach Updates suchen</label>
+          <small>Die Prüfung läuft im Hintergrund. Installiert wird ausschließlich nach deiner Bestätigung und mit gültiger Release-Signatur.</small>
+          <small id="updateLastCheck"></small>
+          <div>
+            <button class="secondary" id="updateSave" type="button">
+              Update-Einstellungen speichern
+            </button>
+            <button id="updateCheck" type="button">Nach Updates suchen</button>
+          </div>
+          <div id="updateReleaseInfo" class="update-release-info" hidden>
+            <strong>Was ist neu?</strong>
+            <small id="updateDownloadSize"></small>
+            <p id="updateNotes" style="white-space: pre-wrap; max-height: 240px; overflow: auto"></p>
+          </div>
+          <div hidden="" id="updateProgressBox">
+            <progress
+              id="updateProgressBar"
+              max="100"
+              style="width: 100%; accent-color: var(--green)"
+            ></progress>
+            <p aria-live="polite" id="updateProgressDetail" role="status"></p>
+          </div>
+          <button hidden="" id="updateInstall" type="button">
+            Update installieren &amp; neu starten
+          </button>
+        </div>
+      </section>
+      </section>
+      <section id="screen-inventory" aria-label="Inventar" hidden>
         <div class="inventory-layout">
           <section class="sync-panel" aria-label="Inventarabgleich">
             <div class="sync-copy">
@@ -582,7 +662,7 @@ MIT License, Copyright (c) 3HugaDa3 (Daniil) -->
                 ></small>
               </div></form></section>
       <footer>
-        <span>LootVault · v{{VERSION}}</span>
+        <span>LootVault · v{{VERSION}} · Entwicklungsbuild</span>
         <button type="button" id="updateBadge" class="text-btn" hidden>Update verfügbar</button>
         <a href="/datenschutz">Datenschutz</a>
         <button id="creditsOpen" class="text-btn">Info &amp; Credits</button>
@@ -697,52 +777,7 @@ MIT License, Copyright (c) 3HugaDa3 (Daniil) -->
     </div>
     <div class="settings-page" id="settings-maintenance" hidden>
       <h3 class="maintenance-title">Updates &amp; Datensicherung</h3>
-      <section class="tool-section" id="updateSettings">
-        <div class="section-heading"><h3>Update Center</h3><span class="status-chip" id="updateStatusChip">Desktop</span></div>
-        <div class="update-version-grid">
-          <div><small>Installiert</small><strong id="updateCurrentVersion">v{{VERSION}}</strong></div>
-          <div><small>Verfügbar</small><strong id="updateTargetVersion">–</strong></div>
-        </div>
-        <p class="maintenance-note">
-          <strong>Automatische Sicherung vor jedem Update</strong><br />Das
-          Update beginnt erst, wenn die Datensicherung erfolgreich abgeschlossen
-          ist. Bei einem Sicherungsfehler wird die Installation abgebrochen.
-        </p>
-        <p aria-live="polite" id="updateState" role="status">
-          Updates im Windows-Desktop-Fenster oder über LOOTVAULT_UPDATER.exe
-          verwalten.
-        </p>
-        <div hidden="" id="updateControls">
-          <label class="toggle-row lv-check"
-            ><input id="updateEnabled" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Online-Updates
-            aktivieren</label
-          ><label class="toggle-row lv-check"><input id="updateStartup" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Beim Programmstart automatisch nach Updates suchen</label>
-          <small>Die Prüfung läuft im Hintergrund. Installiert wird ausschließlich nach deiner Bestätigung und mit gültiger Release-Signatur.</small>
-          <small id="updateLastCheck"></small>
-          <div>
-            <button class="secondary" id="updateSave" type="button">
-              Update-Einstellungen speichern
-            </button>
-            <button id="updateCheck" type="button">Nach Updates suchen</button>
-          </div>
-          <div id="updateReleaseInfo" class="update-release-info" hidden>
-            <strong>Was ist neu?</strong>
-            <small id="updateDownloadSize"></small>
-            <p id="updateNotes" style="white-space: pre-wrap; max-height: 240px; overflow: auto"></p>
-          </div>
-          <div hidden="" id="updateProgressBox">
-            <progress
-              id="updateProgressBar"
-              max="100"
-              style="width: 100%; accent-color: var(--green)"
-            ></progress>
-            <p aria-live="polite" id="updateProgressDetail" role="status"></p>
-          </div>
-          <button hidden="" id="updateInstall" type="button">
-            Update installieren &amp; neu starten
-          </button>
-        </div>
-      </section>
+      <button type="button" class="secondary" id="settingsUpdateLink">Zum Update Center im Hauptfenster →</button>
       <details class="maintenance-group" id="backupGroup">
         <summary>
           <strong>Datensicherung &amp; Wiederherstellung</strong

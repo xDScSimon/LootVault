@@ -2055,3 +2055,82 @@ MIT License, Copyright (c) chicogale (federico) */
 @media(prefers-reduced-motion:reduce) {
   .lv-neo-toggle-container * {animation:none!important;transition:none!important;}
 }
+
+/* LootVault Command Center — original workspace layout, theme-aware. */
+.workspace-label {color:var(--muted);font-size:.67rem;font-weight:750;letter-spacing:.13em;}
+.titlebar h1 {font-size:clamp(1.8rem,3vw,2.65rem);letter-spacing:-.055em;margin:.25rem 0 0;}
+.main-nav svg,.command-actions svg {width:20px;height:20px;flex:none;}
+.main-nav button {display:flex;align-items:center;gap:9px;text-align:left;}
+.nav-heading {display:none;}
+.command-intro {display:flex;gap:1.25rem;justify-content:space-between;align-items:center;padding:clamp(16px,3vw,32px);border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,var(--panel),var(--secondary));margin-bottom:18px;}
+.command-intro h2 {font-size:clamp(1.4rem,2.8vw,2.15rem);letter-spacing:-.04em;margin:.3rem 0;}
+.command-intro p {color:var(--muted);margin:0;}
+.command-status {display:flex;align-items:center;gap:10px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;min-width:0;}
+.command-status small,.command-status strong {display:block;}
+.command-dot {width:10px;height:10px;border-radius:50%;background:var(--muted);flex:none;}
+.command-dot[data-state="online"] {background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 15%,transparent);}
+.command-metrics {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px;}
+.command-metrics .stat {border-radius:14px;min-width:0;}
+.command-metrics .stat b {font-size:clamp(1.35rem,2.2vw,2rem);overflow-wrap:anywhere;}
+.command-metrics .stat span {font-size:.75rem;color:var(--muted);}
+.command-grid {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:18px;}
+.command-panel {background:var(--panel);border:1px solid var(--line);padding:20px;border-radius:14px;min-width:0;}
+.command-panel h2 {font-size:1.1rem;letter-spacing:-.025em;margin:0;}
+.command-panel-head {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;}
+.command-panel-head button {font-size:.76rem;white-space:nowrap;}
+.command-chart {display:grid;gap:16px;}
+.command-chart-row {display:grid;grid-template-columns:65px minmax(0,1fr) auto;align-items:center;gap:12px;font-size:.83rem;}
+.command-track {background:var(--secondary);height:10px;border-radius:10px;overflow:hidden;}
+.command-track i {display:block;height:100%;background:var(--green);border-radius:10px;}
+.command-group {margin-bottom:12px;}
+.command-group>div:first-child {display:flex;justify-content:space-between;font-size:.86rem;margin-bottom:6px;gap:6px;}
+.command-group:nth-child(2) i {background:#9b71ef;}
+.command-group:nth-child(3) i {background:#e39551;}
+.command-group:nth-child(4) i {background:#42a5a5;}
+.command-item {display:grid;grid-template-columns:38px minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:10px 0;color:var(--ink);}
+.command-item:last-child {border:0;}
+.command-item:hover {background:var(--field);}
+.command-thumb {height:38px;position:relative;display:grid;place-items:center;border-radius:9px;background:var(--secondary);overflow:hidden;}
+.command-thumb img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.command-item-name,.command-item-value {min-width:0;display:grid;overflow-wrap:anywhere;}
+.command-item-value {text-align:right;font-size:.82rem;}
+.command-item small {font-size:.74rem;color:var(--muted);}
+.command-actions {display:grid;gap:9px;margin-top:15px;}
+.command-actions button {display:flex;align-items:center;gap:10px;text-align:left;background:var(--field);border:1px solid var(--line);color:var(--ink);border-radius:10px;}
+.command-actions svg {color:var(--green);}
+.command-empty {display:grid;gap:12px;justify-items:start;color:var(--muted);}
+#screen-updates {max-width:960px;}
+#screen-updates #updateSettings {padding:clamp(14px,3vw,26px);border-radius:15px;}
+.command-update-intro {color:var(--muted);}
+@media(min-width:1100px) {
+  .mast {position:fixed;inset:0 auto 0 0;width:224px;border-bottom:0;border-right:1px solid var(--line);}
+  .mast-inner {width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:stretch;padding:24px 14px;gap:20px;overflow-y:auto;}
+  .wordmark {margin:0 8px 12px;}
+  .main-nav {display:grid;align-content:start;background:transparent;padding:0;border-radius:0;gap:5px;}
+  .main-nav button {width:100%;border-radius:9px;padding:10px 12px;}
+  .main-nav button[aria-current="page"] {background:var(--secondary);border-color:transparent;box-shadow:inset 3px 0 var(--green);}
+  .nav-heading {display:block;color:var(--muted);font-size:.66rem;font-weight:750;letter-spacing:.13em;text-transform:uppercase;padding:12px 12px 4px;}
+  .account {margin-top:auto;display:grid;justify-content:stretch;border-top:1px solid var(--line);padding-top:12px;}
+  .account>button,.account summary {width:100%;text-align:left;padding:10px;}
+  .account-menu>div {position:static;min-width:0;box-shadow:none;}
+  main {width:auto;max-width:1500px;margin:0 clamp(20px,3vw,44px) 0 calc(224px + clamp(20px,3vw,44px));}
+  .titlebar {margin:30px 0 24px;}
+}
+@media (max-width:1099px) {
+  .mast-inner {grid-template-columns:minmax(0,1fr) auto;padding-block:10px;}
+  .main-nav {grid-column:1/-1;grid-row:2;display:flex;flex-wrap:wrap;border-radius:12px;}
+  .main-nav button {flex:1 1 auto;justify-content:center;padding:.45rem .6rem;border-radius:8px;}
+  .account {grid-column:2;grid-row:1;}
+  .command-metrics {grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:680px) {
+  .main-nav button {font-size:.72rem;gap:5px;flex:1 1 30%;}
+  .main-nav svg {width:15px;height:15px;}
+  .command-grid {grid-template-columns:1fr;gap:12px;}
+  .command-intro {align-items:stretch;flex-direction:column;gap:12px;}
+  .command-metrics {gap:8px;}
+  .command-panel {padding:13px;}
+  .command-item {gap:7px;}
+  .command-item-value {max-width:100px;}
+  .command-panel-head {flex-wrap:wrap;}
+}
