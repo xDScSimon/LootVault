@@ -413,7 +413,9 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#editDialog")).to_be_visible()
     expect(page.locator("#price")).to_have_value("13.90")
     page.unroute("**/api/items/*", conflict)
+    page.locator("#processingOptions").evaluate("el => { el.open = true; }")
     page.locator("#autoScan").uncheck()
+    page.locator("#processingOptions").evaluate("el => { el.open = false; }")
     picture = io.BytesIO()
     Image.new("RGB", (500, 350), "green").save(picture, "PNG")
     page.locator("#photoFile").set_input_files(
