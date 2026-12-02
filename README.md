@@ -2,6 +2,10 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.31 – Direktbearbeitung (Entwicklungsbuild)
+
+In Liste, Galerie und Artikelakte öffnet Bearbeiten einen Dialog. Speichern & schließen kehrt zum bisherigen Inventarfilter zurück; bei Fehlern bleibt der Entwurf erhalten. Die Uiverse-Bildvorschau vergrößert Produktfotos beim Hover, ohne die Bedienung auf Touchgeräten zu verändern.
+
 ## v1.9.30 – Command Center (Entwicklungsbuild)
 
 Eigene Startseite mit tatsächlichen Inventardaten, Box-Monaten, Bereichsverteilung, neuen Artikeln und Schnellzugriff. Die Desktop-Seitenleiste bündelt Inventar, Erfassung, Giveaways, Wunschliste, Auswertung, OBS und Updates. Auf kleinen Displays passt sich die Navigation an. Themes und RGB bleiben erhalten. Die 1.9.x-Reihe ist die Entwicklungslinie; der erste offizielle Release wird separat freigegeben.

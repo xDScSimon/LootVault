@@ -67,6 +67,7 @@
           <button type="button" class="secondary" id="updateBannerLater">Später</button>
         </div>
       </section>
+      <p id="editNotice" class="edit-notice" role="status" aria-live="polite" hidden></p>
       <section id="screen-dashboard" aria-label="Command Center">
         <div class="command-intro">
           <div><small class="workspace-label">DEINE SAMMLUNG. DEINE KONTROLLE.</small><h2>Alles auf einen Blick.</h2><p>Inventar, Giveaways und Box-Monate an einem Ort.</p></div>
@@ -668,6 +669,10 @@ MIT License, Copyright (c) 3HugaDa3 (Daniil) -->
         <button id="creditsOpen" class="text-btn">Info &amp; Credits</button>
       </footer>
     </main>
+<dialog class="dialog" id="editDialog" aria-labelledby="editDialogTitle">
+  <div class="dialog-head edit-dialog-head"><div><small class="workspace-label">INVENTAR / DIREKTBEARBEITUNG</small><h2 id="editDialogTitle">Artikel bearbeiten</h2></div><button type="button" class="secondary" id="editClose" aria-label="Bearbeitung schließen">×</button></div>
+  <div id="editFormHost"></div>
+</dialog>
 <dialog class="dialog" id="detailDialog" aria-labelledby="detailTitle">
     <div class="dialog-head">
       <h2 id="detailTitle">Artikel</h2>

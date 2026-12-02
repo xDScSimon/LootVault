@@ -2134,3 +2134,47 @@ MIT License, Copyright (c) chicogale (federico) */
   .command-item-value {max-width:100px;}
   .command-panel-head {flex-wrap:wrap;}
 }
+
+/* Direct editing: the original form moves into an accessible modal. */
+.entry-edit {display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:3px 6px;margin-top:4px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:7px;font-size:.75rem;}
+.entry-edit svg {width:14px;height:14px;}
+.entry-edit:hover {border-color:var(--green);color:var(--green);}
+.edit-notice {background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:9px;padding:10px 14px;}
+#editDialog {width:min(1000px,calc(100% - 24px));max-height:90dvh;overscroll-behavior:contain;}
+.edit-dialog-head {position:sticky;top:0;z-index:3;background:var(--bg);padding-top:8px;}
+.edit-dialog-head>div {min-width:0;overflow-wrap:anywhere;}
+#editDialog #form {grid-template-columns:repeat(2,minmax(0,1fr));}
+#editDialog #saveBar {position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 24px color-mix(in srgb,var(--bg) 60%,transparent);border-radius:10px;}
+@media(max-width:680px) {
+  #editDialog {padding:12px;width:calc(100% - 16px);max-width:calc(100% - 16px);}
+  #editDialog #form {grid-template-columns:minmax(0,1fr);}
+  #editDialog #save {flex:1 1 100%;}
+  .edit-dialog-head h2 {font-size:1.12rem;}
+}
+#editDialog #form fieldset,#editDialog #form>* {min-width:0;}
+
+/* From Uiverse.io by suleymanlaarabidev - https://uiverse.io/suleymanlaarabidev/perfect-husky-88
+MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi) */
+.lv-photo-card {position:relative;}
+.lv-photo-preview {
+  position:absolute;left:12px;top:50%;width:min(270px,65vw);height:min(280px,60vh);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;
+  opacity:0;visibility:hidden;transform:translateY(-50%) rotate(90deg) scale(.1);
+  transition:opacity .4s,transform .4s,border-radius .4s,visibility .4s;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  box-shadow:0 0 10px 5px #0009;z-index:6;
+}
+.lv-photo-preview img {width:100%;height:100%;object-fit:contain;}
+.gallery .lv-photo-preview {left:0;top:0;width:100%;height:100%;transform:rotate(90deg) scale(.1);}
+@media (hover:hover) and (pointer:fine) {
+  .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) {z-index:8;}
+  .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) .lv-photo-preview {
+    opacity:1;visibility:visible;transform:translateY(-50%) rotate(0) scale(1.08);border-radius:15px;
+  }
+  .gallery .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) .lv-photo-preview {transform:rotate(0) scale(1.12);}
+}
+.lv-photo-card:has(.entry-art:focus-visible) {z-index:8;}
+.lv-photo-card:has(.entry-art:focus-visible) .lv-photo-preview {opacity:1;visibility:visible;transform:translateY(-50%) scale(1.08);}
+.gallery .lv-photo-card:has(.entry-art:focus-visible) .lv-photo-preview {transform:scale(1.12);}
+.lv-photo-preview:not(:has(img)) {display:none;}
+@media(prefers-reduced-motion:reduce) {.lv-photo-preview {transition:none;}}

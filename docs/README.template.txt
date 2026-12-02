@@ -55,6 +55,12 @@ Liste und Galerie zeigen je 24 Positionen pro Seite. Die Suche erfasst den gesam
 Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
+„Bearbeiten“ in Liste, Galerie oder Artikelakte öffnet die Direktbearbeitung.
+Über Artikeln mit Foto erscheint beim Darüberfahren eine vergrößerte reine
+Bildvorschau. Auf dem Handy öffnet Antippen weiterhin die Artikelakte.
+„Speichern & schließen“ aktualisiert das Inventar ohne Navigationswechsel.
+Bei einem Fehler bleibt der Entwurf offen; beim Abbrechen geänderter Daten
+wird nach Bestätigung gefragt.
 Auswertung öffnet Statistiken und Box-Monate. OBS-Studio öffnet das Overlay-Setup.
 Live-Sync aktualisiert den Bestand regelmäßig von der verbundenen Vault.
 Der Schalter steht in der Live-Sync-Karte. „Jetzt abgleichen“ funktioniert unabhängig davon.
