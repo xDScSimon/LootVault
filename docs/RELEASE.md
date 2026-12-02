@@ -1,8 +1,8 @@
-# LootVault v1.9.0 – Live-Scan für OBS
+# LootVault v1.9.1 – Automatische OBS-Scan-Synchronisierung
 
-- Nur der gerade gescannte Artikel erscheint in der bestehenden OBS-Browserquelle. Keine Inventarliste, keine Boxensumme, kein automatisches Senden beim Speichern oder Bearbeiten.
-- Barcodefoto, Smart Camera oder EAN + Enter (USB-Scanner) lösen den Scan aus. Bekannte EANs bringen das passende Produktbild und den Einzelwert mit; unbekannte erscheinen zunächst mit EAN.
-- Neue oder korrigierte Angaben und das Hauptfoto lassen sich vor dem Speichern ausdrücklich über „Artikel & Foto an OBS aktualisieren“ zeigen.
-- Vorhandene OBS-Links bleiben gültig. Die Browserquelle nach dem Update einmal aktualisieren. Neue Quellen nutzen 15 Sekunden als Standard; die Dauer bleibt individuell einstellbar.
-- Aktuellen Scan jederzeit ausblenden. Neue Scans ersetzen alte; veraltete Fotolinks und verspätete Änderungen werden abgewiesen.
-- Keine Änderung an der bestehenden Heimnetzfreigabe, am Inventar oder am Signaturverfahren. Datenschutzhinweise, Anleitung und automatisierte Tests aktualisiert.
+- Sobald ein Scan aktiv ist, werden geänderte Artikelnamen, Franchise, Kategorie, Stückwert und Hauptfoto automatisch im Twitch-/OBS-Overlay angezeigt.
+- Auch Titel und Preise, die über die Produktsuche übernommen werden, erscheinen ohne zusätzlichen Klick. Änderungen starten die Einblenddauer neu; gleichbleibende Werte nicht.
+- Eingaben werden kurz gebündelt und nur geänderte Felder gesendet. Verspätete Aktualisierungen dürfen neuere nicht überschreiben. Ein einzelner vorübergehender Verbindungsfehler wird erneut versucht.
+- Beim Speichern wird die letzte Änderung übernommen. Neue Entwürfe ohne Scan und private Notizen bleiben unsichtbar. „OBS ausblenden“ beendet die Synchronisierung des aktiven Entwurfs.
+- Der vorhandene OBS-Link bleibt gültig; die Browserquelle nach dem Update einmal aktualisieren. Bestehende Einstellungen, Heimnetz und Auto-Signierung bleiben erhalten.
+- Anleitung, Datenschutzhinweise und automatisierte HTTP-/Browsertests aktualisiert.

@@ -25,6 +25,10 @@ function showItem(item, age, source) {
     return;
   }
   $("name").textContent = item.name || "Artikel erkannt · Name offen";
+  const meta = [item.franchise, item.category !== "Sonstiges" ? item.category : ""]
+    .filter(Boolean).join(" · ");
+  $("meta").textContent = meta;
+  $("meta").hidden = !meta;
   $("price").hidden = item.price === null;
   $("price").textContent = item.price === null ? "" : eur(item.price);
   $("code").textContent = "EAN " + item.barcode;
@@ -79,7 +83,7 @@ async function tick() {
 }
 if (url === "/api/creator/preview") {
   const replay = () =>
-    showItem({ id: "preview", name: "Beispielartikel", price: 19.9, barcode: "1234567890123" }, 0, "");
+    showItem({ id: "preview", name: "Beispielartikel", price: 19.9, franchise: "Beispiel-Franchise", category: "Figur", barcode: "1234567890123" }, 0, "");
   window.addEventListener("message", (event) => {
     if (
       event.origin === location.origin &&

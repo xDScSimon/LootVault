@@ -15,6 +15,10 @@ Foto-/Wertkorrektur, Ausblenden, widerrufene Links und veraltete Scan-Fotolinks.
 Der Browserlauf erfasst vom getrennten Handy-Browser aus einen EAN per Tastatur
 und bei installiertem Decoder ein erzeugtes Barcodefoto. Er prüft die Anzeige
 ohne Boxensumme, Zeitablauf auch nach einem Reload und das Ausblenden.
+Die Live-Aktualisierung prüft Namens-, Franchise-, Kategorie-, Preis- und
+Fotoänderungen, tatsächliche Übernahme-Schaltflächen mit isolierten Testtreffern,
+sofortiges Speichern, private Notizen und neue ungescannte Entwürfe. HTTP-Tests
+prüfen verdrängte Updates derselben Scan-ID und unveränderte Einblendzeiten.
 Bei 28 Artikeln prüft er Seitennavigation und eine Suche über alle Artikel.
 Der Netzwerk-Test verbindet bei verfügbarer privater IPv4-Schnittstelle beide Adressen,
 erzeugt eine OBS-Adresse und meldet einen getrennten Handy-Browser an. Ohne bindbare

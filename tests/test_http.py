@@ -82,7 +82,7 @@ class HttpCase(unittest.TestCase):
         Image.new("RGB", (20, 14), "violet").save(im, "PNG")
         photo = "data:image/png;base64," + base64.b64encode(im.getvalue()).decode()
         known = {"month": "2026-10", "name": "Passender Becher", "barcode": code,
-                 "price": 3.55, "notes": "vertraulich", "photo": photo}
+                 "price": 3.55, "franchise": "Testserie", "category": "Tasse", "notes": "vertraulich", "photo": photo}
         self.assertEqual(c.post("/api/items", json=known).status_code, 200)
         self.assertEqual(c.post("/api/items", json={"month": "2026-11", "name": "Privater Artikel",
                                                  "barcode": "12345678", "price": 99}).status_code, 200)
@@ -108,7 +108,9 @@ class HttpCase(unittest.TestCase):
         self.assertEqual(item["name"], known["name"])
         self.assertEqual(item["price"], 3.55)
         self.assertEqual(set(result), {"item", "age"})
-        self.assertEqual(set(item), {"id", "barcode", "name", "price", "photo", "photo_key"})
+        self.assertEqual(set(item), {"id", "barcode", "name", "franchise", "category", "price", "photo", "photo_key"})
+        self.assertEqual(item["franchise"], "Testserie")
+        self.assertEqual(item["category"], "Tasse")
         self.assertGreaterEqual(result["age"], 0)
         photo_url = path + "/photo?v=" + item["photo_key"]
         self.assertEqual(public.get(photo_url).status_code, 200)
@@ -127,11 +129,27 @@ class HttpCase(unittest.TestCase):
         self.assertEqual(c.patch("/api/creator/scan/" + eid, json={"name": "Verspätet"}).status_code, 409)
         self.assertEqual(public.patch("/api/creator/scan/" + new, json={"name": "Fremd"}).status_code, 401)
         self.assertEqual(c.patch("/api/creator/scan/" + new, json={"photo": "invalid"}).status_code, 400)
-        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"name": "Neuer Fund", "photo": photo, "price": 9.99}).status_code, 200)
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={
+            "name": "Neuer Fund", "franchise": "Neue Serie", "category": "Figur",
+            "photo": photo, "price": 9.99, "sequence": 2, "notes": "privat"
+        }).status_code, 200)
         item = public.get(path + "/current").json()["item"]
         self.assertEqual(item["name"], "Neuer Fund")
+        self.assertEqual(item["franchise"], "Neue Serie")
+        self.assertEqual(item["category"], "Figur")
         self.assertEqual(item["price"], 9.99)
+        self.assertNotIn("notes", item)
         self.assertEqual(public.get(path + "/photo?v=" + item["photo_key"]).status_code, 200)
+        # Delayed request for the same scan may not revert newer edits.
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"name": "Alt", "sequence": 1}).status_code, 409)
+        old_published = app.scan_event["published"]
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"name": "Neuer Fund", "sequence": 3}).status_code, 200)
+        self.assertEqual(app.scan_event["published"], old_published)
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"price": None, "photo": "", "sequence": 4}).status_code, 200)
+        corrected = public.get(path + "/current").json()["item"]
+        self.assertIsNone(corrected["price"])
+        self.assertFalse(corrected["photo"])
+        self.assertEqual(public.get(path + "/photo?v=" + item["photo_key"]).status_code, 404)
         self.assertNotEqual(c.post("/api/creator/scan", json={"barcode": second}).json()["id"], new)
 
         self.assertEqual(c.delete("/api/creator/scan").status_code, 200)

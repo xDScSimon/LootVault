@@ -125,11 +125,13 @@ async function api(url, opts) {
   }
   if (!r.ok) {
     let e = await r.json().catch(() => ({}));
-    throw Error(
+    const error = Error(
       typeof e.detail === "string"
         ? e.detail
         : "Anfrage fehlgeschlagen: " + r.status,
     );
+    error.status = r.status;
+    throw error;
   }
   return r.json();
 }
@@ -559,6 +561,7 @@ function showPhoto() {
   $("clearPhoto").hidden = !(photo || barcodePhoto);
   if (photo || barcodePhoto) $("preview").src = photo || barcodePhoto;
   else $("preview").removeAttribute("src");
+  scheduleScanUpdate();
 }
 const photoInputs = ["photoFile", "barcodeFile", "galleryFile"];
 let barcodePhoto = "";
@@ -688,7 +691,8 @@ $("clearPhoto").onclick = () => {
   showPhoto();
 };
 function reset() {
-  scanEvent = null;
+  detachScan();
+  $("scanOverlayStatus").textContent = "OBS · Automatik wartet auf den nächsten Scan.";
   saveFeedback = "";
   clearResearch();
   $("msg").textContent = "";
@@ -729,7 +733,7 @@ async function edit(id) {
   try {
     let x = await api("/api/items/" + id);
     clearResearch();
-    scanEvent = null;
+    detachScan();
     editing = id;
     editVersion = x.version;
     barcodePhoto = "";
@@ -834,6 +838,9 @@ $("form").onsubmit = async (e) => {
     try {
       localStorage.setItem("lootmonth", x.month);
     } catch (e) {}
+    // Flush the last edits before resetting the draft. OBS failures must
+    // never prevent successful inventory storage.
+    await flushScanUpdate();
     reset();
     await load();
     $("msg").textContent = "✓ Gespeichert – nächster Loot!";
@@ -952,6 +959,7 @@ function applyProduct(r) {
       $(k).value = r[k].slice(0, k === "name" ? 300 : 500);
   if (cats.includes(r.category) && $("category").value === "Sonstiges")
     $("category").value = r.category;
+  scheduleScanUpdate();
 }
 function clearResearch() {
   $("research").hidden = true;
@@ -1034,6 +1042,7 @@ function showResearch(r) {
         $("franchise").value = row.franchise;
       if (cats.includes(row.category) && $("category").value === "Sonstiges")
         $("category").value = row.category;
+      scheduleScanUpdate();
     };
     box.append(use);
     if (row.price != null) {
@@ -1143,6 +1152,7 @@ async function onlineResearch() {
     }
   } finally {
     if (webController === controller) webController = null;
+    scheduleScanUpdate();
     saveState();
   }
 }
@@ -1156,15 +1166,106 @@ function scanOverlayRequest(path, method, body) {
     signal: AbortSignal.timeout(5000),
   });
 }
-async function broadcastScan(barcode) {
+function detachScan(event = scanEvent, message = "") {
+  if (event) clearTimeout(event.timer);
+  if (scanEvent !== event) return;
   scanEvent = null;
+  if (message) $("scanOverlayStatus").textContent = message;
+}
+function currentScan(event = scanEvent) {
+  return event && event === scanEvent && event.barcode === $("barcode").value.trim();
+}
+function scanDraft() {
+  const values = {
+    name: $("name").value.trim().slice(0, 300),
+    franchise: $("franchise").value.trim().slice(0, 300),
+    category: $("category").value.slice(0, 100),
+    photo, // Never use barcodePhoto, extra photos, notes or other private fields.
+  };
+  const field = $("price");
+  if (field.checkValidity() && !field.validity.badInput) {
+    const value = field.value === "" ? null : Number(field.value);
+    if (value === null || (Number.isFinite(value) && value <= 92233720368547758.07))
+      values.price = value;
+  }
+  return values;
+}
+function scheduleScanUpdate(event = scanEvent) {
+  if (!currentScan(event) || saving) return;
+  clearTimeout(event.timer);
+  event.retries = 0;
+  event.timer = setTimeout(() => flushScanUpdate(event), 350);
+}
+function flushScanUpdate(event = scanEvent) {
+  if (!currentScan(event)) return Promise.resolve();
+  clearTimeout(event.timer);
+  event.dirty = true;
+  if (event.running) return event.running;
+  event.running = (async () => {
+    while (event.dirty && currentScan(event)) {
+      event.dirty = false;
+      // Read the latest draft when the request actually starts. Coalesce
+      // rapid typing, and send only differences (especially large photos).
+      const draft = scanDraft();
+      const changes = Object.fromEntries(Object.entries(draft).filter(
+        ([key, value]) => value !== event.sent[key] || event.uncertain.has(key),
+      ));
+      if (!Object.keys(changes).length) continue;
+      try {
+        Object.keys(changes).forEach((key) => event.uncertain.add(key));
+        $("scanOverlayStatus").textContent = "OBS wird aktualisiert …";
+        await scanOverlayRequest("/" + encodeURIComponent(event.id), "PATCH", {
+          ...changes,
+          sequence: ++event.sequence,
+        });
+        Object.assign(event.sent, changes);
+        Object.keys(changes).forEach((key) => event.uncertain.delete(key));
+        event.retries = 0;
+        if (currentScan(event))
+          $("scanOverlayStatus").textContent = "OBS · automatisch synchronisiert";
+      } catch (error) {
+        if (!currentScan(event)) break;
+        if (error.status === 409) {
+          detachScan(event, "Dieser Scan ist nicht mehr aktiv. Erneut scannen.");
+          break;
+        }
+        $("scanOverlayStatus").textContent = "OBS: " + error.message;
+        // Retry a transient failure once. Leave the inventory workflow usable
+        // and let the manual retry button or next edit trigger another attempt.
+        if (!saving && (!error.status || error.status >= 500) && event.retries++ < 1) {
+          clearTimeout(event.timer);
+          event.timer = setTimeout(() => flushScanUpdate(event), 1200);
+        }
+        break;
+      }
+    }
+  })().finally(() => {
+    event.running = null;
+    if (currentScan(event) && event.dirty) {
+      flushScanUpdate(event);
+    }
+    saveState();
+  });
+  return event.running;
+}
+async function broadcastScan(barcode) {
+  detachScan();
   try {
     const result = await scanOverlayRequest("", "POST", { barcode });
-    if (result.id) {
-      scanEvent = { id: result.id, barcode };
-      $("scanOverlayStatus").textContent = "Scan an OBS gesendet.";
+    if (result.id && $("barcode").value.trim() === barcode) {
+      scanEvent = {
+        id: result.id, barcode, sequence: 0, dirty: false, running: null,
+        timer: null, retries: 0, uncertain: new Set(),
+        // Untouched empty fields must not erase an exact EAN's matched
+        // name, price, category or product image on the server.
+        sent: { name: "", franchise: "", category: "Sonstiges", price: null, photo: "" },
+      };
+      $("scanOverlayStatus").textContent = "OBS · Live-Synchronisierung aktiv";
+      scheduleScanUpdate();
     } else {
-      $("scanOverlayStatus").textContent = "OBS-Übertragung ist deaktiviert.";
+      $("scanOverlayStatus").textContent = result.id
+        ? "Barcode geändert – erneut scannen."
+        : "OBS-Übertragung ist deaktiviert.";
     }
     return scanEvent;
   } catch (error) {
@@ -1174,38 +1275,23 @@ async function broadcastScan(barcode) {
     saveState();
   }
 }
-async function updateScanOverlay(event, values) {
-  if (!event) return;
-  try {
-    await scanOverlayRequest("/" + encodeURIComponent(event.id), "PATCH", values);
-    $("scanOverlayStatus").textContent = "Scan in OBS aktualisiert.";
-  } catch (error) {
-    $("scanOverlayStatus").textContent = "OBS: " + error.message;
-  }
-}
 $("scanOverlayUpdate").onclick = async () => {
-  if (busy || saving || photoLoading || scanOverlayBusy ||
-      !scanEvent || scanEvent.barcode !== $("barcode").value.trim()) return;
-  if (!$("name").checkValidity() || !$("price").checkValidity()) {
-    $("form").reportValidity();
-    return;
-  }
+  if (busy || saving || photoLoading || scanOverlayBusy || !currentScan()) return;
   scanOverlayBusy = true;
   saveState();
   try {
-    await updateScanOverlay(scanEvent, {
-      name: $("name").value.trim(),
-      price: $("price").value === "" ? null : Number($("price").value),
-      ...(photo ? { photo } : {}),
-    });
+    scanEvent.retries = 0;
+    await flushScanUpdate();
   } finally {
     scanOverlayBusy = false;
     saveState();
   }
 };
 async function clearScanOverlay() {
+  // Stop pending draft updates before clearing the global overlay. A request
+  // already in flight is either applied before the clear or rejected after it.
+  detachScan();
   await scanOverlayRequest("", "DELETE");
-  scanEvent = null;
   $("scanOverlayStatus").textContent = "OBS-Scan ausgeblendet.";
 }
 $("scanOverlayClear").onclick = async () => {
@@ -1235,15 +1321,14 @@ async function lookupCode() {
     throw Error(
       "Bitte eine EAN mit 8–14 Ziffern eingeben oder den Barcode fotografieren.",
     );
-  const event = await broadcastScan(code);
+  await broadcastScan(code);
   let r = await api(
     "/api/lookup/" +
       encodeURIComponent(code) +
       ($("eanOnline").checked ? "" : "?local=true"),
   );
+  if ($("barcode").value.trim() !== code) return false;
   applyProduct(r);
-  if (event && typeof r.name === "string" && r.name.trim())
-    await updateScanOverlay(event, { name: r.name.slice(0, 300) });
   $("msg").textContent =
     r.source === "none"
       ? r.local_only
@@ -1770,13 +1855,21 @@ window.addEventListener("focus", loadScannerAddress);
 ["name", "franchise", "barcode"].forEach((k) =>
   $(k).addEventListener("input", () => {
     clearResearch();
-    if (k === "barcode") saveState();
+    if (k === "barcode") {
+      if (scanEvent && !currentScan())
+        detachScan(scanEvent, "Barcode geändert – für OBS erneut scannen.");
+      saveState();
+    }
     if (saveFeedback) {
       saveFeedback = "";
       saveState();
     }
   }),
 );
+["name", "franchise", "category", "price"].forEach((key) => {
+  $(key).addEventListener("input", () => scheduleScanUpdate());
+  $(key).addEventListener("change", () => scheduleScanUpdate());
+});
 $("manualSearch").onclick = () => task($("manualSearch"), onlineResearch);
 $("logout").onclick = async () => {
   try {
@@ -2622,6 +2715,7 @@ $("customCategory").onclick = () => {
   if (!c) return;
   addCategory(c);
   $("category").value = c;
+  scheduleScanUpdate();
   store("lvCustomCats", JSON.stringify(cats));
 };
 let knownIds = null;
@@ -3024,7 +3118,7 @@ $("obsStop").onclick = async () => {
   try {
     await api("/api/creator/stop", { method: "POST" });
     obsToken = "";
-    scanEvent = null;
+    detachScan();
     saveState();
     $("obsStatus").textContent =
       "Übertragung deaktiviert. Die bisherigen Links sind ungültig.";

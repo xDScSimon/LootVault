@@ -107,11 +107,18 @@ Live-Scan im Stream:
   transparent. Barcodefoto, Smart Camera oder USB-Scanner (EAN + Enter im
   Barcodefeld) bzw. EAN-Nachschlagen lösen den Scan aus, nicht das Speichern
   oder Bearbeiten von Inventareinträgen. Unbekannte Produkte zeigen zuerst die EAN.
-- Nur der aktuelle Scan enthält Name, EAN, Einzelwert (falls vorhanden) und
-  passendes Produktfoto. Bei einem bekannten Barcode stammen diese Daten aus
+- Nur der aktuelle Scan enthält Name, EAN, Franchise, Kategorie, Einzelwert
+  (falls vorhanden) und passendes Produktfoto. Bei einem bekannten Barcode stammen diese Daten aus
   dem passenden Inventarartikel, niemals aus dem zuletzt gespeicherten Artikel.
-- Bei neuen / ergänzten Artikeln „Artikel & Foto an OBS aktualisieren“ vor
-  dem Speichern wählen, um die eingegebenen Angaben und das Hauptfoto anzuzeigen.
+- Titel aus der Produktsuche, manuelle Namens-/Kategorieänderungen, Franchise,
+  Stückwert und Produktfoto erscheinen automatisch im Overlay des aktiven Scans.
+  Die Anzeige aktualisiert sich nach einer kurzen Eingabepause; tatsächliche
+  Änderungen starten die gewählte Einblenddauer neu. Bei Bedarf kann „Jetzt
+  synchronisieren“ eine noch ausstehende Aktualisierung erneut versuchen.
+  Der letzte Stand wird auch beim sofortigen Speichern übernommen. Private
+  Notizen, Lagerort sowie Zusatzfotos werden nicht an dieses Overlay gesendet.
+  Ein neuer Entwurf, ein anderer Barcode oder „OBS ausblenden“ beendet die
+  Synchronisierung des alten Entwurfs.
 - Die Anzeige ist standardmäßig 15 Sekunden sichtbar; 0 bleibt bis zum nächsten
   Scan oder „OBS ausblenden“ sichtbar. Dauer/Farbe stehen im Browserquellen-Link.
   Bei bereits eingerichteten Links bleibt die zuvor gewählte Dauer erhalten.

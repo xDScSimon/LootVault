@@ -1162,6 +1162,9 @@ class CreatorScan(BaseModel):
 
 class CreatorScanUpdate(BaseModel):
     name: str | None = Field(default=None, max_length=300)
+    franchise: str | None = Field(default=None, max_length=300)
+    category: str | None = Field(default=None, max_length=100)
+    sequence: int | None = Field(default=None, ge=1, le=2**53 - 1)
     price: float | None = Field(default=None, ge=0, le=92233720368547758.07, allow_inf_nan=False)
     photo: str | None = Field(default=None, max_length=4000000)
 
@@ -1176,7 +1179,7 @@ def creator_scan(body: CreatorScan):
         # A matching EAN can supply a product thumbnail, not any other item.
         with connect() as c:
             row = c.execute(
-                """SELECT i.name,i.price_cents,p.thumbnail FROM items i
+                """SELECT i.name,i.franchise,i.category,i.price_cents,p.thumbnail FROM items i
                    LEFT JOIN item_photos p ON p.item_id=i.id AND p.slot=0
                    WHERE i.barcode=? AND i.trashed_at IS NULL
                    ORDER BY i.id DESC LIMIT 1""",
@@ -1187,6 +1190,9 @@ def creator_scan(body: CreatorScan):
             "id": secrets.token_hex(16),
             "barcode": body.barcode,
             "name": row["name"] if row else "",
+            "franchise": row["franchise"] if row else "",
+            "category": row["category"] if row else "",
+            "sequence": 0,
             "price": row["price_cents"] / 100 if row and row["price_cents"] is not None else None,
             "photo": photo,
             "photo_key": secrets.token_hex(16) if photo else "",
@@ -1223,18 +1229,25 @@ def creator_scan_update(event_id: str, body: CreatorScanUpdate):
     with camera_lock:
         if not creator[0] or not scan_event or scan_event["id"] != event_id:
             raise HTTPException(409, "Dieser Scan ist nicht mehr aktuell.")
+        # A timed-out upload may still finish on the server after the next
+        # update; never let it overwrite newer data of the same scan.
+        if body.sequence is not None and body.sequence <= scan_event["sequence"]:
+            raise HTTPException(409, "Diese Scan-Aktualisierung ist veraltet.")
         changes = body.model_fields_set
         updated = dict(scan_event)
-        if "name" in changes:
-            updated["name"] = (body.name or "").strip()
+        for key in ("name", "franchise", "category"):
+            if key in changes:
+                updated[key] = (getattr(body, key) or "").strip()
         if "price" in changes:
             updated["price"] = body.price
-        if "photo" in changes:
+        if "photo" in changes and photo != updated["photo"]:
             updated["photo"] = photo
             updated["photo_key"] = secrets.token_hex(16) if photo else ""
         if updated != scan_event:
             updated["published"] = time.monotonic()
-            scan_event = updated
+        if body.sequence is not None:
+            updated["sequence"] = body.sequence
+        scan_event = updated
         return {"ok": True}
 
 
@@ -1259,6 +1272,8 @@ def overlay_current(token: str):
                 "id": event["id"],
                 "barcode": event["barcode"],
                 "name": event["name"],
+                "franchise": event["franchise"],
+                "category": event["category"],
                 "price": event["price"],
                 "photo": bool(event["photo"]),
                 "photo_key": event["photo_key"],

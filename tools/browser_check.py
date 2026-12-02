@@ -91,19 +91,60 @@ def check_scan_overlay(phone, link):
         expect(stream.locator("#name")).to_have_text("Artikel erkannt · Name offen")
         expect(stream.locator("#price")).to_be_hidden()
         expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
+        # Manual entry and actual search-result buttons update the same
+        # scan automatically; no "Jetzt synchronisieren" click is necessary.
         phone.fill("#name", "Neuer Scan")
+        phone.fill("#franchise", "Testserie")
+        phone.select_option("#category", "Figur")
         phone.fill("#price", "5.50")
+        expect(stream.locator("#name")).to_have_text("Neuer Scan")
+        expect(stream.locator("#meta")).to_have_text("Testserie · Figur")
+        expect(stream.locator("#price")).to_have_text("5,50 €")
+        # Render deterministic research results without contacting the internet.
+        phone.evaluate("""() => showResearch({results: [{
+            title: "Ausgewählter Produkttitel", franchise: "Andere Serie",
+            category: "Tasse", domain: "example.invalid", provider: "Test",
+            url: "https://example.invalid/product", snippet: "Testtreffer",
+            price: 8.75
+        }]})""")
+        phone.locator("#researchDetails").evaluate("(el) => { el.open = true; }")
+        phone.get_by_role("button", name="Titel übernehmen", exact=True).click()
+        phone.get_by_role("button", name="8,75 € übernehmen", exact=True).click()
+        expect(stream.locator("#name")).to_have_text("Ausgewählter Produkttitel")
+        expect(stream.locator("#price")).to_have_text("8,75 €")
         picture = io.BytesIO()
         Image.new("RGB", (40, 40), "green").save(picture, "PNG")
         phone.locator("#photoFile").set_input_files(
             {"name": "product.png", "mimeType": "image/png", "buffer": picture.getvalue()}
         )
-        expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
-        phone.click("#scanOverlayUpdate")
-        expect(stream.locator("#name")).to_have_text("Neuer Scan")
         expect(stream.locator("#photo")).to_be_visible()
+        expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
+        # Edit notes without giving public viewers access to the text.
+        phone.locator("#notes").evaluate("(el) => { el.value = 'Privater Kaufbeleg'; el.dispatchEvent(new Event('input')); }")
+        current = stream.request.get(link.split("?")[0] + "/current").json()["item"]
+        assert "notes" not in current
+        assert "Privater Kaufbeleg" not in stream.locator("body").inner_text()
+        # Immediate save must flush the last edit before the form resets.
+        phone.fill("#name", "Finaler Scan")
+        with phone.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/items")) as saved:
+            phone.click("#save")
+        assert saved.value.ok
+        saved_id = saved.value.json()["id"]
+        expect(stream.locator("#name")).to_have_text("Finaler Scan")
+        expect(phone.locator("#name")).to_have_value("")
+        phone.fill("#name", "Privater Entwurf ohne Scan")
+        assert stream.request.get(link.split("?")[0] + "/current").json()["item"]["name"] == "Finaler Scan"
+        # Clean the test article so the inventory-count tests remain isolated.
+        base = link.split("/overlay/")[0]
+        saved_item = phone.request.get(base + "/api/items/" + str(saved_id)).json()
+        assert phone.request.delete(base + "/api/items/" + str(saved_id), headers={"If-Match": saved_item["version"]}).ok
         phone.click("#scanOverlayClear")
         expect(stream.locator("#card")).to_be_hidden()
+        assert stream.request.get(link.split("?")[0] + "/current").json() == {"item": None}
+        # Typing into a new draft after hiding cannot resurrect the old scan.
+        phone.fill("#name", "Noch ein privater Entwurf")
+        phone.wait_for_timeout(1200)
+        assert stream.request.get(link.split("?")[0] + "/current").json() == {"item": None}
     finally:
         stream.close()
 

@@ -1,4 +1,4 @@
-LOOTVAULT 1.9.0 • Installation und Betrieb
+LOOTVAULT 1.9.1 • Installation und Betrieb
 
 Update ab 1.4.0
 In Einstellungen > Systemverwaltung die Software-Updates öffnen und nach Updates suchen.
@@ -7,11 +7,11 @@ Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.0.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.1.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.0.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.1.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -107,11 +107,18 @@ Live-Scan im Stream:
   transparent. Barcodefoto, Smart Camera oder USB-Scanner (EAN + Enter im
   Barcodefeld) bzw. EAN-Nachschlagen lösen den Scan aus, nicht das Speichern
   oder Bearbeiten von Inventareinträgen. Unbekannte Produkte zeigen zuerst die EAN.
-- Nur der aktuelle Scan enthält Name, EAN, Einzelwert (falls vorhanden) und
-  passendes Produktfoto. Bei einem bekannten Barcode stammen diese Daten aus
+- Nur der aktuelle Scan enthält Name, EAN, Franchise, Kategorie, Einzelwert
+  (falls vorhanden) und passendes Produktfoto. Bei einem bekannten Barcode stammen diese Daten aus
   dem passenden Inventarartikel, niemals aus dem zuletzt gespeicherten Artikel.
-- Bei neuen / ergänzten Artikeln „Artikel & Foto an OBS aktualisieren“ vor
-  dem Speichern wählen, um die eingegebenen Angaben und das Hauptfoto anzuzeigen.
+- Titel aus der Produktsuche, manuelle Namens-/Kategorieänderungen, Franchise,
+  Stückwert und Produktfoto erscheinen automatisch im Overlay des aktiven Scans.
+  Die Anzeige aktualisiert sich nach einer kurzen Eingabepause; tatsächliche
+  Änderungen starten die gewählte Einblenddauer neu. Bei Bedarf kann „Jetzt
+  synchronisieren“ eine noch ausstehende Aktualisierung erneut versuchen.
+  Der letzte Stand wird auch beim sofortigen Speichern übernommen. Private
+  Notizen, Lagerort sowie Zusatzfotos werden nicht an dieses Overlay gesendet.
+  Ein neuer Entwurf, ein anderer Barcode oder „OBS ausblenden“ beendet die
+  Synchronisierung des alten Entwurfs.
 - Die Anzeige ist standardmäßig 15 Sekunden sichtbar; 0 bleibt bis zum nächsten
   Scan oder „OBS ausblenden“ sichtbar. Dauer/Farbe stehen im Browserquellen-Link.
   Bei bereits eingerichteten Links bleibt die zuvor gewählte Dauer erhalten.
@@ -256,3 +263,8 @@ Versionsgeschichte
        übertragen; keine Boxensumme. Aktuellen Scan ergänzen und ausblenden,
        bestehender OBS-Link bleibt gültig. Alte Scan-Fotos und verspätete
        Aktualisierungen werden abgewiesen.
+1.9.1  Scan-Overlay übernimmt Titel, Franchise, Kategorie, Stückwert und Hauptfoto
+       automatisch bei Eingabe, Produktsuche und Übernahme von Suchtreffern.
+       Geänderte Angaben starten die Anzeigedauer neu; unveränderte Daten oder
+       private Notizen nicht. Gebündelte Änderungen und Sequenzprüfung sichern
+       die Reihenfolge; sofortiges Speichern übernimmt den letzten Stand.

@@ -122,3 +122,8 @@
        übertragen; keine Boxensumme. Aktuellen Scan ergänzen und ausblenden,
        bestehender OBS-Link bleibt gültig. Alte Scan-Fotos und verspätete
        Aktualisierungen werden abgewiesen.
+1.9.1  Scan-Overlay übernimmt Titel, Franchise, Kategorie, Stückwert und Hauptfoto
+       automatisch bei Eingabe, Produktsuche und Übernahme von Suchtreffern.
+       Geänderte Angaben starten die Anzeigedauer neu; unveränderte Daten oder
+       private Notizen nicht. Gebündelte Änderungen und Sequenzprüfung sichern
+       die Reihenfolge; sofortiges Speichern übernimmt den letzten Stand.
