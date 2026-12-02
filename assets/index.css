@@ -1410,3 +1410,12 @@ input[type=range] {
 .lan-qr img { width: 128px; height: 128px; border-radius: 8px; background: #fff; }
 .lan-qr figcaption { flex: 1 1 145px; color: var(--muted); font-size: .85rem; }
 #connectionLanStatus, #obsLanStatus { color: var(--muted); font-size: .85rem; white-space: pre-wrap; }
+
+.scan-overlay-control {
+  padding: .65rem 0;
+  display: grid;
+  gap: .45rem;
+}
+.scan-overlay-control .capture-row {
+  flex-wrap: wrap;
+}

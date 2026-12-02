@@ -1,5 +1,7 @@
 """Check the real collection UI against an isolated, temporary Vault."""
 import os
+import io
+import importlib.util
 import secrets
 import shutil
 import sys
@@ -7,6 +9,7 @@ import tempfile
 import urllib.request
 from pathlib import Path
 
+from PIL import Image, ImageDraw
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -14,18 +17,95 @@ sys.path.insert(0, str(ROOT))
 from desktop_server import DesktopServer, local_addresses
 
 
-def capture_item(page, name, franchise, category, price):
+def capture_item(page, name, franchise, category, price, barcode=""):
     page.click("#navCapture")
     page.fill("#name", name)
     page.fill("#franchise", franchise)
     page.select_option("#category", category)
     page.fill("#price", price)
+    page.fill("#barcode", barcode)
     with page.expect_response(lambda r: r.request.method == "POST" and r.url.endswith("/api/items")) as saved:
         page.click("#save")
     assert saved.value.ok
     expect(page.locator("#save")).to_be_enabled()
     page.click("#showInventory")
     expect(page.get_by_role("button", name=name, exact=True)).to_be_visible()
+
+
+def barcode_image():
+    # Encode a valid EAN-13 (5901234123457); independent of the scanner.
+    left = ("0001101", "0011001", "0010011", "0111101", "0100011",
+            "0110001", "0101111", "0111011", "0110111", "0001011")
+    digits = "5901234123457"
+    parity = "LGGLLG"  # prefix 5
+    bits = "101"
+    for digit, kind in zip(digits[1:7], parity):
+        code = left[int(digit)]
+        bits += code if kind == "L" else code.translate(str.maketrans("01", "10"))[::-1]
+    bits += "01010"
+    for digit in digits[7:]:
+        bits += left[int(digit)].translate(str.maketrans("01", "10"))
+    bits += "101"
+    img = Image.new("RGB", ((len(bits) + 24) * 5, 220), "white")
+    draw = ImageDraw.Draw(img)
+    for index, bit in enumerate(bits):
+        if bit == "1":
+            draw.rectangle(((index + 12) * 5, 15, (index + 13) * 5 - 1, 204), fill="black")
+    buf = io.BytesIO()
+    img.save(buf, "PNG")
+    return buf.getvalue()
+
+
+def check_scan_overlay(phone, link):
+    # Separate cookie jar, exactly like an OBS browser source.
+    stream = phone.context.browser.new_page(viewport={"width": 800, "height": 350})
+    try:
+        stream.goto(link.replace("seconds=15", "seconds=3"))
+        expect(stream.locator("#card")).to_be_hidden()
+        phone.click("#navCapture")
+        phone.fill("#barcode", "4006381333931")
+        phone.locator("#barcode").press("Enter")
+        expect(stream.locator("#name")).to_have_text("Vault Boy")
+        expect(stream.locator("#card")).to_be_visible()
+        expect(stream.locator("#price")).to_have_text("24,90 €")
+        assert "Boxenwert" not in stream.locator("body").inner_text()
+        assert "Nuka-Cola" not in stream.locator("body").inner_text()
+        expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
+        expect(stream.locator("#card")).to_be_hidden(timeout=8000)
+        with stream.expect_response(lambda r: r.url.split("?")[0].endswith("/current")):
+            stream.reload()
+        expect(stream.locator("#card")).to_be_hidden()
+        # A fresh draft and photo scan; CI exercises actual zxing decoding.
+        phone.reload()
+        phone.click("#navCapture")
+        if importlib.util.find_spec("zxingcpp"):
+            phone.locator("#barcodeFile").set_input_files(
+                {"name": "ean.png", "mimeType": "image/png", "buffer": barcode_image()}
+            )
+        else:
+            print("Barcode decoder unavailable locally; exercise keyboard scanner", flush=True)
+            phone.fill("#barcode", "5901234123457")
+            phone.locator("#barcode").press("Enter")
+        expect(phone.locator("#barcode")).to_have_value("5901234123457")
+        expect(stream.locator("#code")).to_have_text("EAN 5901234123457")
+        expect(stream.locator("#name")).to_have_text("Artikel erkannt · Name offen")
+        expect(stream.locator("#price")).to_be_hidden()
+        expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
+        phone.fill("#name", "Neuer Scan")
+        phone.fill("#price", "5.50")
+        picture = io.BytesIO()
+        Image.new("RGB", (40, 40), "green").save(picture, "PNG")
+        phone.locator("#photoFile").set_input_files(
+            {"name": "product.png", "mimeType": "image/png", "buffer": picture.getvalue()}
+        )
+        expect(phone.locator("#scanOverlayUpdate")).to_be_enabled()
+        phone.click("#scanOverlayUpdate")
+        expect(stream.locator("#name")).to_have_text("Neuer Scan")
+        expect(stream.locator("#photo")).to_be_visible()
+        phone.click("#scanOverlayClear")
+        expect(stream.locator("#card")).to_be_hidden()
+    finally:
+        stream.close()
 
 
 def check_lan_connection(page, server, password):
@@ -85,6 +165,7 @@ def check_lan_connection(page, server, password):
         phone.click("#f button")
         expect(phone.locator("#pageTitle")).to_have_text("Mein Inventar")
         expect(phone.locator("#count")).to_contain_text("3 Positionen")
+        check_scan_overlay(phone, link.replace(address, target, 1))
     finally:
         phone.close()
     page.click("#obsClose")
@@ -138,7 +219,7 @@ def check_browser(page, password, previews, server):
     assert resumed.value.ok
     expect(live_sync).to_be_checked()
 
-    capture_item(page, "Vault Boy", "Fallout", "Figur", "24.90")
+    capture_item(page, "Vault Boy", "Fallout", "Figur", "24.90", barcode="4006381333931")
     capture_item(page, "Majoras Maske", "The Legend of Zelda", "Schlüsselanhänger", "8.50")
     capture_item(page, "Nuka-Cola Becher", "Fallout", "Tasse", "12.90")
 
@@ -236,7 +317,7 @@ def main():
         server.start()
         try:
             with sync_playwright() as playwright:
-                browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
+                browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome") or shutil.which("chromium"))
                 page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
                 check_browser(page, password, previews, server)
                 browser.close()

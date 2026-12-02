@@ -1096,6 +1096,7 @@ import threading
 
 camera_lock = threading.Lock()
 camera_frame = None
+scan_event = None
 
 
 @app.get("/api/creator/status")
@@ -1104,28 +1105,32 @@ def creator_status():
 
 
 class CreatorStart(BaseModel):
-    month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    # Retain the legacy month field for older clients and existing links.
+    month: str | None = Field(default=None, pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
 
 
 @app.post("/api/creator/start")
 def creator_start(body: CreatorStart):
-    global creator, camera_frame
+    global creator, camera_frame, scan_event
     with camera_lock:
         token = creator[0] or secrets.token_urlsafe(32)
-        if creator != (token, body.month):
-            save_creator(token, body.month)
-            creator = (token, body.month)
+        month = body.month or creator[1] or time.strftime("%Y-%m")
+        if creator != (token, month):
+            save_creator(token, month)
+            creator = (token, month)
             camera_frame = None
+            scan_event = None
     return {"token": token}
 
 
 @app.post("/api/creator/stop")
 def creator_stop():
-    global creator, camera_frame
+    global creator, camera_frame, scan_event
     with camera_lock:
         save_creator("", "")
         creator = ("", "")
         camera_frame = None
+        scan_event = None
     return {"ok": True}
 
 
@@ -1151,52 +1156,125 @@ def overlay(token: str):
     return FileResponse(ROOT / "overlay.html")
 
 
+class CreatorScan(BaseModel):
+    barcode: str = Field(pattern=r"^[0-9]{8,14}$")
+
+
+class CreatorScanUpdate(BaseModel):
+    name: str | None = Field(default=None, max_length=300)
+    price: float | None = Field(default=None, ge=0, le=92233720368547758.07, allow_inf_nan=False)
+    photo: str | None = Field(default=None, max_length=4000000)
+
+
+@app.post("/api/creator/scan")
+def creator_scan(body: CreatorScan):
+    """A confirmed scan, never a catalog change, is the sole automatic trigger."""
+    global scan_event, camera_frame
+    with camera_lock:
+        if not creator[0]:
+            return {"id": None}
+        # A matching EAN can supply a product thumbnail, not any other item.
+        with connect() as c:
+            row = c.execute(
+                """SELECT i.name,i.price_cents,p.thumbnail FROM items i
+                   LEFT JOIN item_photos p ON p.item_id=i.id AND p.slot=0
+                   WHERE i.barcode=? AND i.trashed_at IS NULL
+                   ORDER BY i.id DESC LIMIT 1""",
+                (body.barcode,),
+            ).fetchone()
+        photo = row["thumbnail"] if row else None
+        scan_event = {
+            "id": secrets.token_hex(16),
+            "barcode": body.barcode,
+            "name": row["name"] if row else "",
+            "price": row["price_cents"] / 100 if row and row["price_cents"] is not None else None,
+            "photo": photo,
+            "photo_key": secrets.token_hex(16) if photo else "",
+            "published": time.monotonic(),
+        }
+        camera_frame = None
+        return {"id": scan_event["id"]}
+
+
+def scan_photo(data):
+    from PIL import Image, ImageOps
+
+    try:
+        with Image.open(io.BytesIO(image_bytes(data))) as im:
+            if im.width * im.height > 16000000:
+                raise ValueError("Foto zu groß")
+            im = ImageOps.exif_transpose(im)
+            im.thumbnail((800, 800))
+            out = io.BytesIO()
+            im.convert("RGB").save(out, format="JPEG", quality=85)
+            return out.getvalue()
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise HTTPException(400, "Ungültiges Produktfoto") from exc
+
+
+@app.patch("/api/creator/scan/{event_id}")
+def creator_scan_update(event_id: str, body: CreatorScanUpdate):
+    global scan_event
+    # Decode before the lock, then verify the event again to reject stale
+    # responses (e.g. a slow phone lookup after another device scans).
+    photo = scan_photo(body.photo) if body.photo else None
+    with camera_lock:
+        if not creator[0] or not scan_event or scan_event["id"] != event_id:
+            raise HTTPException(409, "Dieser Scan ist nicht mehr aktuell.")
+        changes = body.model_fields_set
+        updated = dict(scan_event)
+        if "name" in changes:
+            updated["name"] = (body.name or "").strip()
+        if "price" in changes:
+            updated["price"] = body.price
+        if "photo" in changes:
+            updated["photo"] = photo
+            updated["photo_key"] = secrets.token_hex(16) if photo else ""
+        if updated != scan_event:
+            updated["published"] = time.monotonic()
+            scan_event = updated
+        return {"ok": True}
+
+
+@app.delete("/api/creator/scan")
+def creator_scan_clear():
+    global scan_event, camera_frame
+    with camera_lock:
+        scan_event = None
+        camera_frame = None
+    return {"ok": True}
+
+
 @app.get("/overlay/{token}/current")
 def overlay_current(token: str):
-    month = verify_overlay(token)
-    with connect() as c:
-        c.execute("BEGIN")
-        row = c.execute(
-            """SELECT i.id,i.name,i.price_cents,p.digest FROM items i LEFT JOIN item_photos p
-              ON p.item_id=i.id AND p.slot=0 WHERE i.month=? AND i.trashed_at IS NULL AND i.inventory_group!='Wunschliste'
-              ORDER BY i.id DESC LIMIT 1""",
-            (month,),
-        ).fetchone()
-        total = sum(
-            (r[0] or 0) * r[1]
-            for r in c.execute(
-                "SELECT price_cents,qty FROM items WHERE month=? AND trashed_at IS NULL AND inventory_group!='Wunschliste'",
-                (month,),
-            )
-        )
-    return {
-        "item": {
-            "id": row["id"],
-            "name": row["name"],
-            "price": row["price_cents"] / 100
-            if row["price_cents"] is not None
-            else None,
-            "photo": bool(row["digest"]),
-            "photo_key": row["digest"] or "",
+    with camera_lock:
+        verify_overlay(token)
+        event = scan_event
+        if event is None:
+            return {"item": None}
+        return {
+            "item": {
+                "id": event["id"],
+                "barcode": event["barcode"],
+                "name": event["name"],
+                "price": event["price"],
+                "photo": bool(event["photo"]),
+                "photo_key": event["photo_key"],
+            },
+            "age": max(0, time.monotonic() - event["published"]),
         }
-        if row
-        else None,
-        "total": total / 100,
-        "month": month,
-    }
 
 
 @app.get("/overlay/{token}/photo")
-def overlay_photo(token: str):
-    month = verify_overlay(token)
-    with connect() as c:
-        row = c.execute(
-            "SELECT id FROM items WHERE month=? AND trashed_at IS NULL AND inventory_group!='Wunschliste' ORDER BY id DESC LIMIT 1",
-            (month,),
-        ).fetchone()
-    if row is None:
-        raise HTTPException(404)
-    return item_photo(row["id"], True)
+def overlay_photo(token: str, v: str = ""):
+    with camera_lock:
+        verify_overlay(token)
+        event = scan_event
+        if not event or not event["photo"] or v != event["photo_key"]:
+            raise HTTPException(404, "Kein aktuelles Scan-Foto.")
+        return Response(event["photo"], media_type="image/jpeg")
 
 
 class CameraFrame(BaseModel):

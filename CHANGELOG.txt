@@ -116,3 +116,9 @@
 1.8.0  Heimnetz-Assistent für OBS und Handy in der Desktop-App. Automatische
        Adressauswahl, gezielte Windows-Firewallfreigabe, sofort nutzbarer OBS-Link
        und Handy-QR-Code. Gespeicherte LAN-Freigabe, lokale Rückfallverbindung.
+1.9.0  Live-Scan-Overlay statt zuletzt gespeicherten Inventarartikels. EAN-Scan per
+       Foto, Smart Camera oder USB-Scanner / Enter löst die Anzeige aus. Nur der
+       aktuelle Artikel mit EAN, optionalem Einzelwert und passendem Foto wird
+       übertragen; keine Boxensumme. Aktuellen Scan ergänzen und ausblenden,
+       bestehender OBS-Link bleibt gültig. Alte Scan-Fotos und verspätete
+       Aktualisierungen werden abgewiesen.
