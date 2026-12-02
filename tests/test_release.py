@@ -88,6 +88,33 @@ class ReleaseCase(unittest.TestCase):
             self.sign()
             with self.assertRaises(ValueError): update_install.install(self.package,self.root,"1.3.0")
 
+    def test_background_apply_restarts_once_without_installer_window(self):
+        with patch.object(online_update, "apply_work", return_value="1.4.0") as work, \
+             patch.object(online_update.subprocess, "Popen") as launch, \
+             patch.object(online_update, "message") as dialog:
+            self.assertTrue(online_update.apply(self.root, 123, 456))
+            args = work.call_args.args
+            self.assertEqual(args[:3], (self.root, 123, 456))
+            launch.assert_called_once_with([str(self.root / "LOOTVAULT.exe")], cwd=str(self.root), close_fds=True)
+            dialog.assert_not_called()
+
+    def test_background_apply_failure_never_restarts(self):
+        with patch.object(online_update, "apply_work", side_effect=OSError("Rollback unvollständig")), \
+             patch.object(online_update.subprocess, "Popen") as launch, \
+             patch.object(online_update, "message") as dialog:
+            self.assertFalse(online_update.apply(self.root, 123, 456))
+            launch.assert_not_called()
+            dialog.assert_called_once()
+
+    def test_background_apply_restart_failure_reports_error(self):
+        with patch.object(online_update, "apply_work", return_value="1.4.0"), \
+             patch.object(online_update.subprocess, "Popen", side_effect=OSError("start error")) as launch, \
+             patch.object(online_update, "message") as dialog:
+            self.assertFalse(online_update.apply(self.root, 123, 456))
+            launch.assert_called_once()
+            dialog.assert_called_once()
+            self.assertIn("Neustart fehlgeschlagen", (self.root / "update.log").read_text())
+
     def test_settings_migrate_auto_to_confirmation(self):
         (self.root/online_update.CONFIG).write_text('{"enabled":true,"mode":"auto"}')
         self.assertEqual(online_update.read_settings(self.root)["mode"],"ask")

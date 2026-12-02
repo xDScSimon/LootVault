@@ -148,3 +148,8 @@
        ein Dialogfenster. Speichern schließt den Dialog und erhält Filter und
        Seite; Versionskonflikte behalten den Entwurf, Abbruch schützt Änderungen.
        Animierte Uiverse-Bildvorschau in Liste und Galerie, Originalfoto bei Bedarf.
+
+1.9.32 RGB-Rahmen für Command Center, Inventar- und Systemboxen; aktiver
+       Menüstreifen synchronisiert mit der RGB-Geschwindigkeit. Online-Update
+       nach Bestätigung ohne separates Installationsfenster im Hintergrund,
+       automatischer Neustart und unveränderte Sicherheitsprüfung.

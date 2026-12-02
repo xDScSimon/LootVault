@@ -2178,3 +2178,25 @@ MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi) */
 .gallery .lv-photo-card:has(.entry-art:focus-visible) .lv-photo-preview {transform:scale(1.12);}
 .lv-photo-preview:not(:has(img)) {display:none;}
 @media(prefers-reduced-motion:reduce) {.lv-photo-preview {transition:none;}}
+
+/* Keep new Command Center and system cards on the same RGB animation clock. */
+:root[data-rgb-borders="on"] :is(
+  .command-intro, .command-status, .command-panel, .command-metrics .stat,
+  .command-actions button, .catalog, .sync-panel, .privacy-shortcut,
+  .report-grid > section, .maintenance-group, .form-advanced, #form fieldset,
+  .update-banner, .update-version-grid > div, .update-release-info,
+  .privacy-options > div, .edit-notice, .lv-photo-preview
+) {
+  border-color:var(--lv-rgb-color);
+}
+:root[data-rgb-borders="on"] :is(.command-intro,.command-panel,.catalog,.sync-panel,.privacy-shortcut,.report-grid > section) {
+  box-shadow:0 0 7px color-mix(in srgb,var(--lv-rgb-color) 20%,transparent);
+}
+/* This card has no normal border; an inset ring avoids shifting its content. */
+:root[data-rgb-borders="on"] .collection-card {
+  box-shadow:inset 0 0 0 1px var(--lv-rgb-color),0 0 7px color-mix(in srgb,var(--lv-rgb-color) 20%,transparent);
+}
+/* Only the active navigation entry gets a glowing, synchronized left stripe. */
+:root[data-rgb-borders="on"] .main-nav button[aria-current="page"] {
+  box-shadow:inset 3px 0 var(--lv-rgb-color);
+}

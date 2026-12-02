@@ -1,4 +1,4 @@
-LOOTVAULT 1.9.31 • Installation und Betrieb
+LOOTVAULT 1.9.32 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
@@ -11,21 +11,22 @@ lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
 nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
 „Update installieren & neu starten“ benötigt deine Bestätigung. Vorher alle
 Entwürfe auf PC und Handy speichern. LootVault lädt das signierte Paket herunter,
-prüft SHA-256, Ed25519-Signatur, Version und Dateiliste. Das getrennte Updatefenster
-beendet die Desktop-Sitzung, erstellt die Pflicht-Sicherung und installiert mit
-Rollback bei Fehlern. Nach Erfolg startet LootVault automatisch neu. Beim ersten
-Wechsel auf diese Version übernimmt noch der bisherige Updater die Installation;
-dort ggf. „LOOTVAULT starten“ wählen. Keine stille automatische Installation.
+prüft SHA-256, Ed25519-Signatur, Version und Dateiliste im Hauptfenster.
+Danach beendet sich LootVault; ein Hintergrundprozess erstellt die Pflicht-Sicherung
+und installiert mit Rollback bei Fehlern. Nach Erfolg startet LootVault automatisch
+neu, ohne separates Installationsfenster. Fehler werden angezeigt und protokolliert.
+Beim Wechsel von v1.9.31 oder älter erscheint noch einmal der bisherige Updater.
+Keine ungefragte Installation. Der unabhängige Reparatur-Updater bleibt erhalten.
 Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.31.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.32.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.31.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.32.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -320,3 +321,8 @@ Versionsgeschichte
        ein Dialogfenster. Speichern schließt den Dialog und erhält Filter und
        Seite; Versionskonflikte behalten den Entwurf, Abbruch schützt Änderungen.
        Animierte Uiverse-Bildvorschau in Liste und Galerie, Originalfoto bei Bedarf.
+
+1.9.32 RGB-Rahmen für Command Center, Inventar- und Systemboxen; aktiver
+       Menüstreifen synchronisiert mit der RGB-Geschwindigkeit. Online-Update
+       nach Bestätigung ohne separates Installationsfenster im Hintergrund,
+       automatischer Neustart und unveränderte Sicherheitsprüfung.

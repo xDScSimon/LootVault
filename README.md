@@ -2,6 +2,10 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.32 – RGB & integrierter Updater (Entwicklungsbuild)
+
+Die RGB-Einstellung umfasst die Dashboard- und Inventarboxen sowie den aktiven Menüstreifen. Online-Updates zeigen den Download im Hauptfenster, installieren nach dessen Schließen im Hintergrund und starten automatisch neu. Beim Wechsel von v1.9.31 erscheint noch einmal das alte Updatefenster.
+
 ## v1.9.31 – Direktbearbeitung (Entwicklungsbuild)
 
 In Liste, Galerie und Artikelakte öffnet Bearbeiten einen Dialog. Speichern & schließen kehrt zum bisherigen Inventarfilter zurück; bei Fehlern bleibt der Entwurf erhalten. Die Uiverse-Bildvorschau vergrößert Produktfotos beim Hover, ohne die Bedienung auf Touchgeräten zu verändern.

@@ -550,13 +550,29 @@ def wait_windows(pid):
 
 
 def apply(root, desktop_pid, launcher_pid):
-    from manual_update import installation_window
+    """Apply the staged update without opening another installer window."""
+    def emit(phase, done, total, detail):
+        # Installation continues after the main UI exits; retain a diagnosis log.
+        if total == 0 or done == total:
+            log(root, f"{phase}: {detail}")
 
-    def work(emit):
-        emit("Warten", 0, 0, "Desktop und Server werden beendet")
-        return apply_work(root, desktop_pid, launcher_pid, emit)
-
-    installation_window(root, work, auto_restart=True)
+    try:
+        apply_work(root, desktop_pid, launcher_pid, emit)
+    except Exception as exc:
+        # Never launch automatically after a failed or incomplete rollback.
+        message("Update fehlgeschlagen: " + str(exc) + "\nDetails: update.log", 0x30)
+        return False
+    try:
+        subprocess.Popen(
+            [str(Path(root) / "LOOTVAULT.exe")],
+            cwd=str(root),
+            close_fds=True,
+        )
+    except Exception as exc:
+        log(root, "Neustart fehlgeschlagen: " + str(exc))
+        message("Update installiert, Neustart fehlgeschlagen: " + str(exc) + "\nBitte LOOTVAULT.exe manuell starten.", 0x30)
+        return False
+    return True
 
 
 def apply_work(root, desktop_pid, launcher_pid, emit):
@@ -590,4 +606,4 @@ def apply_work(root, desktop_pid, launcher_pid, emit):
 
 
 if __name__ == "__main__" and len(sys.argv) == 5 and sys.argv[1] == "--apply":
-    apply(Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4]))
+    sys.exit(0 if apply(Path(sys.argv[2]), int(sys.argv[3]), int(sys.argv[4])) else 1)

@@ -52,3 +52,8 @@ gefilterten Inventar und Darstellung bei 320 Pixeln. Ergebnisse in CI.
 
 Die Bildvorschau wird in Liste und Galerie mit einem echten Testfoto,
 Hover, Tastatur und weiterhin erreichbarer Bearbeitung geprüft.
+
+Erweiterung v1.9.32: Browserprüfung synchronisierter RGB-Rahmen und aktivem
+Menüstreifen, Ein/Aus, Geschwindigkeit und reduzierte Bewegung. Unittests für
+Hintergrundinstallation, einzigen Neustart und Fehlerpfade; Windows-Praxisprobe
+der tatsächlichen Installation nach wie vor am Vault-PC erforderlich.
