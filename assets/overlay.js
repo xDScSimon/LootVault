@@ -4,90 +4,91 @@ const eur = (n) =>
   n.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const params = new URLSearchParams(location.search);
 const accent = params.get("accent");
-const duration = Math.min(300, Math.max(0, Number(params.get("seconds")) || 0));
+const seconds = params.get("seconds");
+const duration = seconds === null ? 15 : Math.min(300, Math.max(0, Number(seconds) || 0));
 const card = $("card");
+const photo = $("photo");
 if (/^#[0-9a-f]{6}$/i.test(accent || ""))
   card.style.setProperty("--accent", accent);
 
-let timer;
-function showItem(item, total, photoSource) {
-  card.hidden = false;
-  $("name").textContent = item.name;
-  $("price").textContent = item.price === null ? "Wert offen" : eur(item.price);
-  $("total").textContent = "Boxenwert: " + eur(total);
-  $("photo").hidden = !photoSource;
-  if (photoSource) $("photo").src = photoSource;
-  else $("photo").removeAttribute("src");
-  card.classList.remove("pop");
-  void card.offsetWidth;
-  card.classList.add("pop");
+let last = "", photoSource = "", timer;
+function hide() {
+  clearTimeout(timer);
+  card.hidden = true;
+  photo.hidden = true;
+  photo.removeAttribute("src");
+  photoSource = "";
+}
+function showItem(item, age, source) {
+  if (duration && age >= duration) {
+    hide();
+    return;
+  }
+  $("name").textContent = item.name || "Artikel erkannt · Name offen";
+  $("price").hidden = item.price === null;
+  $("price").textContent = item.price === null ? "" : eur(item.price);
+  $("code").textContent = "EAN " + item.barcode;
+  if (source !== photoSource) {
+    photo.hidden = true;
+    photoSource = source;
+    if (source) photo.src = source;
+    else photo.removeAttribute("src");
+  }
+  if (item.id !== last || card.hidden) {
+    card.hidden = false;
+    card.classList.remove("pop");
+    void card.offsetWidth;
+    card.classList.add("pop");
+  }
+  last = item.id;
   clearTimeout(timer);
   if (duration)
-    timer = setTimeout(() => {
-      card.hidden = true;
-    }, duration * 1000);
+    timer = setTimeout(hide, Math.max(0, (duration - age) * 1000));
 }
-
-let last = "";
-let changedAt = 0;
+photo.addEventListener("load", () => {
+  photo.hidden = !photoSource || !photo.naturalWidth || card.hidden;
+});
+photo.addEventListener("error", () => {
+  photo.hidden = true;
+  photoSource = "";
+});
 async function tick() {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4000);
   try {
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 4000);
-    let result;
-    try {
-      const response = await fetch(url + "/current", {
-        cache: "no-store",
-        signal: controller.signal,
-      });
-      if (!response.ok) throw Error();
-      result = await response.json();
-    } finally {
-      clearTimeout(timeout);
-    }
-    const item = result.item;
-    if (!item) {
-      card.hidden = true;
+    const response = await fetch(url + "/current", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    if (!response.ok) throw Error();
+    const result = await response.json();
+    if (!result.item) {
+      hide();
       last = "";
-      return;
-    }
-    const key = result.month + ":" + item.id + ":" + item.photo_key;
-    if (key !== last) {
-      last = key;
-      changedAt = Date.now();
-      showItem(
-        item,
-        result.total,
-        item.photo
-          ? url + "/photo?v=" + encodeURIComponent(item.photo_key)
-          : "",
-      );
     } else {
-      $("name").textContent = item.name;
-      $("price").textContent =
-        item.price === null ? "Wert offen" : eur(item.price);
-      $("total").textContent = "Boxenwert: " + eur(result.total);
-      card.hidden = Boolean(
-        duration && Date.now() - changedAt >= duration * 1000,
-      );
+      const item = result.item;
+      showItem(item, result.age,
+        item.photo ? url + "/photo?v=" + encodeURIComponent(item.photo_key) : "");
     }
   } catch {
-    card.hidden = true;
+    hide();
   } finally {
-    setTimeout(tick, 2000);
+    clearTimeout(timeout);
+    setTimeout(tick, 750);
   }
 }
-
 if (url === "/api/creator/preview") {
   const replay = () =>
-    showItem({ name: "Beispielartikel", price: 19.9 }, 49.9, "");
+    showItem({ id: "preview", name: "Beispielartikel", price: 19.9, barcode: "1234567890123" }, 0, "");
   window.addEventListener("message", (event) => {
     if (
       event.origin === location.origin &&
       event.source === parent &&
       event.data === "lootvault-preview-replay"
-    )
+    ) {
+      last = "";
       replay();
+    }
   });
   replay();
 } else {

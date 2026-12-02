@@ -81,7 +81,7 @@ LOOTVAULT_LOCAL_ONLY=1 erzwingt den Privatmodus. Theme und RGB sind gerätebezog
 OBS und Handy verbinden (Windows-Desktop, eigenes privates Heimnetz):
 1. OBS-Studio > Streaming-PC verbinden wählen. Bestätige bei der ersten Einrichtung
    die Windows-Administratorabfrage. LootVault ermittelt die Adresse und startet
-   die Übertragung für den ausgewählten Box-Monat. Den Inventar-Link auf den
+   die Scan-Übertragung. Den Scan-Overlay-Link auf den
    Streaming-PC übertragen und in OBS als Browserquelle (800 x 350) einfügen.
 2. Für das Handy auf dem Vault-PC Einstellungen > Datenschutz & Verbindungen >
    Heimnetz verbinden öffnen. Wenn die Freigabe aktiv ist, QR-Code scannen und
@@ -99,6 +99,25 @@ Die Live-Kamera im Handy-Browser benötigt HTTPS; Fotos per Datei/Kamera können
 weiter erfasst werden. Für HTTPS oder eigene Geräte außerhalb des Heimnetzes
 kann ein privater HTTPS-Proxy wie Tailscale Serve auf 127.0.0.1:8765 weiterleiten.
 Die erstellten OBS-Links vertraulich behandeln; Übertragung deaktivieren widerruft sie.
+
+Live-Scan im Stream:
+- Der bisherige Inventar-Link wird zum Scan-Overlay. Bereits eingerichtete Links
+  bleiben gültig. Browserquelle in OBS nach dem Update einmal aktualisieren.
+- Bei aktiver Freigabe bleibt die Quelle bis zum ersten bestätigten EAN-Scan
+  transparent. Barcodefoto, Smart Camera oder USB-Scanner (EAN + Enter im
+  Barcodefeld) bzw. EAN-Nachschlagen lösen den Scan aus, nicht das Speichern
+  oder Bearbeiten von Inventareinträgen. Unbekannte Produkte zeigen zuerst die EAN.
+- Nur der aktuelle Scan enthält Name, EAN, Einzelwert (falls vorhanden) und
+  passendes Produktfoto. Bei einem bekannten Barcode stammen diese Daten aus
+  dem passenden Inventarartikel, niemals aus dem zuletzt gespeicherten Artikel.
+- Bei neuen / ergänzten Artikeln „Artikel & Foto an OBS aktualisieren“ vor
+  dem Speichern wählen, um die eingegebenen Angaben und das Hauptfoto anzuzeigen.
+- Die Anzeige ist standardmäßig 15 Sekunden sichtbar; 0 bleibt bis zum nächsten
+  Scan oder „OBS ausblenden“ sichtbar. Dauer/Farbe stehen im Browserquellen-Link.
+  Bei bereits eingerichteten Links bleibt die zuvor gewählte Dauer erhalten.
+- Der aktuelle Scan liegt nur im Arbeitsspeicher; nächster Scan, Ausblenden,
+  Deaktivieren oder Serverneustart verwerfen ihn. Die separate Kameraquelle
+  bleibt optional. Sie zeigt nur ausdrücklich dafür freigegebene Fotos.
 
 Docker: .env.example als .env speichern, Passwort setzen, docker compose up --build -d.
 Die Standard-Portfreigabe liegt auf 127.0.0.1 und ./data enthält die Daten.

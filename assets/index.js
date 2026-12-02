@@ -569,6 +569,8 @@ let webController = null;
 let skipWebForTask = false;
 let taskDone = null;
 let saveFeedback = "";
+let scanEvent = null;
+let scanOverlayBusy = false;
 function saveState() {
   let canSkip = !!webController && !webController.signal.aborted;
   let locked = saving || photoLoading || (busy && !canSkip);
@@ -591,6 +593,9 @@ function saveState() {
           : saveFeedback;
   $("skipWeb").hidden = !webController;
   $("skipWeb").disabled = saving || !canSkip;
+  $("scanOverlayUpdate").disabled = scanOverlayBusy || busy || saving || photoLoading ||
+    !scanEvent || scanEvent.barcode !== $("barcode").value.trim();
+  $("scanOverlayClear").disabled = scanOverlayBusy || busy;
 }
 function readAsImage(file) {
   return new Promise((resolve, reject) => {
@@ -683,6 +688,7 @@ $("clearPhoto").onclick = () => {
   showPhoto();
 };
 function reset() {
+  scanEvent = null;
   saveFeedback = "";
   clearResearch();
   $("msg").textContent = "";
@@ -723,6 +729,7 @@ async function edit(id) {
   try {
     let x = await api("/api/items/" + id);
     clearResearch();
+    scanEvent = null;
     editing = id;
     editVersion = x.version;
     barcodePhoto = "";
@@ -1139,18 +1146,104 @@ async function onlineResearch() {
     saveState();
   }
 }
+// Scan events are separate from inventory saving. Only these explicit capture
+// flows publish a card; background lookup, editing and live-sync never do.
+function scanOverlayRequest(path, method, body) {
+  return api("/api/creator/scan" + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    signal: AbortSignal.timeout(5000),
+  });
+}
+async function broadcastScan(barcode) {
+  scanEvent = null;
+  try {
+    const result = await scanOverlayRequest("", "POST", { barcode });
+    if (result.id) {
+      scanEvent = { id: result.id, barcode };
+      $("scanOverlayStatus").textContent = "Scan an OBS gesendet.";
+    } else {
+      $("scanOverlayStatus").textContent = "OBS-Übertragung ist deaktiviert.";
+    }
+    return scanEvent;
+  } catch (error) {
+    $("scanOverlayStatus").textContent = "OBS: " + error.message;
+    return null;
+  } finally {
+    saveState();
+  }
+}
+async function updateScanOverlay(event, values) {
+  if (!event) return;
+  try {
+    await scanOverlayRequest("/" + encodeURIComponent(event.id), "PATCH", values);
+    $("scanOverlayStatus").textContent = "Scan in OBS aktualisiert.";
+  } catch (error) {
+    $("scanOverlayStatus").textContent = "OBS: " + error.message;
+  }
+}
+$("scanOverlayUpdate").onclick = async () => {
+  if (busy || saving || photoLoading || scanOverlayBusy ||
+      !scanEvent || scanEvent.barcode !== $("barcode").value.trim()) return;
+  if (!$("name").checkValidity() || !$("price").checkValidity()) {
+    $("form").reportValidity();
+    return;
+  }
+  scanOverlayBusy = true;
+  saveState();
+  try {
+    await updateScanOverlay(scanEvent, {
+      name: $("name").value.trim(),
+      price: $("price").value === "" ? null : Number($("price").value),
+      ...(photo ? { photo } : {}),
+    });
+  } finally {
+    scanOverlayBusy = false;
+    saveState();
+  }
+};
+async function clearScanOverlay() {
+  await scanOverlayRequest("", "DELETE");
+  scanEvent = null;
+  $("scanOverlayStatus").textContent = "OBS-Scan ausgeblendet.";
+}
+$("scanOverlayClear").onclick = async () => {
+  if (scanOverlayBusy || busy) return;
+  scanOverlayBusy = true;
+  saveState();
+  try {
+    await clearScanOverlay();
+  } catch (error) {
+    $("scanOverlayStatus").textContent = "OBS: " + error.message;
+  } finally {
+    scanOverlayBusy = false;
+    saveState();
+  }
+};
+$("barcode").addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" || event.isComposing) return;
+  event.preventDefault();
+  if (event.repeat) return;
+  // USB scanners commonly type an EAN followed by Enter.
+  task($("value"), lookupCode);
+});
+
 async function lookupCode() {
   let code = $("barcode").value.trim();
   if (!/^[0-9]{8,14}$/.test(code))
     throw Error(
       "Bitte eine EAN mit 8–14 Ziffern eingeben oder den Barcode fotografieren.",
     );
+  const event = await broadcastScan(code);
   let r = await api(
     "/api/lookup/" +
       encodeURIComponent(code) +
       ($("eanOnline").checked ? "" : "?local=true"),
   );
   applyProduct(r);
+  if (event && typeof r.name === "string" && r.name.trim())
+    await updateScanOverlay(event, { name: r.name.slice(0, 300) });
   $("msg").textContent =
     r.source === "none"
       ? r.local_only
@@ -1677,6 +1770,7 @@ window.addEventListener("focus", loadScannerAddress);
 ["name", "franchise", "barcode"].forEach((k) =>
   $(k).addEventListener("input", () => {
     clearResearch();
+    if (k === "barcode") saveState();
     if (saveFeedback) {
       saveFeedback = "";
       saveState();
@@ -2813,6 +2907,7 @@ function renderObs() {
   $("obsStop").disabled = lanBusy || obsBusy || !active;
   $("obsCopy").disabled = obsBusy || !active;
   $("obsCameraCopy").disabled = obsBusy || !active;
+  $("obsHideScan").disabled = obsBusy || !active;
   if (active) return;
   $("obsLink").value = "";
   $("obsCameraLink").value = "";
@@ -2844,8 +2939,7 @@ $("obsSetup").onclick = async () => {
     settings.seconds >= 0 &&
     settings.seconds <= 300
       ? settings.seconds
-      : 0;
-  $("obsMonth").value = $("month").value;
+      : 15;
   obsToken = "";
   obsReady = false;
   obsBusy = true;
@@ -2857,7 +2951,6 @@ $("obsSetup").onclick = async () => {
     const state = await api("/api/creator/status");
     const origin = obsOrigin();
     obsToken = state.token;
-    if (state.month) $("obsMonth").value = state.month;
     setObsLinks(origin);
     obsReady = true;
     $("obsStatus").textContent = obsToken
@@ -2893,24 +2986,18 @@ $("obsForm").onsubmit = async (event) => {
     $("obsAddress").reportValidity();
     return;
   }
-  if (!$("obsMonth").value) {
-    $("obsStatus").textContent = "Bitte einen Box-Monat auswählen.";
-    $("obsMonth").focus();
-    return;
-  }
   const appearance = {
     address: $("obsAddress").value.trim() ? origin : "",
     accent: $("obsAccent").value,
     seconds: Number($("obsSeconds").value),
   };
-  const month = $("obsMonth").value;
   obsBusy = true;
   renderObs();
   try {
     const state = await api("/api/creator/start", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ month }),
+      body: JSON.stringify({}),
     });
     obsToken = state.token;
     setObsLinks(origin, appearance);
@@ -2937,6 +3024,8 @@ $("obsStop").onclick = async () => {
   try {
     await api("/api/creator/stop", { method: "POST" });
     obsToken = "";
+    scanEvent = null;
+    saveState();
     $("obsStatus").textContent =
       "Übertragung deaktiviert. Die bisherigen Links sind ungültig.";
   } catch (error) {
@@ -2947,6 +3036,21 @@ $("obsStop").onclick = async () => {
   }
 };
 
+$("obsHideScan").onclick = async () => {
+  if (obsBusy || !obsToken) return;
+  obsBusy = true;
+  renderObs();
+  try {
+    await clearScanOverlay();
+    $("obsStatus").textContent = "Aktueller Scan ausgeblendet. Der Link bleibt gültig.";
+  } catch (error) {
+    $("obsStatus").textContent = error.message;
+  } finally {
+    obsBusy = false;
+    renderObs();
+    saveState();
+  }
+};
 async function copyObsLink(id) {
   const field = $(id);
   if (!field.value) return;

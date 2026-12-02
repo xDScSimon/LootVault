@@ -22,7 +22,7 @@ class HttpCase(unittest.TestCase):
         directory=Path(stack.enter_context(tempfile.TemporaryDirectory()))
         password=secrets.token_urlsafe(16)
         stack.enter_context(patch.dict(os.environ, {"LOOTVAULT_PASSWORD":password,"LOOTVAULT_LOCAL_ONLY":"","LOOTVAULT_EXTERNAL_BACKUP":""}))
-        stack.enter_context(patch.multiple(app, DATA=directory,DB=directory/"lootvault.db",AUTH=VaultAuth(directory),catalog_cache=None))
+        stack.enter_context(patch.multiple(app, DATA=directory,DB=directory/"lootvault.db",AUTH=VaultAuth(directory),catalog_cache=None,creator=("", ""),scan_event=None,camera_frame=None))
         self.client=stack.enter_context(TestClient(app.app))
         self.assertEqual(self.client.post("/login",json={"password":password}).status_code,200)
 
@@ -68,16 +68,81 @@ class HttpCase(unittest.TestCase):
             self.assertEqual(c.request(method,path+suffix,json=data,headers={"If-Match":"old"}).status_code,409)
         self.assertEqual(c.patch(path+"/group",json={"inventory_group":"Giveaway"},headers={"If-Match":entry["version"]}).status_code,200)
         self.assertEqual(c.get(path).json()["status"],"Giveaway")
-        token=c.post("/api/creator/start",json={"month":item["month"]}).json()["token"]
-        try:
-            self.assertEqual(c.get("/overlay/"+token+"/current").json()["total"],3.55)
-            self.assertEqual(c.get("/overlay/"+token+"/photo").status_code,200)
-        finally: c.post("/api/creator/stop")
         current=c.get(path).json()["version"]
         self.assertEqual(c.delete(path,headers={"If-Match":current}).status_code,200)
         trash=c.get("/api/trash").json()[0]
         self.assertEqual(c.delete(f"/api/trash/{item_id}",headers={"If-Match":trash["version"]}).status_code,200)
         self.assertEqual(c.get("/api/trash").json(),[])
+
+    def test_scan_overlay_exposes_only_the_current_explicit_scan(self):
+        c = self.client
+        code = "4006381333931"
+        second = "5901234123457"
+        im = io.BytesIO()
+        Image.new("RGB", (20, 14), "violet").save(im, "PNG")
+        photo = "data:image/png;base64," + base64.b64encode(im.getvalue()).decode()
+        known = {"month": "2026-10", "name": "Passender Becher", "barcode": code,
+                 "price": 3.55, "notes": "vertraulich", "photo": photo}
+        self.assertEqual(c.post("/api/items", json=known).status_code, 200)
+        self.assertEqual(c.post("/api/items", json={"month": "2026-11", "name": "Privater Artikel",
+                                                 "barcode": "12345678", "price": 99}).status_code, 200)
+        self.assertIsNone(c.post("/api/creator/scan", json={"barcode": code}).json()["id"])
+        token = c.post("/api/creator/start", json={"month": "2026-11"}).json()["token"]
+        self.assertEqual(token, c.post("/api/creator/start", json={}).json()["token"])
+        path = "/overlay/" + token
+        # Public OBS browser source, without the authenticated user's cookies.
+        public = TestClient(app.app)
+        self.addCleanup(public.close)
+        self.assertEqual(public.get(path + "/current").json(), {"item": None})
+        self.assertEqual(public.get(path + "/photo").status_code, 404)
+        self.assertEqual(public.post("/api/creator/scan", json={"barcode": code}).status_code, 401)
+        self.assertEqual(c.post("/api/creator/scan", json={"barcode": "bad"}).status_code, 422)
+        self.assertEqual(c.get("/api/lookup/" + code).status_code, 200)
+        self.assertIsNone(public.get(path + "/current").json()["item"])
+
+        eid = c.post("/api/creator/scan", json={"barcode": code}).json()["id"]
+        result = public.get(path + "/current").json()
+        item = result["item"]
+        self.assertEqual(item["id"], eid)
+        self.assertEqual(item["barcode"], code)
+        self.assertEqual(item["name"], known["name"])
+        self.assertEqual(item["price"], 3.55)
+        self.assertEqual(set(result), {"item", "age"})
+        self.assertEqual(set(item), {"id", "barcode", "name", "price", "photo", "photo_key"})
+        self.assertGreaterEqual(result["age"], 0)
+        photo_url = path + "/photo?v=" + item["photo_key"]
+        self.assertEqual(public.get(photo_url).status_code, 200)
+        self.assertEqual(public.get(photo_url).headers["Cache-Control"], "no-store")
+        self.assertEqual(public.get(path + "/photo?v=old").status_code, 404)
+        c.post("/api/items", json={"month": "2026-11", "name": "Neu gespeichert"})
+        self.assertEqual(public.get(path + "/current").json()["item"]["id"], eid)
+
+        # New and repeated scans replace the event, not just the item ID.
+        new = c.post("/api/creator/scan", json={"barcode": second}).json()["id"]
+        item = public.get(path + "/current").json()["item"]
+        self.assertEqual([item["id"], item["barcode"], item["name"], item["photo"]],
+                         [new, second, "", False])
+        self.assertIsNone(item["price"])
+        self.assertEqual(public.get(photo_url).status_code, 404)
+        self.assertEqual(c.patch("/api/creator/scan/" + eid, json={"name": "Verspätet"}).status_code, 409)
+        self.assertEqual(public.patch("/api/creator/scan/" + new, json={"name": "Fremd"}).status_code, 401)
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"photo": "invalid"}).status_code, 400)
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"name": "Neuer Fund", "photo": photo, "price": 9.99}).status_code, 200)
+        item = public.get(path + "/current").json()["item"]
+        self.assertEqual(item["name"], "Neuer Fund")
+        self.assertEqual(item["price"], 9.99)
+        self.assertEqual(public.get(path + "/photo?v=" + item["photo_key"]).status_code, 200)
+        self.assertNotEqual(c.post("/api/creator/scan", json={"barcode": second}).json()["id"], new)
+
+        self.assertEqual(c.delete("/api/creator/scan").status_code, 200)
+        self.assertIsNone(public.get(path + "/current").json()["item"])
+        self.assertEqual(c.patch("/api/creator/scan/" + new, json={"name": "Verspätet"}).status_code, 409)
+        self.assertEqual(c.post("/api/creator/stop").status_code, 200)
+        self.assertEqual(public.get(path + "/current").status_code, 404)
+        self.assertEqual(public.get(path + "/photo?v=" + item["photo_key"]).status_code, 404)
+        fresh = c.post("/api/creator/start", json={}).json()["token"]
+        self.assertNotEqual(fresh, token)
+        self.assertIsNone(public.get("/overlay/" + fresh + "/current").json()["item"])
 
     def test_headers_asset_login_and_logout(self):
         c=self.client

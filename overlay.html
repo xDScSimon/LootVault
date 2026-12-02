@@ -2,16 +2,15 @@
 <html lang="de">
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>LOOTVAULT Inventar-Overlay</title>
+  <title>LOOTVAULT Scan-Overlay</title>
   <link rel="stylesheet" href="/assets/overlay.css" />
   <div class="card" id="card" hidden>
     <img id="photo" hidden alt="" />
-    <div>
-      <small>LOOTVAULT · LIVE UNBOXING</small>
+    <div class="scan-details">
+      <small>LOOTVAULT · LIVE SCAN</small>
       <h2 id="name"></h2>
-      <p id="price"></p>
-      <p id="total"></p>
-      <small>Creatorcode: xDScCrew</small>
+      <p id="price" hidden></p>
+      <p class="barcode" id="code"></p>
     </div>
   </div>
   <script src="/assets/overlay.js"></script>

@@ -51,3 +51,12 @@ p {
     animation: none;
   }
 }
+.scan-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.barcode {
+  font-size: 16px;
+  color: #d2ded2;
+  font-variant-numeric: tabular-nums;
+}

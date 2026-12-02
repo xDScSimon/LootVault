@@ -8,7 +8,7 @@ Spectrum setzt die Suche, Bereichsfilter und Artikel in den Mittelpunkt. Rechts 
 
 Unter **Einstellungen → Datenschutz & Verbindungen** findest du Privatmodus, EAN-Freigabe, aktuelle Verbindungsdaten sowie Links zur Datenschutzerklärung und zum OBS-Setup. Die [Anleitung für Betreiber](docs/DATENSCHUTZ.md) erklärt, wie du eigene Angaben für eine gemeinsam genutzte Vault ergänzt.
 
-In der Windows-App öffnet **OBS-Studio → Streaming-PC verbinden** den Heimnetz-Assistenten und die Browserquellen. Unter **Geräte verbinden & Datenschutz** lässt sich dieselbe Verbindung mit einem QR-Code für das Handy nutzen. Beim ersten Einschalten bestätigt der Nutzer die gezielte Firewallregel. Die Live-Kamera im Handy-Browser benötigt HTTPS.
+In der Windows-App öffnet **OBS-Studio → Streaming-PC verbinden** den Heimnetz-Assistenten und die Browserquellen. Unter **Geräte verbinden & Datenschutz** lässt sich dieselbe Verbindung mit einem QR-Code für das Handy nutzen. Beim ersten Einschalten bestätigt der Nutzer die gezielte Firewallregel. Die Live-Kamera im Handy-Browser benötigt HTTPS. Das Scan-Overlay bleibt bis zum nächsten Barcode-Scan leer und zeigt ausschließlich diesen Artikel mit EAN, ggf. Einzelwert und Produktfoto. Es gibt keine Inventarliste und keinen Box-Gesamtwert im Stream. Vorhandene Browserquellen-Links bleiben gültig; einmal in OBS aktualisieren.
 
 [Desktop-Ansicht](docs/vorschau/inventar-desktop.webp) · [Smartphone-Ansicht](docs/vorschau/inventar-mobil.webp) · [Datenschutz](docs/vorschau/datenschutz.webp) · [Credits](docs/vorschau/credits.webp)
 
