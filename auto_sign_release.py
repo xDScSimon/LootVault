@@ -126,12 +126,72 @@ def openssh(tool):
     return tool
 
 
+class AgentUnavailable(RuntimeError):
+    """The local OpenSSH agent cannot be reached."""
+
+
 def agent_key_loaded():
-    try:
-        keys = run([openssh("ssh-add"), "-L"], timeout=10).decode().splitlines()
-    except RuntimeError as err:
-        raise RuntimeError("SSH-Agent nicht bereit. Auto-Signatur-Einrichtung starten.") from err
+    result = subprocess.run(
+        [openssh("ssh-add"), "-L"],
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        timeout=10,
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    if result.returncode == 2:
+        raise AgentUnavailable("SSH-Agent nicht erreichbar. Auto-Signatur-Einrichtung starten.")
+    if result.returncode == 1:
+        return False
+    if result.returncode:
+        raise RuntimeError("SSH-Agent konnte seine Schlüssel nicht auflisten.")
+    keys = result.stdout.decode().splitlines()
     return any(" ".join(key.split()[:2]) == signer(ROOT) for key in keys)
+
+
+def start_windows_agent():
+    """Request elevation for the service setup alone; keep signing in the user's session."""
+    powershell = Path(os.environ.get("SystemRoot", "C:/Windows")) / (
+        "System32/WindowsPowerShell/v1.0/powershell.exe"
+    )
+    if not powershell.is_file():
+        raise RuntimeError("Windows PowerShell fehlt. Den Dienst ssh-agent in Dienste starten.")
+    configure = (
+        "$ErrorActionPreference = 'Stop'; "
+        "try { Set-Service -Name ssh-agent -StartupType Automatic; "
+        "Start-Service -Name ssh-agent; exit 0 } "
+        "catch { Write-Error $_; exit 1 }"
+    )
+    encoded = base64.b64encode(configure.encode("utf-16-le")).decode("ascii")
+    command = (
+        "$ErrorActionPreference = 'Stop'; "
+        "$process = Start-Process -FilePath "
+        "(Join-Path $env:SystemRoot 'System32/WindowsPowerShell/v1.0/powershell.exe') "
+        "-Verb RunAs -Wait -PassThru -ArgumentList "
+        f"'-NoProfile','-NonInteractive','-EncodedCommand','{encoded}'; "
+        "exit $process.ExitCode"
+    )
+    print("Windows-SSH-Agent wird eingerichtet. Bestätige die Administratorabfrage.", flush=True)
+    try:
+        run([str(powershell), "-NoProfile", "-NonInteractive", "-Command", command], timeout=300)
+    except (OSError, RuntimeError, subprocess.SubprocessError) as err:
+        raise RuntimeError(
+            "SSH-Agent konnte nicht aktiviert werden. Bestätige die Windows-Administratorabfrage "
+            "oder aktiviere den Dienst ssh-agent als Administrator und starte die Einrichtung erneut."
+        ) from err
+
+
+def prepare_agent():
+    try:
+        return agent_key_loaded()
+    except AgentUnavailable:
+        start_windows_agent()
+    try:
+        return agent_key_loaded()
+    except AgentUnavailable as err:
+        raise RuntimeError(
+            "SSH-Agent ist nach dem Dienststart weiterhin nicht erreichbar. "
+            "Prüfe den Dienst OpenSSH Authentication Agent in Windows."
+        ) from err
 
 
 def sign_candidate(candidate):
@@ -244,13 +304,11 @@ def install():
     print("Personen und Dienste mit Schreibzugriff auf main beeinflussen damit, was signiert wird.")
     if input("Automatische Freigabe für main einrichten? Tippe main und drücke Enter: ").strip() != BRANCH:
         return
-    try:
-        loaded = agent_key_loaded()
-    except RuntimeError:
-        loaded = False
-    if not loaded:
-        key = input("Pfad zum vorhandenen privaten LootVault-Schlüssel [Enter = Standard]: ").strip().strip('"')
-        key = Path(key).expanduser() if key else Path.home() / ".ssh" / "lootvault-release"
+    if not prepare_agent():
+        default_key = Path.home() / ".ssh" / "lootvault-release"
+        print(f"Vorhandener Standard-Schlüssel: {default_key}")
+        key = input("Anderer Schlüsselpfad [Enter = oben angezeigter Schlüssel]: ").strip().strip('"')
+        key = Path(key).expanduser() if key else default_key
         if not key.is_file():
             raise FileNotFoundError(f"Schlüssel fehlt: {key}")
         run([openssh("ssh-add"), str(key)], timeout=180, interactive=True)

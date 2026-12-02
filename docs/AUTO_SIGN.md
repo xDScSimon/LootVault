@@ -9,7 +9,7 @@ Die automatische Signatur läuft auf dem Windows-PC mit dem vorhandenen LootVaul
 3. `main` eintippen, wenn künftig erfolgreiche Builds dieses Branches automatisch signiert werden sollen. Die Vorschau und die Freigabe bilden damit denselben Vertrauenspfad über GitHub. Personen und Dienste mit Schreibzugriff auf `main` können beeinflussen, was signiert wird.
 4. Falls der Schlüssel noch nicht im SSH-Agenten liegt, die Passphrase einmal lokal eingeben. Der Standardschlüssel liegt unter `%USERPROFILE%\.ssh\lootvault-release`. Bei einem anderen Schlüsselpfad fragt das Skript nach.
 
-Falls der Windows-SSH-Agent deaktiviert ist, in einer **PowerShell als Administrator** den Dienst einmal aktivieren und danach die Einrichtung im normalen Benutzerkonto wiederholen.
+Wenn der Windows-SSH-Agent nicht erreichbar ist, fordert die Einrichtung einmal Administratorrechte an, um den Dienst automatisch zu starten. Danach wird der bestehende Schlüssel im normalen Benutzerkonto geladen. Alternativ kannst du den Dienst in einer **PowerShell als Administrator** aktivieren und anschließend die Einrichtung erneut starten.
 
 ```powershell
 Set-Service ssh-agent -StartupType Automatic

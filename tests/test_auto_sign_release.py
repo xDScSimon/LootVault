@@ -132,6 +132,40 @@ class ReleaseSignerCase(unittest.TestCase):
                 signing.ensure_github_access()
         run.assert_not_called()
 
+    def test_empty_agent_does_not_require_elevation(self):
+        with patch.object(signing.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, b"", b"")):
+            self.assertFalse(signing.agent_key_loaded())
+
+    def test_unavailable_agent_is_distinguished_from_empty_agent(self):
+        with patch.object(signing.subprocess, "run", return_value=subprocess.CompletedProcess([], 2, b"", b"")):
+            with self.assertRaises(signing.AgentUnavailable):
+                signing.agent_key_loaded()
+
+    def test_setup_starts_unavailable_service_and_rechecks_agent(self):
+        with patch.object(signing, "agent_key_loaded", side_effect=[signing.AgentUnavailable(), False]) as check, \
+                patch.object(signing, "start_windows_agent") as start:
+            self.assertFalse(signing.prepare_agent())
+        start.assert_called_once_with()
+        self.assertEqual(check.call_count, 2)
+
+    def test_setup_reuses_reachable_agent(self):
+        with patch.object(signing, "agent_key_loaded", return_value=True), \
+                patch.object(signing, "start_windows_agent") as start:
+            self.assertTrue(signing.prepare_agent())
+        start.assert_not_called()
+
+    def test_service_configuration_requests_elevation_only_for_ssh_agent(self):
+        with patch.object(signing.Path, "is_file", return_value=True), \
+                patch.object(signing, "run") as run:
+            signing.start_windows_agent()
+        command = run.call_args.args[0][-1]
+        self.assertIn("-Verb RunAs -Wait", command)
+        encoded = command.split("'-EncodedCommand','")[1].split("'")[0]
+        script = base64.b64decode(encoded).decode("utf-16-le")
+        self.assertIn("Set-Service -Name ssh-agent -StartupType Automatic", script)
+        self.assertIn("Start-Service -Name ssh-agent", script)
+        self.assertNotIn("ssh-add", script)
+
     @unittest.skipUnless(os.environ.get("LOOTVAULT_TEST_AGENT") == "1", "requires a CI SSH agent")
     def test_signing_uses_the_agent_and_verifies_the_result(self):
         with TemporaryDirectory() as work:
