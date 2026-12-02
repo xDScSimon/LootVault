@@ -2,11 +2,13 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
-## Inventar ab 1.7.0
+## Inventar und Geräteverbindung ab 1.8.0
 
 Spectrum setzt die Suche, Bereichsfilter und Artikel in den Mittelpunkt. Rechts stehen Sammlungswert, Bestand, Giveaway-Menge und Live-Sync. Der Katalog zeigt 24 Ergebnisse pro Seite. Die Suche durchsucht alle Artikel. Der CSV-Export erfasst den gesamten Bestand.
 
 Unter **Einstellungen → Datenschutz & Verbindungen** findest du Privatmodus, EAN-Freigabe, aktuelle Verbindungsdaten sowie Links zur Datenschutzerklärung und zum OBS-Setup. Die [Anleitung für Betreiber](docs/DATENSCHUTZ.md) erklärt, wie du eigene Angaben für eine gemeinsam genutzte Vault ergänzt.
+
+In der Windows-App öffnet **OBS-Studio → Streaming-PC verbinden** den Heimnetz-Assistenten und die Browserquellen. Unter **Geräte verbinden & Datenschutz** lässt sich dieselbe Verbindung mit einem QR-Code für das Handy nutzen. Beim ersten Einschalten bestätigt der Nutzer die gezielte Firewallregel. Die Live-Kamera im Handy-Browser benötigt HTTPS.
 
 [Desktop-Ansicht](docs/vorschau/inventar-desktop.webp) · [Smartphone-Ansicht](docs/vorschau/inventar-mobil.webp) · [Datenschutz](docs/vorschau/datenschutz.webp) · [Credits](docs/vorschau/credits.webp)
 

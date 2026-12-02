@@ -113,3 +113,6 @@
        Datenschutz & Verbindungen wieder sichtbar. Aktuelle Vault- und
        Scanner-Adresse, Kamera-Status und Eingaben zum Privatmodus auf einer Seite.
        Liste und Galerie zeigen 24 Artikel pro Seite, Suche mit / öffnen.
+1.8.0  Heimnetz-Assistent für OBS und Handy in der Desktop-App. Automatische
+       Adressauswahl, gezielte Windows-Firewallfreigabe, sofort nutzbarer OBS-Link
+       und Handy-QR-Code. Gespeicherte LAN-Freigabe, lokale Rückfallverbindung.

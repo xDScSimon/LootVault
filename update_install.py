@@ -232,7 +232,7 @@ def install(path, root=ROOT, required_version=None, progress=None):
             for folder, names, sub in [
                 (
                     data,
-                    ("login.secret", "creator_state.json", "scanner_source.json"),
+                    ("login.secret", "creator_state.json", "scanner_source.json", "desktop_network.json"),
                     "data-config",
                 ),
                 (

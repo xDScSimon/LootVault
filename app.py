@@ -1021,11 +1021,14 @@ def set_scanner_source(body: ScannerSource):
 def lan_addresses():
     import ipaddress, socket
 
+    if os.environ.get("LOOTVAULT_ADVERTISE_LAN") == "0":
+        return []
+    desktop_lan = os.environ.get("LOOTVAULT_DESKTOP_LAN")
+    if desktop_lan:
+        from desktop_server import private_ipv4
+        return [f"http://{desktop_lan}:8765"] if private_ipv4(desktop_lan) else []
     host = os.environ.get("LOOTVAULT_HOST", "127.0.0.1")
-    if (
-        host in ("localhost", "127.0.0.1", "::1")
-        or os.environ.get("LOOTVAULT_ADVERTISE_LAN") == "0"
-    ):
+    if host in ("localhost", "127.0.0.1", "::1"):
         return []
     try:
         ips = socket.getaddrinfo(

@@ -140,7 +140,7 @@
               </dl>
             </section>
             <button type="button" class="privacy-shortcut" id="openPrivacySettings" aria-haspopup="dialog">
-              <span><strong>Datenschutz &amp; Verbindungen</strong><small id="privacyBadge">Status wird geladen …</small></span>
+              <span><strong>Geräte verbinden &amp; Datenschutz</strong><small id="privacyBadge">Status wird geladen …</small></span>
               <span aria-hidden="true">›</span>
             </button>
           </aside>
@@ -755,6 +755,30 @@
         <h3>Datenschutz &amp; Verbindungen</h3>
         <p>Wähle, welche Daten deine Vault verlassen dürfen, und prüfe, wie dieses Gerät verbunden ist.</p>
       </div>
+      <section class="tool-section connection-card lan-card" aria-labelledby="lanTitle">
+        <h3 id="lanTitle">Handy &amp; Streaming-PC verbinden</h3>
+        <p class="field-help">Gleicher Router oder direktes privates LAN.</p>
+        <div id="connectionLanControls" hidden>
+          <label id="connectionLanChoice" hidden>Netzwerkadresse
+            <select id="connectionLanAddress"></select>
+          </label>
+          <div class="lan-actions">
+            <button type="button" class="primary" id="connectionLanEnable">Heimnetz verbinden</button>
+            <button type="button" id="connectionLanDisable" hidden>Heimnetz trennen</button>
+          </div>
+          <p id="connectionLanStatus" role="status">Verbindung wird geprüft …</p>
+        </div>
+        <p id="connectionLanHint" class="field-help" hidden>Öffne diese Einstellung in der LootVault-Desktop-App am Vault-PC.</p>
+        <div id="connectionLanLink" hidden>
+          <label>Adresse für dein Handy<input id="lanPhoneUrl" readonly></label>
+          <button type="button" id="lanCopyAddress">Adresse kopieren</button>
+          <figure class="lan-qr">
+            <img id="lanPhoneQr" alt="QR-Code zur LootVault">
+            <figcaption>Mit der Handy-Kamera scannen und in LootVault anmelden.</figcaption>
+          </figure>
+          <small>LAN nutzt HTTP. Für die Live-Kamera im Handy-Browser kannst du über HTTPS (z. B. Tailscale) verbinden.</small>
+        </div>
+      </section>
       <section class="tool-section" id="privacySettings" aria-labelledby="privacySettingsTitle">
         <div class="section-heading">
           <h3 id="privacySettingsTitle">Datenverarbeitung</h3>
@@ -930,6 +954,13 @@
       </p>
       <div class="tool-section setup-step">
         <h3><span>01</span> Verbindung</h3>
+        <div class="lan-obs-connect" id="obsLanControls" hidden>
+          <label id="obsLanChoice" hidden>Netzwerkadresse
+            <select id="obsLanAddress"></select>
+          </label>
+          <button type="button" class="primary" id="obsLanEnable">Streaming-PC verbinden</button>
+          <p id="obsLanStatus" role="status">Verbindung wird geprüft …</p>
+        </div>
         <label
           >LOOTVAULT-Adresse für OBS<input
             type="url"
@@ -939,8 +970,7 @@
             autocomplete="off"
         /></label>
         <small
-          >Leer lassen für diese Adresse. Für OBS auf einem zweiten PC die LAN-
-          oder Tailscale-Adresse des LOOTVAULT-PCs eintragen.</small
+          >Wähle „Streaming-PC verbinden“ für das Heimnetz. Alternativ kannst du deine HTTPS-Adresse eintragen. Leer gilt für OBS auf diesem PC.</small
         >
         <label>Box-Monat<input type="month" id="obsMonth" /></label>
       </div>
