@@ -39,3 +39,5 @@ WebView2-Fenster und Tray bedienen, echte OBS-Browserquelle und Kamera prüfen, 
 über das eigene Heimnetz/Tailnet, UAC und Firewallregel auf dem tatsächlichen Vault-PC sowie Laufzeit/Speicherplatz mit der tatsächlichen Sammlung prüfen.
 
 UI-Polish: HTTP-Test für authentifizierten Konto-Anzeigenamen und Validierung; Browserprüfung für Persistenz, Außenklick und acht Social-Tooltips.
+Browserprüfung: Inventar-Multi-Auswahl und gemeinsame Bereichszuordnung,
+Uiverse-Checkboxen und neuer Live-Sync-Schalter.

@@ -325,7 +325,7 @@ def check_browser(page, password, previews, server):
 
     live_sync = page.get_by_role("switch", name="Live-Sync")
     expect(live_sync).to_be_checked()
-    page.locator(".lv-sync-slider").click()
+    page.locator(".lv-neo-toggle").click()
     expect(live_sync).not_to_be_checked()
     expect(page.locator("#syncStatus")).to_have_text("Pausiert")
     page.reload()
@@ -344,6 +344,24 @@ def check_browser(page, password, previews, server):
     capture_item(page, "Vault Boy", "Fallout", "Figur", "24.90", barcode="4006381333931")
     capture_item(page, "Majoras Maske", "The Legend of Zelda", "Schlüsselanhänger", "8.50")
     capture_item(page, "Nuka-Cola Becher", "Fallout", "Tasse", "12.90")
+
+    page.locator("#selectPage").check()
+    expect(page.locator("#selectionCount")).to_have_text("3 markiert")
+    page.get_by_role("checkbox", name="Nuka-Cola Becher markieren", exact=True).uncheck()
+    expect(page.locator("#selectionCount")).to_have_text("2 markiert")
+    page.locator("#bulkGroup").select_option("Giveaway")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#bulkApply")
+    expect(page.locator("#selectionCount")).to_have_text("0 markiert")
+    page.click("#showGiveaways")
+    expect(page.locator(".entry")).to_have_count(2)
+    page.locator("#selectPage").check()
+    page.locator("#bulkGroup").select_option("Behalten")
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#bulkApply")
+    expect(page.locator("#selectionCount")).to_have_text("0 markiert")
+    page.locator('[data-group-tab=""]').click()
+    expect(page.locator(".entry")).to_have_count(3)
 
     entry = page.locator(".entry").filter(has=page.get_by_role("button", name="Nuka-Cola Becher", exact=True))
     with page.expect_response(lambda r: r.request.method == "PATCH" and r.url.endswith("/group")) as changed:

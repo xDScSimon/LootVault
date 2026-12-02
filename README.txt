@@ -160,6 +160,9 @@ WebView2, Python, OpenSSH und freien Speicher prüfen. Bei Versionskonflikten de
 Artikel erneut öffnen. Die Reichweite von EAN-Anbietern und Preise sind variabel.
 Plattformprüfung und Grenzen stehen in TESTBERICHT.txt.
 
+
+Mehrfachauswahl: einzelne Artikel oder die sichtbare Seite markieren; die Auswahl bleibt über Seiten und Filter erhalten. Markierte Artikel lassen sich nach Bestätigung gemeinsam einem Inventarbereich zuordnen. Unveränderte oder erfolgreiche Artikel werden abgewählt, fehlgeschlagene bleiben markiert. Alle normalen Checkboxen nutzen Neon-Animationen, Live-Sync den neuen Spektrum-Schalter.
+
 Versionsgeschichte
 1.0.0  Galerie, Live-Sync, sechs Themes, Credits.
 1.0.1  Mobile Quick Save; Online-Treffer eingeklappt.
@@ -299,3 +302,5 @@ Versionsgeschichte
        Updater bleibt erhalten. AXIOM erhält ein eigenes Neon-Cyber-Porträt.
 1.9.3  Abgerundete Theme-Scrollbars, lokaler Konto-Anzeigename, Uiverse-
        Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.
+       Neon-Checkboxen, Mehrfachauswahl und gemeinsame Bereichszuordnung,
+       neuer Live-Sync-Spektrum-Schalter.

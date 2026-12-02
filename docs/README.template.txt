@@ -160,5 +160,8 @@ WebView2, Python, OpenSSH und freien Speicher prüfen. Bei Versionskonflikten de
 Artikel erneut öffnen. Die Reichweite von EAN-Anbietern und Preise sind variabel.
 Plattformprüfung und Grenzen stehen in TESTBERICHT.txt.
 
+
+Mehrfachauswahl: einzelne Artikel oder die sichtbare Seite markieren; die Auswahl bleibt über Seiten und Filter erhalten. Markierte Artikel lassen sich nach Bestätigung gemeinsam einem Inventarbereich zuordnen. Unveränderte oder erfolgreiche Artikel werden abgewählt, fehlgeschlagene bleiben markiert. Alle normalen Checkboxen nutzen Neon-Animationen, Live-Sync den neuen Spektrum-Schalter.
+
 Versionsgeschichte
 {{CHANGELOG}}

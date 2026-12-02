@@ -34,6 +34,8 @@ let data = [],
   detailId = null;
 const pageSize = 24;
 let catalogPage = 0;
+const selectedItems = new Set();
+let selectionBusy = false;
 const fields = [
   "month",
   "name",
@@ -376,7 +378,7 @@ function catalogEntry(x) {
   const opts = inventoryGroups.map(name =>
     `<option${name === group ? " selected" : ""}>${esc(name)}</option>`
   ).join("");
-  return `<article class="entry"><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
+  return `<article class="entry"><label class="lv-check item-select" title="Artikel markieren"><input type="checkbox" data-select-item="${id}" aria-label="${title} markieren" ${selectedItems.has(id) ? "checked" : ""}><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
     <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span></div>
     <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
     <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
@@ -450,6 +452,8 @@ function render() {
   catalogPage = Math.max(0, Math.min(catalogPage, pageCount - 1));
   const first = catalogPage * pageSize;
   const pageItems = matches.slice(first, first + pageSize);
+  const existing = new Set(data.map(item => item.id));
+  for (const id of selectedItems) if (!existing.has(id)) selectedItems.delete(id);
   $("pagination").hidden = pageCount === 1;
   $("pageRange").textContent = pageCount === 1 ? "" : `${catalogPage + 1} / ${pageCount}`;
   $("pagePrev").disabled = catalogPage === 0;
@@ -462,6 +466,7 @@ function render() {
   $("list").innerHTML = pageItems.map(catalogEntry).join("") || (data.length
     ? '<div class="blank"><h2>Keine passenden Artikel</h2><button class="secondary" data-shortcut="all">Alle Artikel anzeigen</button></div>'
     : '<div class="blank"><h2>Dein Inventar ist leer</h2><button class="secondary" data-screen-link="capture">Ersten Artikel erfassen</button></div>');
+  renderSelection();
 }
 
 function resetCatalogPage() {
@@ -518,6 +523,7 @@ const groupPending = new Set();
 async function changeGroup(id, group, select) {
   const x = data.find((item) => item.id === id);
   if (!x || groupPending.has(id)) return;
+  if (selectionBusy) { select.value = x.inventory_group || "Behalten"; return; }
   if (editing === id) {
     alert(
       "Du bearbeitest diesen Artikel gerade. Bitte den Inventarbereich im Formular ändern und speichern.",
@@ -3404,8 +3410,68 @@ for (const modal of document.querySelectorAll("dialog.dialog")) {
   modal.addEventListener("click", event => {
     const dismiss = backdropDown && outside(event);
     backdropDown = false;
-    if (!dismiss || updateInstalling || updateWorking || backupBusy || lanBusy || obsBusy || busy || saving || photoLoading) return;
+    if (!dismiss || updateInstalling || updateWorking || backupBusy || lanBusy || obsBusy || busy || saving || photoLoading || selectionBusy) return;
     if (modal.id === "creditsDialog") creditsFromSettings = false;
     modal.close();
   });
 }
+
+function renderSelection() {
+  const boxes = [...document.querySelectorAll("[data-select-item]")];
+  for (const box of boxes) {
+    box.checked = selectedItems.has(Number(box.dataset.selectItem));
+    box.disabled = selectionBusy;
+    box.closest(".entry").classList.toggle("is-selected", box.checked);
+  }
+  const count = boxes.filter(box => box.checked).length;
+  $("selectPage").checked = boxes.length > 0 && count === boxes.length;
+  $("selectPage").indeterminate = count > 0 && count < boxes.length;
+  $("selectPage").disabled = selectionBusy || !boxes.length;
+  $("selectionCount").textContent = selectedItems.size + " markiert";
+  $("selectionActions").hidden = !selectedItems.size;
+  for (const id of ["bulkGroup","bulkApply","selectionClear"]) $(id).disabled = selectionBusy;
+}
+document.addEventListener("change", event => {
+  const box = event.target.closest("[data-select-item]");
+  if (!box || selectionBusy) return;
+  const id = Number(box.dataset.selectItem);
+  if (box.checked) selectedItems.add(id); else selectedItems.delete(id);
+  renderSelection();
+});
+$("selectPage").onchange = event => {
+  for (const box of document.querySelectorAll("[data-select-item]")) {
+    const id = Number(box.dataset.selectItem);
+    if (event.target.checked) selectedItems.add(id); else selectedItems.delete(id);
+  }
+  renderSelection();
+};
+$("selectionClear").onclick = () => { selectedItems.clear(); $("selectionStatus").textContent = ""; renderSelection(); };
+$("bulkApply").onclick = async () => {
+  const group = $("bulkGroup").value;
+  if (selectionBusy || !inventoryGroups.includes(group) || !selectedItems.size) return;
+  const targets = data.filter(item => selectedItems.has(item.id));
+  if (!confirm(targets.length + " markierte Artikel in „" + group + "“ verschieben?")) return;
+  selectionBusy = true;
+  renderSelection();
+  let done = 0, failed = 0;
+  try {
+    for (const item of targets) {
+      if (editing === item.id || groupPending.has(item.id) || stockPending.has(item.id)) { failed++; continue; }
+      try {
+        if (item.inventory_group !== group) await api("/api/items/" + item.id + "/group", {
+          method:"PATCH", headers:{"Content-Type":"application/json","If-Match":item.version},
+          body:JSON.stringify({inventory_group:group})
+        });
+        selectedItems.delete(item.id);
+        done++;
+      } catch (error) { failed++; }
+    }
+    await load();
+  } catch (error) {
+    $("selectionStatus").textContent = "Abgleich fehlgeschlagen – bitte erneut synchronisieren.";
+  } finally {
+    selectionBusy = false;
+    $("selectionStatus").textContent = done + " zugeordnet" + (failed ? " · " + failed + " nicht geändert (weiter markiert)" : "");
+    renderSelection();
+  }
+};

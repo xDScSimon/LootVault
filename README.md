@@ -45,3 +45,5 @@ Die Versionsquelle ist VERSION.txt. Nach Änderungen an der [Anleitungsvorlage](
 
 ### UI Polish
 Konto-Anzeigename, themeabhängige Scrollbars, Uiverse-Tooltips und Neon-Eingaben; Dialoge schließen per Außenklick.
+
+Mehrfachauswahl über Neon-Checkboxen, gemeinsame Bereichszuordnung und neuer Live-Sync-Spektrum-Schalter.

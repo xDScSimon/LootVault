@@ -136,3 +136,5 @@
        Updater bleibt erhalten. AXIOM erhält ein eigenes Neon-Cyber-Porträt.
 1.9.3  Abgerundete Theme-Scrollbars, lokaler Konto-Anzeigename, Uiverse-
        Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.
+       Neon-Checkboxen, Mehrfachauswahl und gemeinsame Bereichszuordnung,
+       neuer Live-Sync-Spektrum-Schalter.

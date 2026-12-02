@@ -67,14 +67,49 @@
               <h2 id="syncLabel">Live-Sync</h2>
               <small id="syncStatus" role="status">Verbindung wird geprüft …</small>
             </div>
-            <!--
-            From Uiverse.io by OfficialRedx09 - https://uiverse.io/OfficialRedx09/hot-rattlesnake-41
-            MIT License, Copyright (c) gharsh11032000 (Harsh Gupta), OfficialRedx09
-            -->
-            <label class="lv-sync-switch">
-              <input id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel">
-              <span class="lv-sync-slider" aria-hidden="true"></span>
-            </label>
+            <!-- From Uiverse.io by chicogale - https://uiverse.io/chicogale/tall-starfish-3
+MIT License, Copyright (c) chicogale (federico) -->
+<div class="lv-neo-toggle-container">
+  <input class="lv-neo-toggle-input" id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel" />
+  <label class="lv-neo-toggle" for="syncToggle">
+    <div class="lv-neo-track">
+      <div class="lv-neo-background-layer"></div>
+      <div class="lv-neo-grid-layer"></div>
+      <div class="lv-neo-spectrum-analyzer">
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+      </div>
+      <div class="lv-neo-track-highlight"></div>
+    </div>
+
+    <div class="lv-neo-thumb">
+      <div class="lv-neo-thumb-ring"></div>
+      <div class="lv-neo-thumb-core">
+        <div class="lv-neo-thumb-icon">
+          <div class="lv-neo-thumb-wave"></div>
+          <div class="lv-neo-thumb-pulse"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lv-neo-gesture-area"></div>
+
+    <div class="lv-neo-interaction-feedback">
+      <div class="lv-neo-ripple"></div>
+      <div class="lv-neo-progress-arc"></div>
+    </div>
+
+    <div class="lv-neo-status">
+      <div class="lv-neo-status-indicator">
+        <div class="lv-neo-status-dot"></div>
+        <div class="lv-neo-status-text"></div>
+      </div>
+    </div>
+  </label>
+</div>
             <small id="lastSyncTime"></small>
             <button type="button" class="sync-now" id="syncNow">Jetzt abgleichen</button>
           </section>
@@ -118,8 +153,20 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
               <option value="Wunschliste">Wunschliste</option>
               <option value="Nicht mehr vorhanden">Nicht mehr vorhanden</option>
             </select>
+            <!-- From Uiverse.io by 3HugaDa3 - https://uiverse.io/3HugaDa3/sour-bulldog-7
+MIT License, Copyright (c) 3HugaDa3 (Daniil) -->
+            <div class="selection-bar">
+              <label class="lv-check selection-all"><input type="checkbox" id="selectPage" aria-label="Sichtbare Seite markieren"/><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Seite markieren</span></label>
+              <strong id="selectionCount" role="status">0 markiert</strong>
+              <div id="selectionActions" hidden>
+                <select id="bulkGroup" aria-label="Bereich für markierte Artikel"><option value="">Bereich wählen</option><option>Behalten</option><option>Giveaway</option><option>Nicht mehr vorhanden</option><option>Wunschliste</option></select>
+                <button type="button" id="bulkApply">Zuordnen</button>
+                <button type="button" id="selectionClear" class="secondary">Auswahl aufheben</button>
+              </div>
+              <small id="selectionStatus" role="status"></small>
+            </div>
             <div class="catalog-columns" id="catalogColumns" aria-hidden="true" hidden>
-              <span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
+              <span aria-hidden="true"></span><span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
             </div>
             <div id="list" aria-label="Artikel"></div>
             <div class="list-line">
@@ -354,20 +401,20 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
                   <section id="research" aria-live="polite" hidden></section>
                 </details>
                 <label
-                  ><input
+                   class="lv-check"><input
                     id="autoScan"
                     type="checkbox"
                     checked
                     style="width: auto"
-                  />
+                  /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Foto automatisch auswerten</label
                 ><label
-                  ><input
+                   class="lv-check"><input
                     id="autoWeb"
                     type="checkbox"
                     checked
                     style="width: auto"
-                  />
+                  /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Automatisch online nach Produktdaten &amp; Preisen
                   suchen</label
                 ><small
@@ -375,7 +422,7 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
                   gesendet. Fotos bleiben bei Ollama.</small
                 ><small id="aiHint"></small
                 ><label
-                  ><input id="seriesMode" type="checkbox" style="width: auto" />
+                   class="lv-check"><input id="seriesMode" type="checkbox" style="width: auto" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Serienmodus: nach dem Speichern zum Foto-Button
                   springen</label
                 >
@@ -453,11 +500,11 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
                     </button>
                   </div>
                   <label
-                    ><input
+                     class="lv-check"><input
                       id="cameraObsAuto"
                       type="checkbox"
                       style="width: auto"
-                    />
+                    /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     Aufgenommene Produktfotos sofort an OBS senden (auch
                     ungespeichert)</label
                   >
@@ -597,7 +644,7 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
       <section class="tool-section" id="watermarkSettings">
         <h3>Creator-Hintergrund</h3>
         <label
-          ><input id="creatorBg" type="checkbox" checked /> xDScSimon-Logo
+           class="lv-check"><input id="creatorBg" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> xDScSimon-Logo
           dezent anzeigen</label
         ><label for="creatorOpacity"
           >Sichtbarkeit:
@@ -625,7 +672,7 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
       <section class="tool-section" id="rgbSettings">
         <h3>RGB-Rahmen</h3>
         <label
-          ><input checked="" id="rgbBorders" type="checkbox" /> Animierte
+           class="lv-check"><input checked="" id="rgbBorders" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Animierte
           RGB-Umrandungen</label
         ><label
           >Farbwechsel-Geschwindigkeit<select id="rgbSpeed">
@@ -666,10 +713,10 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
           verwalten.
         </p>
         <div hidden="" id="updateControls">
-          <label class="toggle-row"
-            ><input id="updateEnabled" type="checkbox" /> Online-Updates
+          <label class="toggle-row lv-check"
+            ><input id="updateEnabled" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Online-Updates
             aktivieren</label
-          ><label class="toggle-row"><input id="updateStartup" type="checkbox" checked /> Beim Programmstart automatisch nach Updates suchen</label>
+          ><label class="toggle-row lv-check"><input id="updateStartup" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Beim Programmstart automatisch nach Updates suchen</label>
           <small>Die Prüfung läuft im Hintergrund. Installiert wird ausschließlich nach deiner Bestätigung und mit gültiger Release-Signatur.</small>
           <small id="updateLastCheck"></small>
           <div>
@@ -815,11 +862,11 @@ MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
         </div>
         <div class="privacy-options">
           <div>
-            <label class="toggle-row"><input id="localMode" type="checkbox" aria-describedby="localModeHelp" checked> Privatmodus</label>
+            <label class="toggle-row lv-check"><input id="localMode" type="checkbox" aria-describedby="localModeHelp" checked><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Privatmodus</label>
             <p id="localModeHelp">Gilt für alle Geräte. Die Produktsuche bleibt im Inventar. Webrecherche und Ollama-Fotoerkennung sind gesperrt.</p>
           </div>
           <div>
-            <label class="toggle-row"><input id="eanOnline" type="checkbox" aria-describedby="eanOnlineHelp"> EAN online nachschlagen</label>
+            <label class="toggle-row lv-check"><input id="eanOnline" type="checkbox" aria-describedby="eanOnlineHelp"><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> EAN online nachschlagen</label>
             <p id="eanOnlineHelp">Außerhalb des Privatmodus darf LootVault eine EAN ohne lokalen Treffer bei Open Products Facts nachschlagen.</p>
           </div>
         </div>
@@ -959,7 +1006,7 @@ MIT License, Copyright (c) EcheverriaJesus (Jesus), akshat-patel28 (Akshat Patel
     <div class="tool-section">
       <h3>Hinweise</h3>
       <label
-        ><input id="newNotice" type="checkbox" style="width: auto" /> Neu
+         class="lv-check"><input id="newNotice" type="checkbox" style="width: auto" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Neu
         sichtbare Artikel melden (in geöffneter App)</label
       >
       <div id="noticeStatus" role="status"></div>
