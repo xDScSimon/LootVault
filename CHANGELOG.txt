@@ -138,3 +138,8 @@
        Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.
        Neon-Checkboxen, Mehrfachauswahl und gemeinsame Bereichszuordnung,
        neuer Live-Sync-Spektrum-Schalter.
+
+1.9.30 Entwicklungsbuild (Beta): Command Center mit echten Bestandskennzahlen,
+       Box-Monaten, Bereichsverteilung, zuletzt erfassten Artikeln und Schnellzugriff.
+       Neue Desktop-Seitenleiste, responsive Navigation, Update Center als Hauptansicht.
+       Signaturprüfung, Sicherung, Rollback und automatischer Neustart unverändert.

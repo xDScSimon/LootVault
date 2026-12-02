@@ -1,11 +1,11 @@
-LOOTVAULT 1.9.3 • Installation und Betrieb
+LOOTVAULT 1.9.30 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
 regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint
 bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“. Der Hinweis kann
 ausgeblendet werden; im Fußbereich bleibt der Update-Link verfügbar.
-Unter Einstellungen > Systemverwaltung > Update Center stehen installierte und
+In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
 lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
 nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
@@ -21,11 +21,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.3.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.30.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.3.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.30.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -47,9 +47,9 @@ Klartextpasswort enthalten. Bei Verlust am PC RESET_VAULTPW.bat ausführen.
 Bei LOOTVAULT_PASSWORD verwaltest du das Passwort über die Umgebung.
 
 Inventar, Fotos und Wiederherstellung
-Die Vault öffnet das Inventar. Mit „Artikel erfassen“ einen Eintrag anlegen.
+Die Vault öffnet das Command Center mit Bestandswert, Stückzahlen, Giveaway-Pool, Box-Monaten und zuletzt erfassten Artikeln. Über die Navigation öffnest du Inventar, Erfassung, Giveaways, Wunschliste, Auswertung, OBS und Update Center. Mit „Artikel erfassen“ einen Eintrag anlegen.
 Oben nach Alle, Behalten, Giveaway, Wunschliste oder Nicht mehr vorhanden filtern.
-Die Startansicht zeigt die Sammlung und den Live-Sync neben der Artikelliste.
+Im Inventar stehen Sammlung und Live-Sync neben der Artikelliste.
 Auf schmalen Bildschirmen steht Live-Sync oberhalb des Katalogs.
 Liste und Galerie zeigen je 24 Positionen pro Seite. Die Suche erfasst den gesamten
 Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
@@ -304,3 +304,8 @@ Versionsgeschichte
        Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.
        Neon-Checkboxen, Mehrfachauswahl und gemeinsame Bereichszuordnung,
        neuer Live-Sync-Spektrum-Schalter.
+
+1.9.30 Entwicklungsbuild (Beta): Command Center mit echten Bestandskennzahlen,
+       Box-Monaten, Bereichsverteilung, zuletzt erfassten Artikeln und Schnellzugriff.
+       Neue Desktop-Seitenleiste, responsive Navigation, Update Center als Hauptansicht.
+       Signaturprüfung, Sicherung, Rollback und automatischer Neustart unverändert.

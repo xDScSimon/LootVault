@@ -2,9 +2,13 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.30 – Command Center (Entwicklungsbuild)
+
+Eigene Startseite mit tatsächlichen Inventardaten, Box-Monaten, Bereichsverteilung, neuen Artikeln und Schnellzugriff. Die Desktop-Seitenleiste bündelt Inventar, Erfassung, Giveaways, Wunschliste, Auswertung, OBS und Updates. Auf kleinen Displays passt sich die Navigation an. Themes und RGB bleiben erhalten. Die 1.9.x-Reihe ist die Entwicklungslinie; der erste offizielle Release wird separat freigegeben.
+
 ## Integriertes Update Center
 
-Die Windows-App prüft standardmäßig beim Start im Hintergrund auf neuere Releases. Bei einem Treffer zeigt sie den Versionsvergleich, Release-Notizen und „Update installieren & neu starten“. Installation erst nach Bestätigung, mit Signaturprüfung, Pflicht-Backup und anschließendem Neustart. Startprüfung und Online-Updates sind getrennt einstellbar. Offline bleibt LootVault nutzbar; der unabhängige Reparatur-Updater bleibt erhalten.
+Das Update Center ist direkt in der Hauptnavigation integriert. Die Windows-App prüft standardmäßig beim Start im Hintergrund auf neuere Releases. Bei einem Treffer zeigt sie den Versionsvergleich, Release-Notizen und „Update installieren & neu starten“. Installation erst nach Bestätigung, mit Signaturprüfung, Pflicht-Backup und anschließendem Neustart. Startprüfung und Online-Updates sind getrennt einstellbar. Offline bleibt LootVault nutzbar; der unabhängige Reparatur-Updater bleibt erhalten.
 
 ## Inventar und Geräteverbindung ab 1.8.0
 
