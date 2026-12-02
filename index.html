@@ -31,8 +31,10 @@
         <div class="account">
           <button type="button" id="settingsOpen" aria-haspopup="dialog">Einstellungen</button>
           <details class="account-menu">
-            <summary>Konto</summary>
+            <summary><span class="account-avatar" aria-hidden="true">●</span><span id="accountLabel">Konto</span></summary>
             <div>
+              <div class="account-identity"><small>Lokales Vault-Konto</small><strong id="accountName">Lokales Konto</strong></div>
+              <button type="button" id="accountRename">Anzeigenamen ändern</button>
               <button type="button" id="passwordChange">Passwort ändern</button>
               <button type="button" id="logout">Abmelden</button>
             </div>
@@ -65,20 +67,57 @@
               <h2 id="syncLabel">Live-Sync</h2>
               <small id="syncStatus" role="status">Verbindung wird geprüft …</small>
             </div>
-            <!--
-            From Uiverse.io by OfficialRedx09 - https://uiverse.io/OfficialRedx09/hot-rattlesnake-41
-            MIT License, Copyright (c) gharsh11032000 (Harsh Gupta), OfficialRedx09
-            -->
-            <label class="lv-sync-switch">
-              <input id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel">
-              <span class="lv-sync-slider" aria-hidden="true"></span>
-            </label>
+            <!-- From Uiverse.io by chicogale - https://uiverse.io/chicogale/tall-starfish-3
+MIT License, Copyright (c) chicogale (federico) -->
+<div class="lv-neo-toggle-container">
+  <input class="lv-neo-toggle-input" id="syncToggle" type="checkbox" role="switch" aria-labelledby="syncLabel" />
+  <label class="lv-neo-toggle" for="syncToggle">
+    <div class="lv-neo-track">
+      <div class="lv-neo-background-layer"></div>
+      <div class="lv-neo-grid-layer"></div>
+      <div class="lv-neo-spectrum-analyzer">
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+        <div class="lv-neo-spectrum-bar"></div>
+      </div>
+      <div class="lv-neo-track-highlight"></div>
+    </div>
+
+    <div class="lv-neo-thumb">
+      <div class="lv-neo-thumb-ring"></div>
+      <div class="lv-neo-thumb-core">
+        <div class="lv-neo-thumb-icon">
+          <div class="lv-neo-thumb-wave"></div>
+          <div class="lv-neo-thumb-pulse"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="lv-neo-gesture-area"></div>
+
+    <div class="lv-neo-interaction-feedback">
+      <div class="lv-neo-ripple"></div>
+      <div class="lv-neo-progress-arc"></div>
+    </div>
+
+    <div class="lv-neo-status">
+      <div class="lv-neo-status-indicator">
+        <div class="lv-neo-status-dot"></div>
+        <div class="lv-neo-status-text"></div>
+      </div>
+    </div>
+  </label>
+</div>
             <small id="lastSyncTime"></small>
             <button type="button" class="sync-now" id="syncNow">Jetzt abgleichen</button>
           </section>
           <div class="catalog">
             <div class="toolbar">
-              <label class="search">
+              <!-- From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) -->
+              <label class="search lv-neon-search"><span class="lv-neon-layer lv-neon-glow" aria-hidden="true"></span><span class="lv-neon-layer lv-neon-edge" aria-hidden="true"></span>
                 <span class="search-icon" aria-hidden="true"></span>
                 <input id="search" type="search" aria-label="Inventar durchsuchen" placeholder="Artikel oder EAN suchen" title="Nach Artikel, Franchise oder EAN suchen">
                 <kbd aria-hidden="true">/</kbd>
@@ -114,8 +153,20 @@
               <option value="Wunschliste">Wunschliste</option>
               <option value="Nicht mehr vorhanden">Nicht mehr vorhanden</option>
             </select>
+            <!-- From Uiverse.io by 3HugaDa3 - https://uiverse.io/3HugaDa3/sour-bulldog-7
+MIT License, Copyright (c) 3HugaDa3 (Daniil) -->
+            <div class="selection-bar">
+              <label class="lv-check selection-all"><input type="checkbox" id="selectPage" aria-label="Sichtbare Seite markieren"/><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Seite markieren</span></label>
+              <strong id="selectionCount" role="status">0 markiert</strong>
+              <div id="selectionActions" hidden>
+                <select id="bulkGroup" aria-label="Bereich für markierte Artikel"><option value="">Bereich wählen</option><option>Behalten</option><option>Giveaway</option><option>Nicht mehr vorhanden</option><option>Wunschliste</option></select>
+                <button type="button" id="bulkApply">Zuordnen</button>
+                <button type="button" id="selectionClear" class="secondary">Auswahl aufheben</button>
+              </div>
+              <small id="selectionStatus" role="status"></small>
+            </div>
             <div class="catalog-columns" id="catalogColumns" aria-hidden="true" hidden>
-              <span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
+              <span aria-hidden="true"></span><span>Artikel</span><span>Menge &amp; Wert</span><span>Bereich</span>
             </div>
             <div id="list" aria-label="Artikel"></div>
             <div class="list-line">
@@ -350,20 +401,20 @@
                   <section id="research" aria-live="polite" hidden></section>
                 </details>
                 <label
-                  ><input
+                   class="lv-check"><input
                     id="autoScan"
                     type="checkbox"
                     checked
                     style="width: auto"
-                  />
+                  /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Foto automatisch auswerten</label
                 ><label
-                  ><input
+                   class="lv-check"><input
                     id="autoWeb"
                     type="checkbox"
                     checked
                     style="width: auto"
-                  />
+                  /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Automatisch online nach Produktdaten &amp; Preisen
                   suchen</label
                 ><small
@@ -371,7 +422,7 @@
                   gesendet. Fotos bleiben bei Ollama.</small
                 ><small id="aiHint"></small
                 ><label
-                  ><input id="seriesMode" type="checkbox" style="width: auto" />
+                   class="lv-check"><input id="seriesMode" type="checkbox" style="width: auto" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                   Serienmodus: nach dem Speichern zum Foto-Button
                   springen</label
                 >
@@ -449,11 +500,11 @@
                     </button>
                   </div>
                   <label
-                    ><input
+                     class="lv-check"><input
                       id="cameraObsAuto"
                       type="checkbox"
                       style="width: auto"
-                    />
+                    /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                     Aufgenommene Produktfotos sofort an OBS senden (auch
                     ungespeichert)</label
                   >
@@ -593,7 +644,7 @@
       <section class="tool-section" id="watermarkSettings">
         <h3>Creator-Hintergrund</h3>
         <label
-          ><input id="creatorBg" type="checkbox" checked /> xDScSimon-Logo
+           class="lv-check"><input id="creatorBg" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> xDScSimon-Logo
           dezent anzeigen</label
         ><label for="creatorOpacity"
           >Sichtbarkeit:
@@ -621,7 +672,7 @@
       <section class="tool-section" id="rgbSettings">
         <h3>RGB-Rahmen</h3>
         <label
-          ><input checked="" id="rgbBorders" type="checkbox" /> Animierte
+           class="lv-check"><input checked="" id="rgbBorders" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Animierte
           RGB-Umrandungen</label
         ><label
           >Farbwechsel-Geschwindigkeit<select id="rgbSpeed">
@@ -662,10 +713,10 @@
           verwalten.
         </p>
         <div hidden="" id="updateControls">
-          <label class="toggle-row"
-            ><input id="updateEnabled" type="checkbox" /> Online-Updates
+          <label class="toggle-row lv-check"
+            ><input id="updateEnabled" type="checkbox" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Online-Updates
             aktivieren</label
-          ><label class="toggle-row"><input id="updateStartup" type="checkbox" checked /> Beim Programmstart automatisch nach Updates suchen</label>
+          ><label class="toggle-row lv-check"><input id="updateStartup" type="checkbox" checked /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Beim Programmstart automatisch nach Updates suchen</label>
           <small>Die Prüfung läuft im Hintergrund. Installiert wird ausschließlich nach deiner Bestätigung und mit gültiger Release-Signatur.</small>
           <small id="updateLastCheck"></small>
           <div>
@@ -811,11 +862,11 @@
         </div>
         <div class="privacy-options">
           <div>
-            <label class="toggle-row"><input id="localMode" type="checkbox" aria-describedby="localModeHelp" checked> Privatmodus</label>
+            <label class="toggle-row lv-check"><input id="localMode" type="checkbox" aria-describedby="localModeHelp" checked><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Privatmodus</label>
             <p id="localModeHelp">Gilt für alle Geräte. Die Produktsuche bleibt im Inventar. Webrecherche und Ollama-Fotoerkennung sind gesperrt.</p>
           </div>
           <div>
-            <label class="toggle-row"><input id="eanOnline" type="checkbox" aria-describedby="eanOnlineHelp"> EAN online nachschlagen</label>
+            <label class="toggle-row lv-check"><input id="eanOnline" type="checkbox" aria-describedby="eanOnlineHelp"><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> EAN online nachschlagen</label>
             <p id="eanOnlineHelp">Außerhalb des Privatmodus darf LootVault eine EAN ohne lokalen Treffer bei Open Products Facts nachschlagen.</p>
           </div>
         </div>
@@ -884,19 +935,21 @@
         </div>
       </div>
       <div class="credit-section-title"><h3>Follow the Creator</h3><span>08 / KANÄLE</span></div>
+      <!-- From Uiverse.io by akshat-patel28 - https://uiverse.io/akshat-patel28/soft-bear-79
+MIT License, Copyright (c) EcheverriaJesus (Jesus), akshat-patel28 (Akshat Patel) -->
       <nav class="social-grid" aria-label="Creator-Kanäle">
-        <a class="social-link" data-network="twitch" href="https://www.twitch.tv/xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="Twitch"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h17v12l-5 5h-4l-4 3v-3H4z"/><path d="M10 7v6m6-6v6"/></svg></span><span class="social-copy"><strong>Twitch</strong><small>Livestreams</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="youtube" href="https://www.youtube.com/@xDScSimon" rel="noopener noreferrer" target="_blank" aria-label="YouTube"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg></span><span class="social-copy"><strong>YouTube</strong><small>Videos &amp; Highlights</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="instagram" href="https://www.instagram.com/xdscsimon/" rel="noopener noreferrer" target="_blank" aria-label="Instagram"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></span><span class="social-copy"><strong>Instagram</strong><small>Posts &amp; Stories</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="tiktok" href="https://www.tiktok.com/@xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="TikTok"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3v12.5a4.4 4.4 0 1 1-4.4-4.4M14 3a6 6 0 0 0 6 6v3a8 8 0 0 1-6-2"/></svg></span><span class="social-copy"><strong>TikTok</strong><small>Clips &amp; Shorts</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="website" href="https://xdscsimon.info/" rel="noopener noreferrer" target="_blank" aria-label="Website"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg></span><span class="social-copy"><strong>Website</strong><small>Alles auf einen Blick</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="doras" href="https://doras.to/xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="Doras"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 4-4m-5 7-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4-1 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg></span><span class="social-copy"><strong>Doras</strong><small>Creator-Profil</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="kick" href="https://kick.com/xDScSimon" rel="noopener noreferrer" target="_blank" aria-label="Kick"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4v16M18 4l-9 8 9 8" stroke-width="3.5"/></svg></span><span class="social-copy"><strong>Kick</strong><small>Livestreams</small></span><span class="external-arrow" aria-hidden="true"></span></a>
-        <a class="social-link" data-network="discord" href="https://discord.gg/Kzcc6TDbXA" rel="noopener noreferrer" target="_blank" aria-label="Discord"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 6 4 7.5c-1.3 2.6-2.2 5.3-2 8.5l4.5 2.5 1.2-2m9.5-10.5 2.8 1.5c1.3 2.6 2.2 5.3 2 8.5l-4.5 2.5-1.2-2M7.7 16.5c2.7 1.5 5.9 1.5 8.6 0M7 6a11 11 0 0 1 10 0"/><circle cx="8.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="15.5" cy="12" r="1.3" fill="currentColor" stroke="none"/></svg></span><span class="social-copy"><strong>Discord</strong><small>Community</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="twitch" href="https://www.twitch.tv/xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="Twitch"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 3h17v12l-5 5h-4l-4 3v-3H4z"/><path d="M10 7v6m6-6v6"/></svg><span class="lv-social-tooltip" aria-hidden="true">Twitch</span></span><span class="social-copy"><strong>Twitch</strong><small>Livestreams</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="youtube" href="https://www.youtube.com/@xDScSimon" rel="noopener noreferrer" target="_blank" aria-label="YouTube"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor" stroke="none"/></svg><span class="lv-social-tooltip" aria-hidden="true">YouTube</span></span><span class="social-copy"><strong>YouTube</strong><small>Videos &amp; Highlights</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="instagram" href="https://www.instagram.com/xdscsimon/" rel="noopener noreferrer" target="_blank" aria-label="Instagram"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span class="lv-social-tooltip" aria-hidden="true">Instagram</span></span><span class="social-copy"><strong>Instagram</strong><small>Posts &amp; Stories</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="tiktok" href="https://www.tiktok.com/@xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="TikTok"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 3v12.5a4.4 4.4 0 1 1-4.4-4.4M14 3a6 6 0 0 0 6 6v3a8 8 0 0 1-6-2"/></svg><span class="lv-social-tooltip" aria-hidden="true">TikTok</span></span><span class="social-copy"><strong>TikTok</strong><small>Clips &amp; Shorts</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="website" href="https://xdscsimon.info/" rel="noopener noreferrer" target="_blank" aria-label="Website"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="lv-social-tooltip" aria-hidden="true">Website</span></span><span class="social-copy"><strong>Website</strong><small>Alles auf einen Blick</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="doras" href="https://doras.to/xdscsimon" rel="noopener noreferrer" target="_blank" aria-label="Doras"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m10 13 4-4m-5 7-2 2a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m4-1 2-2a3.5 3.5 0 0 1 5 5l-4 4a3.5 3.5 0 0 1-5 0"/></svg><span class="lv-social-tooltip" aria-hidden="true">Doras</span></span><span class="social-copy"><strong>Doras</strong><small>Creator-Profil</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="kick" href="https://kick.com/xDScSimon" rel="noopener noreferrer" target="_blank" aria-label="Kick"><span class="credit-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 4v16M18 4l-9 8 9 8" stroke-width="3.5"/></svg><span class="lv-social-tooltip" aria-hidden="true">Kick</span></span><span class="social-copy"><strong>Kick</strong><small>Livestreams</small></span><span class="external-arrow" aria-hidden="true"></span></a>
+        <a class="social-link" data-network="discord" href="https://discord.gg/Kzcc6TDbXA" rel="noopener noreferrer" target="_blank" aria-label="Discord"><span class="credit-icon"><svg viewBox="0 0 640 512" fill="currentColor" aria-hidden="true" focusable="false"><path d="M524.531,69.836a1.5,1.5,0,0,0-.764-.7A485.065,485.065,0,0,0,404.081,32.03a1.816,1.816,0,0,0-1.923.91,337.461,337.461,0,0,0-14.9,30.6,447.848,447.848,0,0,0-134.426,0,309.541,309.541,0,0,0-15.135-30.6,1.89,1.89,0,0,0-1.924-.91A483.689,483.689,0,0,0,116.085,69.137a1.712,1.712,0,0,0-.788.676C39.068,183.651,18.186,294.69,28.43,404.354a2.016,2.016,0,0,0,.765,1.375A487.666,487.666,0,0,0,176.02,479.918a1.9,1.9,0,0,0,2.063-.676A348.2,348.2,0,0,0,208.12,430.4a1.86,1.86,0,0,0-1.019-2.588,321.173,321.173,0,0,1-45.868-21.853,1.885,1.885,0,0,1-.185-3.126c3.082-2.309,6.166-4.711,9.109-7.137a1.819,1.819,0,0,1,1.9-.256c96.229,43.917,200.41,43.917,295.5,0a1.812,1.812,0,0,1,1.924.233c2.944,2.426,6.027,4.851,9.132,7.16a1.884,1.884,0,0,1-.162,3.126,301.407,301.407,0,0,1-45.89,21.83,1.875,1.875,0,0,0-1,2.611,391.055,391.055,0,0,0,30.014,48.815,1.864,1.864,0,0,0,2.063.7A486.048,486.048,0,0,0,610.7,405.729a1.882,1.882,0,0,0,.765-1.352C623.729,277.594,590.933,167.465,524.531,69.836ZM222.491,337.58c-28.972,0-52.844-26.587-52.844-59.239S193.056,219.1,222.491,219.1c29.665,0,53.306,26.82,52.843,59.239C275.334,310.993,251.924,337.58,222.491,337.58Zm195.38,0c-28.971,0-52.843-26.587-52.843-59.239S388.437,219.1,417.871,219.1c29.667,0,53.307,26.82,52.844,59.239C470.715,310.993,447.538,337.58,417.871,337.58Z"/></svg><span class="lv-social-tooltip" aria-hidden="true">Discord</span></span><span class="social-copy"><strong>Discord</strong><small>Community</small></span><span class="external-arrow" aria-hidden="true"></span></a>
       </nav>
       <details class="credits-licenses">
         <summary>Technik &amp; Lizenzen</summary>
-        <p>Python, SQLite, FastAPI, ZXing, WebView2 sowie optional Ollama und Qwen. Der Live-Sync-Schalter stammt von <a href="https://uiverse.io/OfficialRedx09/hot-rattlesnake-41" rel="noopener noreferrer" target="_blank">OfficialRedx09 auf Uiverse</a> (MIT). Weitere Angaben stehen in der mitgelieferten <code>LIZENZHINWEISE.txt</code>.</p>
+        <p>Python, SQLite, FastAPI, ZXing, WebView2 sowie optional Ollama und Qwen. Der Live-Sync-Schalter stammt von <a href="https://uiverse.io/OfficialRedx09/hot-rattlesnake-41" rel="noopener noreferrer" target="_blank">OfficialRedx09 auf Uiverse</a> (MIT). Social-Tooltips: <a href="https://uiverse.io/akshat-patel28/soft-bear-79" target="_blank" rel="noopener noreferrer">akshat-patel28</a> (MIT). Neon-Eingabe: <a href="https://uiverse.io/Lakshay-art/curvy-earwig-22" target="_blank" rel="noopener noreferrer">Lakshay-art</a> (MIT). Weitere Angaben stehen in der mitgelieferten <code>LIZENZHINWEISE.txt</code>.</p>
       </details>
     </section>
   </dialog>
@@ -953,7 +1006,7 @@
     <div class="tool-section">
       <h3>Hinweise</h3>
       <label
-        ><input id="newNotice" type="checkbox" style="width: auto" /> Neu
+         class="lv-check"><input id="newNotice" type="checkbox" style="width: auto" /><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Neu
         sichtbare Artikel melden (in geöffneter App)</label
       >
       <div id="noticeStatus" role="status"></div>

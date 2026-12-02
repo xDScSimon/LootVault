@@ -46,3 +46,17 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+Uiverse Tooltips und Eingabefelder
+From Uiverse.io by akshat-patel28 - https://uiverse.io/akshat-patel28/soft-bear-79
+MIT License, Copyright (c) EcheverriaJesus (Jesus), akshat-patel28 (Akshat Patel)
+From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+MIT License, Copyright (c) Lakshay-art (Lakshay Gupta)
+Die oben wiedergegebenen MIT-Lizenzbedingungen gelten auch für diese Beiträge.
+
+Neon-Checkboxen und Live-Sync
+From Uiverse.io by 3HugaDa3 - https://uiverse.io/3HugaDa3/sour-bulldog-7
+MIT License, Copyright (c) 3HugaDa3 (Daniil)
+From Uiverse.io by chicogale - https://uiverse.io/chicogale/tall-starfish-3
+MIT License, Copyright (c) chicogale (federico)
+Die oben stehenden MIT-Lizenzbedingungen gelten ebenfalls.

@@ -63,6 +63,8 @@ class VaultAuth:
                 "CREATE TABLE IF NOT EXISTS credentials (id INTEGER PRIMARY KEY CHECK(id=1), local_hash TEXT, env_hash TEXT)"
             )
             conn.execute("INSERT OR IGNORE INTO credentials(id) VALUES(1)")
+            conn.execute("CREATE TABLE IF NOT EXISTS account_profile (id INTEGER PRIMARY KEY CHECK(id=1), display_name TEXT NOT NULL)")
+            conn.execute("INSERT OR IGNORE INTO account_profile VALUES(1,'Lokales Konto')")
             conn.execute(
                 "CREATE TABLE IF NOT EXISTS sessions (digest TEXT PRIMARY KEY, expires INTEGER NOT NULL)"
             )
@@ -145,6 +147,18 @@ class VaultAuth:
             conn.execute("UPDATE credentials SET local_hash=?", (password_hash(new),))
             conn.execute("DELETE FROM sessions")
         (self.directory / "login.secret").unlink(missing_ok=True)
+
+    def account_name(self):
+        with self.connection() as conn:
+            return conn.execute("SELECT display_name FROM account_profile WHERE id=1").fetchone()[0]
+
+    def set_account_name(self, name):
+        name = name.strip()
+        if not 1 <= len(name) <= 48 or any(ord(c) < 32 for c in name):
+            raise ValueError("Kontoname: 1 bis 48 Zeichen.")
+        with self.connection(write=True) as conn:
+            conn.execute("UPDATE account_profile SET display_name=? WHERE id=1", (name,))
+        return name
 
     def privacy(self):
         with self.connection() as conn:
