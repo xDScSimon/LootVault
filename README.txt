@@ -1,4 +1,4 @@
-LOOTVAULT 1.9.30 • Installation und Betrieb
+LOOTVAULT 1.9.31 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
@@ -21,11 +21,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.30.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.31.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.30.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.31.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -55,6 +55,10 @@ Liste und Galerie zeigen je 24 Positionen pro Seite. Die Suche erfasst den gesam
 Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
+„Bearbeiten“ in Liste, Galerie oder Artikelakte öffnet die Direktbearbeitung.
+„Speichern & schließen“ aktualisiert das Inventar ohne Navigationswechsel.
+Bei einem Fehler bleibt der Entwurf offen; beim Abbrechen geänderter Daten
+wird nach Bestätigung gefragt.
 Auswertung öffnet Statistiken und Box-Monate. OBS-Studio öffnet das Overlay-Setup.
 Live-Sync aktualisiert den Bestand regelmäßig von der verbundenen Vault.
 Der Schalter steht in der Live-Sync-Karte. „Jetzt abgleichen“ funktioniert unabhängig davon.
@@ -309,3 +313,7 @@ Versionsgeschichte
        Box-Monaten, Bereichsverteilung, zuletzt erfassten Artikeln und Schnellzugriff.
        Neue Desktop-Seitenleiste, responsive Navigation, Update Center als Hauptansicht.
        Signaturprüfung, Sicherung, Rollback und automatischer Neustart unverändert.
+
+1.9.31 Direktbearbeitung: Bearbeiten in Liste, Galerie und Artikelakte öffnet
+       ein Dialogfenster. Speichern schließt den Dialog und erhält Filter und
+       Seite; Versionskonflikte behalten den Entwurf, Abbruch schützt Änderungen.

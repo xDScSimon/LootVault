@@ -388,7 +388,7 @@ function catalogEntry(x) {
     `<option${name === group ? " selected" : ""}>${esc(name)}</option>`
   ).join("");
   return `<article class="entry"><label class="lv-check item-select" title="Artikel markieren"><input type="checkbox" data-select-item="${id}" aria-label="${title} markieren" ${selectedItems.has(id) ? "checked" : ""}><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
-    <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span></div>
+    <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span><button type="button" class="entry-edit" aria-label="${title} bearbeiten" data-action="edit" data-id="${id}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg> Bearbeiten</button></div>
     <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
     <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
 }
@@ -615,7 +615,7 @@ function saveState() {
     canSkip && !saving
       ? "Jetzt speichern (ohne restliche Suche)"
       : editing
-        ? "Änderungen speichern"
+        ? "Speichern & schließen"
         : "Artikel speichern";
   $("saveHint").hidden = !(busy || saving || photoLoading || saveFeedback);
   $("saveHint").textContent = saving
@@ -627,6 +627,8 @@ function saveState() {
         : busy
           ? "Erkennung läuft …"
           : saveFeedback;
+  $("editClose").disabled = busy || saving || photoLoading;
+  $("cancel").disabled = busy || saving || photoLoading;
   $("skipWeb").hidden = !webController;
   $("skipWeb").disabled = saving || !canSkip;
   $("scanOverlayUpdate").disabled = scanOverlayBusy || busy || saving || photoLoading ||
@@ -755,8 +757,42 @@ function reset() {
   $("cancel").hidden = true;
   saveState();
 }
+// Reuse the validated capture form in a modal, keeping navigation and filters intact.
+let editBaseline = "", editReturnId = null;
+function editSnapshot() {
+  return JSON.stringify([fields.map(k => $(k).value), photo, barcodePhoto]);
+}
+function editNotice(message) {
+  $("editNotice").textContent = message;
+  $("editNotice").hidden = !message;
+}
+function restoreEditFocus(id) {
+  const button = document.querySelector(`#list [data-action="edit"][data-id="${id}"]`);
+  (button || $("pageTitle")).focus({preventScroll:true});
+}
+function closeEditForm() {
+  const id = editReturnId;
+  stopCamera();
+  reset();
+  $("screen-capture").append($("form"));
+  $("editDialog").close();
+  $("newDraft").hidden = false;
+  editBaseline = "";
+  editReturnId = null;
+  return id;
+}
+function cancelEdit() {
+  if (!$("editDialog").open || busy || saving || photoLoading) return;
+  if (editSnapshot() !== editBaseline && !confirm("Ungespeicherte Änderungen verwerfen?")) return;
+  restoreEditFocus(closeEditForm());
+}
+$("editClose").onclick = cancelEdit;
+$("editDialog").addEventListener("cancel", event => {
+  event.preventDefault();
+  cancelEdit();
+});
 async function edit(id) {
-  if (busy || saving || photoLoading) return;
+  if (busy || saving || photoLoading || $("editDialog").open || updateInstalling) return;
   if (
     (editing !== null || $("name").value.trim() || photo || barcodePhoto) &&
     !confirm("Aktuellen Entwurf verwerfen und Artikel öffnen?")
@@ -765,8 +801,9 @@ async function edit(id) {
   busy = true;
   try {
     let x = await api("/api/items/" + id);
-    clearResearch();
-    detachScan();
+    stopCamera();
+    reset();
+    editNotice("");
     editing = id;
     editVersion = x.version;
     barcodePhoto = "";
@@ -788,11 +825,16 @@ async function edit(id) {
     renderExtras();
     $("formTitle").textContent = "Artikel bearbeiten";
     $("cancel").hidden = false;
-    setScreen("capture");
-    $("name").focus();
-    $("form").scrollIntoView({ block: "start" });
+    editBaseline = editSnapshot();
+    editReturnId = id;
+    $("newDraft").hidden = true;
+    $("editFormHost").append($("form"));
+    $("editDialogTitle").textContent = "Artikel bearbeiten: " + x.name;
+    $("editDialog").showModal();
+    $("editDialog").scrollTop = 0;
+    $("name").focus({preventScroll:true});
   } catch (e) {
-    $("msg").textContent = e.message;
+    editNotice("Artikel konnte nicht geöffnet werden: " + e.message);
   } finally {
     busy = false;
     saveFeedback = "";
@@ -800,7 +842,8 @@ async function edit(id) {
   }
 }
 $("cancel").onclick = () => {
-  if (!busy && !saving && !photoLoading) reset();
+  if ($("editDialog").open) cancelEdit();
+  else if (!busy && !saving && !photoLoading) reset();
 };
 $("newDraft").onclick = () => {
   if (
@@ -874,6 +917,14 @@ $("form").onsubmit = async (e) => {
     // Flush the last edits before resetting the draft. OBS failures must
     // never prevent successful inventory storage.
     await flushScanUpdate();
+    if ($("editDialog").open) {
+      const id = closeEditForm();
+      editNotice("✓ Änderungen gespeichert.");
+      try { await load(); }
+      catch (error) { editNotice("✓ Gespeichert. Inventar konnte noch nicht aktualisiert werden: " + error.message); }
+      restoreEditFocus(id);
+      return;
+    }
     reset();
     await load();
     $("msg").textContent = "✓ Gespeichert – nächster Loot!";
@@ -3451,6 +3502,7 @@ for (const modal of document.querySelectorAll("dialog.dialog")) {
     const dismiss = backdropDown && outside(event);
     backdropDown = false;
     if (!dismiss || updateInstalling || updateWorking || backupBusy || lanBusy || obsBusy || busy || saving || photoLoading || selectionBusy) return;
+    if (modal.id === "editDialog") { cancelEdit(); return; }
     if (modal.id === "creditsDialog") creditsFromSettings = false;
     modal.close();
   });

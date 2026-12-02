@@ -2134,3 +2134,21 @@ MIT License, Copyright (c) chicogale (federico) */
   .command-item-value {max-width:100px;}
   .command-panel-head {flex-wrap:wrap;}
 }
+
+/* Direct editing: the original form moves into an accessible modal. */
+.entry-edit {display:inline-flex;align-items:center;gap:5px;justify-self:start;padding:3px 6px;margin-top:4px;border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:7px;font-size:.75rem;}
+.entry-edit svg {width:14px;height:14px;}
+.entry-edit:hover {border-color:var(--green);color:var(--green);}
+.edit-notice {background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--green);border-radius:9px;padding:10px 14px;}
+#editDialog {width:min(1000px,calc(100% - 24px));max-height:90dvh;overscroll-behavior:contain;}
+.edit-dialog-head {position:sticky;top:0;z-index:3;background:var(--bg);padding-top:8px;}
+.edit-dialog-head>div {min-width:0;overflow-wrap:anywhere;}
+#editDialog #form {grid-template-columns:repeat(2,minmax(0,1fr));}
+#editDialog #saveBar {position:sticky;bottom:0;z-index:3;box-shadow:0 -8px 24px color-mix(in srgb,var(--bg) 60%,transparent);border-radius:10px;}
+@media(max-width:680px) {
+  #editDialog {padding:12px;width:calc(100% - 16px);max-width:calc(100% - 16px);}
+  #editDialog #form {grid-template-columns:minmax(0,1fr);}
+  #editDialog #save {flex:1 1 100%;}
+  .edit-dialog-head h2 {font-size:1.12rem;}
+}
+#editDialog #form fieldset,#editDialog #form>* {min-width:0;}
