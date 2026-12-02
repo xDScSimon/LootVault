@@ -302,13 +302,18 @@ class UpdateWindow:
             pass
         self.window.after(40, self.drain)
 
-    def finish(self, target):
+    def finish(self, target, auto_restart=False):
         self.phase.configure(text="Installation abgeschlossen")
         self.bar.configure(value=100)
         self.detail.configure(text="LOOTVAULT " + target + " wurde installiert.")
         self.actions()
 
+        launched = False
+
         def restart():
+            nonlocal launched
+            if launched:
+                return
             try:
                 subprocess.Popen(
                     [str(self.root / "LOOTVAULT.exe")],
@@ -318,10 +323,14 @@ class UpdateWindow:
             except Exception as e:
                 self.write("Start fehlgeschlagen: " + str(e))
                 return
+            launched = True
             self.close()
 
         self.button("LOOTVAULT starten", restart, True)
         self.button("Schließen", self.close)
+        if auto_restart:
+            self.detail.configure(text="LOOTVAULT " + target + " wurde installiert. Neustart folgt …")
+            self.window.after(1200, restart)
 
 
 def preview(path, root, version):
@@ -349,7 +358,7 @@ def preview(path, root, version):
         )
 
 
-def installation_window(root, work):
+def installation_window(root, work, auto_restart=False):
     try:
         ui = UpdateWindow(root)
     except Exception:
@@ -359,15 +368,18 @@ def installation_window(root, work):
         except Exception as e:
             dialog("Update fehlgeschlagen: " + str(e) + "\nDetails: update.log", 0x30)
             return
-        if dialog("LOOTVAULT " + target + " installiert. Jetzt starten?", 0x24) == 6:
-            subprocess.Popen(
-                [str(Path(root) / "LOOTVAULT.exe")], cwd=str(root), close_fds=True
-            )
+        if auto_restart or dialog("LOOTVAULT " + target + " installiert. Jetzt starten?", 0x24) == 6:
+            try:
+                subprocess.Popen(
+                    [str(Path(root) / "LOOTVAULT.exe")], cwd=str(root), close_fds=True
+                )
+            except Exception as e:
+                dialog("Installation erfolgreich, Neustart fehlgeschlagen: " + str(e), 0x30)
         return
     ui.versions.configure(text="Installation des vorbereiteten Updates")
     ui.write("Bitte LOOTVAULT und die Update-Installation nicht unterbrechen.")
     ui.button("Schließen", ui.close)
-    ui.run(work, ui.finish)
+    ui.run(work, lambda target: ui.finish(target, auto_restart=auto_restart))
     ui.window.mainloop()
 
 

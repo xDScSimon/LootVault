@@ -13,6 +13,13 @@ Links sowie das Layout bei 320 Pixeln und kehrt in die Einstellungen zurück.
 Die Scan-Tests prüfen ein leeres Overlay trotz vorhandenen Inventars, genaue EAN-
 Zuordnung, getrennte OBS-Sitzung, unbekannte und wiederholte Scans, explizite
 Foto-/Wertkorrektur, Ausblenden, widerrufene Links und veraltete Scan-Fotolinks.
+Update-Tests prüfen eine nicht blockierende, einmalige Startprüfung, gemeinsame
+Status-/Release-Daten, getrennte Einstellungen, Offline-Fehler, das Verwerfen
+veralteter Prüfergebnisse, explizite Installation, Wiederholbarkeit nach einem
+Downloadfehler und genau einen Neustart nach Erfolg. Ein GUI-Test verwendet eine
+simulierte Desktop-Bridge für Startbenachrichtigung, „Später“, Versionsvergleich,
+Installation mit/ohne Bestätigung und manuelle Prüfung. Das AXIOM-Porträt wird
+auf erfolgreiche Bilddekodierung geprüft.
 Der Browserlauf erfasst vom getrennten Handy-Browser aus einen EAN per Tastatur
 und bei installiertem Decoder ein erzeugtes Barcodefoto. Er prüft die Anzeige
 ohne Boxensumme, Zeitablauf auch nach einem Reload und das Ausblenden.

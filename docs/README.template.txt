@@ -1,8 +1,22 @@
 LOOTVAULT {{VERSION}} • Installation und Betrieb
 
-Update ab 1.4.0
-In Einstellungen > Systemverwaltung die Software-Updates öffnen und nach Updates suchen.
-Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
+Integriertes Update Center (Windows-Desktop)
+Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
+regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint
+bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“. Der Hinweis kann
+ausgeblendet werden; im Fußbereich bleibt der Update-Link verfügbar.
+Unter Einstellungen > Systemverwaltung > Update Center stehen installierte und
+verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
+lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
+nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
+„Update installieren & neu starten“ benötigt deine Bestätigung. Vorher alle
+Entwürfe auf PC und Handy speichern. LootVault lädt das signierte Paket herunter,
+prüft SHA-256, Ed25519-Signatur, Version und Dateiliste. Das getrennte Updatefenster
+beendet die Desktop-Sitzung, erstellt die Pflicht-Sicherung und installiert mit
+Rollback bei Fehlern. Nach Erfolg startet LootVault automatisch neu. Beim ersten
+Wechsel auf diese Version übernimmt noch der bisherige Updater die Installation;
+dort ggf. „LOOTVAULT starten“ wählen. Keine stille automatische Installation.
+Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
@@ -64,7 +78,8 @@ Die Anmeldung und Einstellungen > Datenschutz & Verbindungen verlinken /datensch
 Im Einstellungsbereich siehst du den aktiven Privatmodus, die EAN-Freigabe,
 die aktuelle Vault-Adresse, die Verfügbarkeit der Browser-Kamera und die gespeicherte
 HTTPS-Scanner-Adresse. OBS-Setup und Hinweise zum HTTPS-Zugriff sind dort erreichbar.
-Die Creator-Credits mit Kanal-Icons, Versionsangabe, Teamkarten und Lizenzhinweisen öffnen sich
+Die Creator-Credits mit Kanal-Icons, Versionsangabe, Teamkarten, eigenem
+AXIOM-Neon-Cyber-Porträt und Lizenzhinweisen öffnen sich
 über Einstellungen > Credits oder über den Link im Fußbereich.
 Die Seite beschreibt die Datenverarbeitung der Anwendung und die optionalen Dienste.
 Wenn andere die Vault nutzen, ergänze dort die für deinen Betrieb geltenden Angaben.
@@ -133,6 +148,8 @@ Updates und Diagnose
 Seit Version 1.4.0 prüft sowohl der Desktop-Updater als auch LOOTVAULT_UPDATER.exe
 die Signatur mit dem bereits installierten Schlüssel. ZIP und .zip.sig gehören
 zusammen. Die Installation benötigt deine Bestätigung und eine erfolgreiche Sicherung.
+Das Update Center prüft bereits beim Start auf eine neue Version, sofern Online-
+Updates und die Startprüfung aktiviert sind. Kein Download ohne Installationstrigger.
 Bei Startproblemen launcher.log lesen, bei Updatefehlern update.log. Port 8765,
 WebView2, Python, OpenSSH und freien Speicher prüfen. Bei Versionskonflikten den
 Artikel erneut öffnen. Die Reichweite von EAN-Anbietern und Preise sind variabel.

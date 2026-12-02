@@ -2,6 +2,7 @@
 
 import ctypes, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
+from threading import RLock
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
 from urllib.error import HTTPError
@@ -21,7 +22,7 @@ def read_settings(root=ROOT):
     c = (
         json.loads(p.read_text(encoding="utf-8-sig"))
         if p.exists()
-        else {"enabled": True, "repository": DEFAULT_REPO, "mode": "ask"}
+        else {"enabled": True, "repository": DEFAULT_REPO, "mode": "ask", "startup_check": True}
     )
     if not isinstance(c, dict):
         raise ValueError("Update-Konfiguration ungültig")
@@ -36,7 +37,7 @@ def save_settings(c, root=ROOT):
     path = root / CONFIG
     tmp = path.with_suffix(".tmp")
     tmp.write_text(
-        json.dumps({k: c[k] for k in ("enabled", "mode")}, indent=2), encoding="utf-8"
+        json.dumps({k: c[k] for k in ("enabled", "mode", "startup_check")}, indent=2), encoding="utf-8"
     )
     os.replace(tmp, path)
 
@@ -54,11 +55,14 @@ def validate_settings(c):
         raise ValueError("Update-Konfiguration ungültig")
     enabled = c.get("enabled", True)
     mode = c.get("mode", "ask")
+    startup_check = c.get("startup_check", True)
+    if type(startup_check) is not bool:
+        raise ValueError("startup_check muss true oder false sein")
     if type(enabled) is not bool:
         raise ValueError("enabled muss true oder false sein")
     if mode not in ("ask", "auto"):
         raise ValueError("mode: ask oder auto")
-    return {"enabled": enabled, "mode": "ask", "repository": DEFAULT_REPO}
+    return {"enabled": enabled, "mode": "ask", "startup_check": startup_check, "repository": DEFAULT_REPO}
 
 
 def config(root=ROOT):
@@ -311,7 +315,7 @@ def check(manual=False, root=ROOT, report=None):
             if manual:
                 inform("LOOTVAULT " + current + " ist aktuell.")
             return False
-        # Never silently interrupt an active inventory session; auto only at startup.
+        # Legacy interactive entry point; installation always requires consent.
         if (
             message(
                 "Neue Version "
@@ -338,6 +342,8 @@ def check(manual=False, root=ROOT, report=None):
 
 
 class SettingsBridge:
+    """Share one startup/manual check result without blocking the desktop UI."""
+
     def __init__(
         self, root, allowed, busy, on_install, lookup=find_release, installer=stage
     ):
@@ -349,58 +355,131 @@ class SettingsBridge:
         self.installer = installer
         self.pending = None
         self.progress = {}
+        self._state_lock = RLock()
+        self._generation = 0
+        self._startup_attempted = False
+        self._state = {"status": "starting", "last_checked": ""}
+
+    def _log(self, message):
+        try:
+            log(self.root, message)
+        except OSError:
+            pass
 
     def _run(self, fn):
         if not self.allowed():
             return {"ok": False, "error": "Nur im lokalen Desktop-Fenster verfügbar."}
         if not self.busy.acquire(blocking=False):
-            return {"ok": False, "error": "Updateprüfung läuft bereits."}
+            return {"ok": False, "error": "Eine Desktop-Aktion läuft bereits."}
         try:
             return {"ok": True, **fn()}
         except Exception as e:
-            log(self.root, "Settings: " + str(e))
+            self._log("Settings: " + str(e))
             return {"ok": False, "error": str(e)}
         finally:
             self.busy.release()
 
-    def update_settings(self):
-        return self._run(
-            lambda: {
-                "settings": self._public_settings(),
-                "current": (self.root / "VERSION.txt").read_text().strip(),
-            }
-        )
-
     def _public_settings(self):
         c = read_settings(self.root)
-        return {k: c[k] for k in ("enabled", "mode")}
+        return {k: c[k] for k in ("enabled", "mode", "startup_check")}
+
+    def _snapshot_locked(self):
+        try:
+            settings = self._public_settings()
+            current = (self.root / "VERSION.txt").read_text(encoding="utf-8-sig").strip()
+        except (OSError, ValueError) as e:
+            # Invalid local settings must never silently enable network access.
+            return {
+                "ok": True, "settings": {"enabled": False, "mode": "ask", "startup_check": False},
+                "current": "", "status": "error", "error": str(e),
+                "last_checked": self._state.get("last_checked", ""),
+            }
+        return {"ok": True, "settings": settings, "current": current, **self._state}
+
+    def update_snapshot(self):
+        # Read-only and fast, even while the network check or download runs.
+        if not self.allowed():
+            return {"ok": False, "error": "Nur im lokalen Desktop-Fenster verfügbar."}
+        with self._state_lock:
+            return self._snapshot_locked()
+
+    def update_settings(self):
+        return self.update_snapshot()
 
     def update_save(self, settings):
         def work():
-            save_settings(settings, self.root)
-            self.pending = None
-            return {"settings": self._public_settings()}
-
+            with self._state_lock:
+                save_settings(settings, self.root)
+                # A slower, previous network result must not repopulate a
+                # release after the operator changed or disabled the setting.
+                self._generation += 1
+                self.pending = None
+                c = self._public_settings()
+                self._state = {
+                    "status": "idle" if c["enabled"] else "disabled",
+                    "last_checked": self._state.get("last_checked", ""),
+                }
+                return self._snapshot_locked()
         return self._run(work)
+
+    def _startup_check(self):
+        # Called by the desktop's own worker only, not exposed as a JS action.
+        return self._perform_check(startup=True)
 
     def update_check(self):
-        def work():
-            self.pending = None
-            c = config(self.root)
-            if not c:
-                return {"status": "disabled"}
-            current = (self.root / "VERSION.txt").read_text().strip()
-            rel = self.lookup(c, current)
-            if rel is None:
-                return {"status": "current", "current": current}
-            self.pending = (c["repository"], rel)
-            return {
-                "status": "available",
-                "version": rel["version"],
-                "notes": rel["notes"],
-            }
+        if not self.allowed():
+            return {"ok": False, "error": "Nur im lokalen Desktop-Fenster verfügbar."}
+        return self._perform_check()
 
-        return self._run(work)
+    def _perform_check(self, startup=False):
+        with self._state_lock:
+            if startup:
+                if self._startup_attempted or self._state["status"] != "starting":
+                    return self._snapshot_locked()
+                self._startup_attempted = True
+            if self._state["status"] in ("checking", "installing"):
+                return self._snapshot_locked()
+            try:
+                c = read_settings(self.root)
+                current = (self.root / "VERSION.txt").read_text(encoding="utf-8-sig").strip()
+            except (OSError, ValueError) as e:
+                self.pending = None
+                self._state = {"status": "error", "error": str(e), "last_checked": ""}
+                self._log("Update-Konfiguration: " + str(e))
+                return self._snapshot_locked()
+            self.pending = None
+            prior = self._state.get("last_checked", "")
+            if not c["enabled"] or (startup and not c["startup_check"]):
+                self._state = {
+                    "status": "disabled" if not c["enabled"] else "startup_disabled",
+                    "last_checked": prior,
+                }
+                return self._snapshot_locked()
+            self._generation += 1
+            generation = self._generation
+            self._state = {"status": "checking", "last_checked": prior}
+        # Network calls run outside both the state mutex and the desktop
+        # action lock, so inventory, settings and closing remain responsive.
+        rel = None
+        error = None
+        try:
+            rel = self.lookup(c, current)
+        except Exception as e:
+            error = str(e)
+            self._log("Update-Prüfung: " + error)
+        with self._state_lock:
+            if generation != self._generation:
+                return self._snapshot_locked()
+            state = {"last_checked": time.strftime("%Y-%m-%d %H:%M:%S")}
+            if error is not None:
+                state.update(status="error", error=error)
+            elif rel is None:
+                state.update(status="current")
+            else:
+                self.pending = (c["repository"], rel)
+                state.update(status="available", version=rel["version"], notes=rel.get("notes", ""), size=rel.get("size", 0))
+            self._state = state
+            return self._snapshot_locked()
 
     def update_progress(self):
         if not self.allowed():
@@ -412,27 +491,37 @@ class SettingsBridge:
 
     def update_install(self, expected):
         def work():
-            c = config(self.root)
-            if (
-                not c
-                or not self.pending
-                or self.pending[0] != c["repository"]
-                or self.pending[1]["version"] != expected
-            ):
-                raise ValueError("Bitte zuerst erneut nach Updates suchen.")
-            if version(expected) <= version(
-                (self.root / "VERSION.txt").read_text().strip()
-            ):
-                raise ValueError("Version bereits installiert.")
+            with self._state_lock:
+                c = config(self.root)
+                if (
+                    not c
+                    or not self.pending
+                    or self._state["status"] != "available"
+                    or self.pending[0] != c["repository"]
+                    or self.pending[1]["version"] != expected
+                ):
+                    raise ValueError("Bitte zuerst erneut nach Updates suchen.")
+                if version(expected) <= version(
+                    (self.root / "VERSION.txt").read_text(encoding="utf-8-sig").strip()
+                ):
+                    raise ValueError("Version bereits installiert.")
+                release = self.pending[1]
+                before = dict(self._state)
+                self._state["status"] = "installing"
             self._progress("Vorbereitung", 0, 0, "")
-            if self.installer is stage:
-                self.installer(self.root, self.pending[1], progress=self._progress)
-            else:
-                self.installer(self.root, self.pending[1])
-            self.pending = None
+            try:
+                if self.installer is stage:
+                    self.installer(self.root, release, progress=self._progress)
+                else:
+                    self.installer(self.root, release)
+            except Exception:
+                with self._state_lock:
+                    self._state = before
+                raise
+            with self._state_lock:
+                self.pending = None
             self.on_install()
             return {"status": "installing"}
-
         return self._run(work)
 
 
@@ -467,7 +556,7 @@ def apply(root, desktop_pid, launcher_pid):
         emit("Warten", 0, 0, "Desktop und Server werden beendet")
         return apply_work(root, desktop_pid, launcher_pid, emit)
 
-    installation_window(root, work)
+    installation_window(root, work, auto_restart=True)
 
 
 def apply_work(root, desktop_pid, launcher_pid, emit):

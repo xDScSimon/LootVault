@@ -2,13 +2,17 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## Integriertes Update Center
+
+Die Windows-App prüft standardmäßig beim Start im Hintergrund auf neuere Releases. Bei einem Treffer zeigt sie den Versionsvergleich, Release-Notizen und „Update installieren & neu starten“. Installation erst nach Bestätigung, mit Signaturprüfung, Pflicht-Backup und anschließendem Neustart. Startprüfung und Online-Updates sind getrennt einstellbar. Offline bleibt LootVault nutzbar; der unabhängige Reparatur-Updater bleibt erhalten.
+
 ## Inventar und Geräteverbindung ab 1.8.0
 
 Spectrum setzt die Suche, Bereichsfilter und Artikel in den Mittelpunkt. Rechts stehen Sammlungswert, Bestand, Giveaway-Menge und Live-Sync. Der Katalog zeigt 24 Ergebnisse pro Seite. Die Suche durchsucht alle Artikel. Der CSV-Export erfasst den gesamten Bestand.
 
 Unter **Einstellungen → Datenschutz & Verbindungen** findest du Privatmodus, EAN-Freigabe, aktuelle Verbindungsdaten sowie Links zur Datenschutzerklärung und zum OBS-Setup. Die [Anleitung für Betreiber](docs/DATENSCHUTZ.md) erklärt, wie du eigene Angaben für eine gemeinsam genutzte Vault ergänzt.
 
-In der Windows-App öffnet **OBS-Studio → Streaming-PC verbinden** den Heimnetz-Assistenten und die Browserquellen. Unter **Geräte verbinden & Datenschutz** lässt sich dieselbe Verbindung mit einem QR-Code für das Handy nutzen. Beim ersten Einschalten bestätigt der Nutzer die gezielte Firewallregel. Die Live-Kamera im Handy-Browser benötigt HTTPS. Das Scan-Overlay bleibt bis zum nächsten Barcode-Scan leer und zeigt ausschließlich diesen Artikel mit EAN, Titel, Franchise, Kategorie, ggf. Einzelwert und Produktfoto. Datenänderungen und ausgewählte Recherche-Treffer werden ohne zusätzlichen Klick synchronisiert; private Notizen bleiben in der Vault. Es gibt keine Inventarliste und keinen Box-Gesamtwert im Stream. Vorhandene Browserquellen-Links bleiben gültig; einmal in OBS aktualisieren. Info & Credits zeigt das Creator-Team, acht Kanal-Icons, die GitHub-Seite und Lizenzhinweise.
+In der Windows-App öffnet **OBS-Studio → Streaming-PC verbinden** den Heimnetz-Assistenten und die Browserquellen. Unter **Geräte verbinden & Datenschutz** lässt sich dieselbe Verbindung mit einem QR-Code für das Handy nutzen. Beim ersten Einschalten bestätigt der Nutzer die gezielte Firewallregel. Die Live-Kamera im Handy-Browser benötigt HTTPS. Das Scan-Overlay bleibt bis zum nächsten Barcode-Scan leer und zeigt ausschließlich diesen Artikel mit EAN, Titel, Franchise, Kategorie, ggf. Einzelwert und Produktfoto. Datenänderungen und ausgewählte Recherche-Treffer werden ohne zusätzlichen Klick synchronisiert; private Notizen bleiben in der Vault. Es gibt keine Inventarliste und keinen Box-Gesamtwert im Stream. Vorhandene Browserquellen-Links bleiben gültig; einmal in OBS aktualisieren. Info & Credits zeigt das Creator-Team mit eigenem AXIOM-Neon-Cyber-Porträt, acht Kanal-Icons, die GitHub-Seite und Lizenzhinweise.
 
 [Desktop-Ansicht](docs/vorschau/inventar-desktop.webp) · [Smartphone-Ansicht](docs/vorschau/inventar-mobil.webp) · [Datenschutz](docs/vorschau/datenschutz.webp) · [Credits](docs/vorschau/credits.webp)
 

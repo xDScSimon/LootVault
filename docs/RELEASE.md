@@ -1,9 +1,8 @@
-# LootVault v1.9.1 – Automatische OBS-Scan-Synchronisierung
+# LootVault v1.9.2 – Integriertes Update Center & AXIOM
 
-- Sobald ein Scan aktiv ist, werden geänderte Artikelnamen, Franchise, Kategorie, Stückwert und Hauptfoto automatisch im Twitch-/OBS-Overlay angezeigt.
-- Auch Titel und Preise, die über die Produktsuche übernommen werden, erscheinen ohne zusätzlichen Klick. Änderungen starten die Einblenddauer neu; gleichbleibende Werte nicht.
-- Eingaben werden kurz gebündelt und nur geänderte Felder gesendet. Verspätete Aktualisierungen dürfen neuere nicht überschreiben. Ein einzelner vorübergehender Verbindungsfehler wird erneut versucht.
-- Beim Speichern wird die letzte Änderung übernommen. Neue Entwürfe ohne Scan und private Notizen bleiben unsichtbar. „OBS ausblenden“ beendet die Synchronisierung des aktiven Entwurfs.
-- Der vorhandene OBS-Link bleibt gültig; die Browserquelle nach dem Update einmal aktualisieren. Bestehende Einstellungen, Heimnetz und Auto-Signierung bleiben erhalten.
-- Anleitung, Datenschutzhinweise und automatisierte HTTP-/Browsertests aktualisiert.
-- Modernisierte Creator-Credits mit acht lokalen Kanal-Icons, GitHub-Link, Versionsbadge und dem Motto „Mehr Loot. Weniger Chaos. GG.“; Links und Lizenzangaben bleiben erhalten.
+- Automatische, nicht blockierende Updateprüfung beim Start der Windows-Desktop-App; bei einem Treffer erscheint nach Anmeldung ein Hinweis mit „Update ansehen“ und „Später“.
+- Update Center mit installierter/verfügbarer Version, letzter Prüfung, Größe, Release-Notizen und Fortschritt. Automatische Startprüfung und Online-Updates separat einstellbar.
+- Installation nur nach Bestätigung. Signatur, SHA-256, Pflicht-Backup und Rollback bleiben erhalten. Integrierte Updates starten nach Erfolg automatisch neu. Beim ersten Update auf v1.9.2 ggf. noch im alten Updatefenster „LOOTVAULT starten“ wählen.
+- Fehlende Internetverbindung blockiert den Programmstart nicht. Der unabhängige Updater bleibt für Reparatur und lokale signierte ZIPs erhalten.
+- Neues originales AXIOM-Neon-Cyber-Porträt in den Creator-Credits; als kompaktes lokales Bild eingebettet, ohne externen Dienst oder neue Installationsdateien.
+- Anleitung, Changelog, Datenschutzhinweise und Tests aktualisiert. OBS und Inventardaten unverändert.

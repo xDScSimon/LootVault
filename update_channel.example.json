@@ -1,1 +1,1 @@
-{"enabled": true, "mode": "ask"}
+{"enabled": true, "mode": "ask", "startup_check": true}
