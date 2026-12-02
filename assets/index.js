@@ -2125,6 +2125,117 @@ $("detailEdit").onclick = () => {
   $("detailDialog").close();
   if (id !== null) edit(id);
 };
+let lanState = null;
+let lanBusy = false;
+let lanRequest = 0;
+
+function lanBridge() {
+  const bridge = window.pywebview?.api;
+  return typeof bridge?.lan_status === "function" ? bridge : null;
+}
+
+function renderLan() {
+  const bridge = lanBridge();
+  const addresses = lanState?.addresses || [];
+  const current = lanState?.address || "";
+  const url = lanState?.url || "";
+  for (const prefix of ["connection", "obs"]) {
+    $(prefix + "LanControls").hidden = !bridge;
+    const select = $(prefix + "LanAddress");
+    const selected = addresses.includes(select.value) ? select.value : current;
+    select.innerHTML = addresses.map(address =>
+      `<option value="${esc(address)}">${esc(address)}</option>`
+    ).join("");
+    if (addresses.includes(selected)) select.value = selected;
+    $(prefix + "LanChoice").hidden = addresses.length < 2;
+    select.disabled = lanBusy;
+    $(prefix + "LanEnable").disabled = lanBusy || !addresses.length || (prefix === "obs" && !obsReady);
+    $(prefix + "LanStatus").textContent = lanBusy
+      ? "Windows-Netzwerk und Server werden eingerichtet …"
+      : lanState?.warning || (url
+        ? "Heimnetz aktiv · " + url
+        : addresses.length ? "Bereit zum Verbinden." : "Keine private LAN-Adresse gefunden.");
+  }
+  $("obsStart").disabled = lanBusy || obsBusy || !obsReady;
+  $("obsStop").disabled = lanBusy || obsBusy || !obsToken;
+  $("connectionLanHint").hidden = Boolean(bridge);
+  $("connectionLanEnable").hidden = Boolean(url) && !lanState?.manual && addresses.length < 2;
+  $("connectionLanEnable").textContent = url ? "Netzwerkadresse übernehmen" : "Heimnetz verbinden";
+  $("connectionLanDisable").hidden = !bridge || !url;
+  $("connectionLanDisable").disabled = lanBusy;
+  $("connectionLanLink").hidden = !url || lanBusy;
+  $("lanPhoneUrl").value = url;
+  const qr = $("lanPhoneQr");
+  const qrUrl = url ? "/api/qr?address=" + encodeURIComponent(url) : "";
+  if (qrUrl && qr.getAttribute("src") !== qrUrl) qr.src = qrUrl;
+  if (!qrUrl) qr.removeAttribute("src");
+}
+
+async function refreshLan() {
+  if (lanBusy) return;
+  const request = ++lanRequest;
+  try {
+    const bridge = lanBridge();
+    if (bridge) {
+      const result = await bridge.lan_status();
+      if (!result.ok) throw Error(result.error);
+      if (request !== lanRequest) return;
+      lanState = result;
+    } else {
+      const result = await api("/api/addresses");
+      if (request !== lanRequest) return;
+      lanState = { addresses: [], url: result.addresses[0] || "" };
+    }
+  } catch (error) {
+    if (request !== lanRequest) return;
+    lanState = { ...lanState, warning: error.message };
+  }
+  renderLan();
+}
+
+async function configureLan(prefix, enable = true) {
+  if (lanBusy || !lanBridge()) return;
+  if (busy || saving || photoLoading) {
+    $(prefix + "LanStatus").textContent = "Erfassung läuft. Bitte kurz warten und erneut verbinden.";
+    return;
+  }
+  ++lanRequest;
+  lanBusy = true;
+  const address = $(prefix + "LanAddress").value;
+  renderLan();
+  let connected = false;
+  try {
+    const bridge = lanBridge();
+    const result = enable ? await bridge.lan_enable(address) : await bridge.lan_disable();
+    if (!result.ok) throw Error(result.error);
+    lanState = result;
+    connected = enable && Boolean(result.url);
+    if (prefix === "obs" && connected) $("obsAddress").value = result.url;
+  } catch (error) {
+    lanState = { ...lanState, warning: error.message };
+  } finally {
+    lanBusy = false;
+    renderLan();
+  }
+  if (prefix === "obs" && connected && $("obsDialog").open)
+    $("obsForm").requestSubmit();
+}
+
+$("obsLanEnable").onclick = () => configureLan("obs");
+$("connectionLanEnable").onclick = () => configureLan("connection");
+$("connectionLanDisable").onclick = () => configureLan("connection", false);
+$("lanCopyAddress").onclick = async () => {
+  const field = $("lanPhoneUrl");
+  if (!field.value) return;
+  try {
+    await navigator.clipboard.writeText(field.value);
+    $("connectionLanStatus").textContent = "Adresse kopiert.";
+  } catch {
+    field.select();
+    $("connectionLanStatus").textContent = "Adresse markiert. Mit Strg+C kopieren.";
+  }
+};
+
 function settingsPage(name) {
   for (const b of document.querySelectorAll("[data-settings]")) {
     let active = b.dataset.settings === name;
@@ -2135,6 +2246,7 @@ function settingsPage(name) {
   if (name === "connections") {
     loadPrivacy();
     loadScannerAddress();
+    refreshLan();
   }
   if (name === "maintenance") {
     refreshBackups();
@@ -2697,8 +2809,8 @@ function renderObs() {
   $("obsStart").textContent = active
     ? "Einstellungen speichern"
     : "Übertragung aktivieren";
-  $("obsStart").disabled = obsBusy || !obsReady;
-  $("obsStop").disabled = obsBusy || !active;
+  $("obsStart").disabled = lanBusy || obsBusy || !obsReady;
+  $("obsStop").disabled = lanBusy || obsBusy || !active;
   $("obsCopy").disabled = obsBusy || !active;
   $("obsCameraCopy").disabled = obsBusy || !active;
   if (active) return;
@@ -2756,6 +2868,7 @@ $("obsSetup").onclick = async () => {
   } finally {
     obsBusy = false;
     renderObs();
+    refreshLan();
   }
 };
 
@@ -2769,7 +2882,7 @@ $("obsSeconds").onchange = refreshObsPreview;
 $("obsAddress").oninput = () => $("obsAddress").setCustomValidity("");
 $("obsForm").onsubmit = async (event) => {
   event.preventDefault();
-  if (!obsReady || obsBusy) return;
+  if (!obsReady || obsBusy || lanBusy) return;
   let origin;
   try {
     origin = obsOrigin();
@@ -2818,7 +2931,7 @@ $("obsForm").onsubmit = async (event) => {
 };
 
 $("obsStop").onclick = async () => {
-  if (obsBusy) return;
+  if (obsBusy || lanBusy) return;
   obsBusy = true;
   renderObs();
   try {
@@ -2963,4 +3076,9 @@ document.addEventListener("keydown", event => {
       $("screen-inventory").hidden || document.querySelector("dialog[open]")) return;
   event.preventDefault();
   $("search").focus();
+});
+
+window.addEventListener("pywebviewready", () => {
+  if ($("obsDialog").open || ($("settingsDialog").open && !$("settings-connections").hidden))
+    refreshLan();
 });

@@ -1391,3 +1391,22 @@ input[type=range] {
   font-size: .8rem;
   margin-right: .45rem;
 }
+
+.lan-card #connectionLanControls,
+.lan-card #connectionLanLink,
+.lan-obs-connect {
+  display: grid;
+  gap: .65rem;
+}
+.lan-obs-connect {
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--field);
+}
+.lan-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+.lan-obs-connect > button { justify-self: start; }
+.lan-qr { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; margin: .2rem 0; }
+.lan-qr img { width: 128px; height: 128px; border-radius: 8px; background: #fff; }
+.lan-qr figcaption { flex: 1 1 145px; color: var(--muted); font-size: .85rem; }
+#connectionLanStatus, #obsLanStatus { color: var(--muted); font-size: .85rem; white-space: pre-wrap; }

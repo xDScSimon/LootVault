@@ -9,9 +9,13 @@ per Maus und Tastatur geprüft, einschließlich gespeichertem Aus-Zustand und ma
 Abgleich. Der Test öffnet die Datenschutzhinweise vor der Anmeldung, wechselt
 zwischen Systemverwaltung und Datenschutz und ändert Privatmodus und EAN-Freigabe.
 Er öffnet die Credits aus dem Datenschutz-Bereich und kehrt dorthin zurück.
-Bei 28 Artikeln prüft er Seitennavigation und eine Suche über alle Artikel. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
+Bei 28 Artikeln prüft er Seitennavigation und eine Suche über alle Artikel.
+Der Netzwerk-Test verbindet bei verfügbarer privater IPv4-Schnittstelle beide Adressen,
+erzeugt eine OBS-Adresse und meldet einen getrennten Handy-Browser an. Ohne bindbare
+private Schnittstelle wird die Desktop-Bridge simuliert und der HTTP-Server lokal getestet. Er prüft den QR-Code und die Rückkehr zu localhost.
+Die Windows-Firewallkonfiguration wird im Test auf ihre Beschränkung geprüft. Ein Wegwerf-Testschlüssel prüft den vollständigen Erstinstallationsweg.
 Der Paketbau kompiliert beide Go-Launcher für Windows x64 und vergleicht den Paketinhalt mit
 der Installationsliste. Der Veröffentlichungsschritt prüft die separate Signatur.
 Ein Windows-Runner ersetzt keinen Praxistest am Stream-PC. Für die Abnahme dort offen:
 WebView2-Fenster und Tray bedienen, echte OBS-Browserquelle und Kamera prüfen, Verbindung
-über das eigene Tailnet und Laufzeit/Speicherplatz mit der tatsächlichen Sammlung prüfen.
+über das eigene Heimnetz/Tailnet, UAC und Firewallregel auf dem tatsächlichen Vault-PC sowie Laufzeit/Speicherplatz mit der tatsächlichen Sammlung prüfen.

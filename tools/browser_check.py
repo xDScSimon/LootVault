@@ -4,13 +4,14 @@ import secrets
 import shutil
 import sys
 import tempfile
+import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from desktop_server import DesktopServer
+from desktop_server import DesktopServer, local_addresses
 
 
 def capture_item(page, name, franchise, category, price):
@@ -27,7 +28,84 @@ def capture_item(page, name, franchise, category, price):
     expect(page.get_by_role("button", name=name, exact=True)).to_be_visible()
 
 
-def check_browser(page, password, previews):
+def check_lan_connection(page, server, password):
+    addresses = local_addresses()
+    real_lan = bool(addresses)
+
+    def response(action, *args):
+        try:
+            return {"ok": True, **action(*args)}
+        except Exception as error:
+            return {"ok": False, "error": str(error)}
+
+    if real_lan:
+        page.expose_function("testLanStatus", lambda: response(server.network_status))
+        page.expose_function("testLanEnable", lambda address: response(server.enable_network, address))
+        page.expose_function("testLanDisable", lambda: response(server.change_network, ""))
+    else:
+        # An isolated runner can lack a bindable private interface. In that case
+        # test the real UI/QR and authenticated HTTP with a simulated bridge.
+        print("GUI LAN: simulated bridge (no bindable private interface)", flush=True)
+        addresses = ["192.168.1.20"]
+        state = {"ok": True, "addresses": addresses, "address": "", "url": "", "manual": False, "warning": ""}
+        def enable(address):
+            state.update(address=address, url=f"http://{address}:8765")
+            return state
+        def disable():
+            state.update(address="", url="")
+            return state
+        page.expose_function("testLanStatus", lambda: state)
+        page.expose_function("testLanEnable", enable)
+        page.expose_function("testLanDisable", disable)
+    page.evaluate("""() => {
+      window.pywebview = {api: {
+        lan_status: window.testLanStatus,
+        lan_enable: window.testLanEnable,
+        lan_disable: window.testLanDisable,
+      }};
+    }""")
+    page.click("#obsSetup")
+    expect(page.locator("#obsLanEnable")).to_be_visible()
+    expect(page.locator("#obsLanEnable")).to_be_enabled()
+    page.click("#obsLanEnable")
+    expect(page.locator("#obsStatus")).to_contain_text("Links sind bereit", timeout=30000)
+    link = page.locator("#obsLink").input_value()
+    address = f"http://{addresses[0]}:8765"
+    assert link.startswith(address + "/overlay/")
+    target = address if real_lan else "http://127.0.0.1:8765"
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    with opener.open(link.replace(address, target, 1), timeout=5) as reply:
+        assert reply.status == 200
+    # Emulate a separate phone session with a separate cookie jar.
+    phone = page.context.browser.new_page()
+    try:
+        phone.set_viewport_size({"width": 390, "height": 844})
+        phone.goto(target, timeout=10000)
+        phone.fill("#pw", password)
+        phone.click("#f button")
+        expect(phone.locator("#pageTitle")).to_have_text("Mein Inventar")
+        expect(phone.locator("#count")).to_contain_text("3 Positionen")
+    finally:
+        phone.close()
+    page.click("#obsClose")
+    page.click("#openPrivacySettings")
+    expect(page.locator("#lanPhoneUrl")).to_have_value(address)
+    expect(page.locator("#connectionLanLink")).to_be_visible()
+    expect(page.locator("#lanPhoneQr")).to_be_visible()
+    expect(page.locator("#lanPhoneQr")).to_have_js_property("complete", True)
+    assert page.locator("#lanPhoneQr").evaluate("img => img.naturalWidth > 0")
+    page.click("#connectionLanDisable")
+    expect(page.locator("#connectionLanLink")).to_be_hidden(timeout=30000)
+    if real_lan:
+        assert server.network_status()["url"] == ""
+    # Existing local login and backend remain available after the switch.
+    expect(page.locator("#privacySettings")).to_be_visible()
+    assert page.request.get("http://127.0.0.1:8765/api/catalog").ok
+    page.keyboard.press("Escape")
+    page.evaluate("delete window.pywebview")
+
+
+def check_browser(page, password, previews, server):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
     page.goto("http://127.0.0.1:8765")
@@ -81,6 +159,7 @@ def check_browser(page, password, previews):
     page.click("#obsSetup")
     expect(page.locator("#obsDialog")).to_be_visible()
     page.click("#obsClose")
+    check_lan_connection(page, server, password)
     page.click("#settingsOpen")
     page.wait_for_selector("#settingsDialog[open]")
     page.click('[data-settings="maintenance"]')
@@ -159,7 +238,7 @@ def main():
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(executable_path=shutil.which("google-chrome"))
                 page = browser.new_page(viewport={"width": 1440, "height": 900}, reduced_motion="reduce")
-                check_browser(page, password, previews)
+                check_browser(page, password, previews, server)
                 browser.close()
         finally:
             server.stop()

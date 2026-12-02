@@ -1,4 +1,4 @@
-LOOTVAULT 1.7.0 • Installation und Betrieb
+LOOTVAULT 1.8.0 • Installation und Betrieb
 
 Update ab 1.4.0
 In Einstellungen > Systemverwaltung die Software-Updates öffnen und nach Updates suchen.
@@ -7,17 +7,18 @@ Der Updater prüft die Signatur und legt vor der Installation eine Sicherung an.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.7.0.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.8.0.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.7.0.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.8.0.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
 und eine vollständige Kopie des bisherigen Programm- und Datenordners anlegen.
 Kopiere aus dem gestoppten Datenordner lootvault.db samt vorhandenen -wal/-shm,
-login.secret bzw. vault-auth.db, creator_state.json, scanner_source.json und
+login.secret bzw. vault-auth.db, creator_state.json, scanner_source.json,
+desktop_network.json und
 backups in einen separaten Datenordner. Übernimm deine CONFIG_LOOTVAULT.bat und
 update_channel.json in den neuen Programmordner und setze dort beispielsweise
   set "LOOTVAULT_DATA=D:\LootVault-Daten"
@@ -77,15 +78,28 @@ EAN nur im eigenen Inventar. Für öffentliche Produktdaten den Privatmodus auss
 und EAN online aktivieren. Online-Recherche benötigt keinen KI-Schlüssel. Für
 Fotoerkennung kann ein selbst konfigurierter Ollama-Dienst verwendet werden.
 LOOTVAULT_LOCAL_ONLY=1 erzwingt den Privatmodus. Theme und RGB sind gerätebezogen.
-Im OBS-Setup den Monat wählen, Overlay aktivieren, Darstellung einstellen und den
-erzeugten Link als Browserquelle in OBS einsetzen. Der Link gewährt Zugriff auf
-das Overlay. Übertragung beenden widerruft ihn.
+OBS und Handy verbinden (Windows-Desktop, eigenes privates Heimnetz):
+1. OBS-Studio > Streaming-PC verbinden wählen. Bestätige bei der ersten Einrichtung
+   die Windows-Administratorabfrage. LootVault ermittelt die Adresse und startet
+   die Übertragung für den ausgewählten Box-Monat. Den Inventar-Link auf den
+   Streaming-PC übertragen und in OBS als Browserquelle (800 x 350) einfügen.
+2. Für das Handy auf dem Vault-PC Einstellungen > Datenschutz & Verbindungen >
+   Heimnetz verbinden öffnen. Wenn die Freigabe aktiv ist, QR-Code scannen und
+   im Handy-Browser anmelden. Bei mehreren Netzwerkkarten die passende IP auswählen.
+3. Der lokale Server wird kurz neu gestartet. Desktop und mobile Geräte müssen
+   sich im eigenen privaten Netzwerk befinden. Als privat eingestuftes Windows-Netz
+   ist für die Firewallfreigabe erforderlich.
 
-Standard am PC: http://127.0.0.1:8765. Für eigene Geräte außerhalb des Heimnetzes
-kann ein privater HTTPS-Proxy wie Tailscale Serve auf diesen Port weiterleiten.
-Für direktes LAN in CONFIG_LOOTVAULT.bat ausdrücklich LOOTVAULT_HOST=0.0.0.0 setzen.
-Dann kann HANDY_ADRESSE.txt die lokalen IPv4-Adressen anzeigen. HTTP im LAN ist
-unverschlüsselt, Kamerafunktionen im mobilen Browser benötigen teilweise HTTPS.
+Die Heimnetzfreigabe lauscht zusätzlich zu localhost auf der ausgewählten privaten
+IPv4-Adresse. Sie wird für diesen Datenordner gespeichert. Bei veränderter IP erneut
+verbinden. „Heimnetz trennen“ schließt die zusätzliche Schnittstelle. Die Regel
+für eingehendes TCP 8765 ist auf die konkrete IP und das private lokale Subnetz
+beschränkt. Kein Router-Portforwarding verwenden. HTTP im LAN ist unverschlüsselt.
+Die Live-Kamera im Handy-Browser benötigt HTTPS; Fotos per Datei/Kamera können
+weiter erfasst werden. Für HTTPS oder eigene Geräte außerhalb des Heimnetzes
+kann ein privater HTTPS-Proxy wie Tailscale Serve auf 127.0.0.1:8765 weiterleiten.
+Die erstellten OBS-Links vertraulich behandeln; Übertragung deaktivieren widerruft sie.
+
 Docker: .env.example als .env speichern, Passwort setzen, docker compose up --build -d.
 Die Standard-Portfreigabe liegt auf 127.0.0.1 und ./data enthält die Daten.
 
@@ -214,3 +228,6 @@ Versionsgeschichte
        Datenschutz & Verbindungen wieder sichtbar. Aktuelle Vault- und
        Scanner-Adresse, Kamera-Status und Eingaben zum Privatmodus auf einer Seite.
        Liste und Galerie zeigen 24 Artikel pro Seite, Suche mit / öffnen.
+1.8.0  Heimnetz-Assistent für OBS und Handy in der Desktop-App. Automatische
+       Adressauswahl, gezielte Windows-Firewallfreigabe, sofort nutzbarer OBS-Link
+       und Handy-QR-Code. Gespeicherte LAN-Freigabe, lokale Rückfallverbindung.

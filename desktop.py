@@ -90,7 +90,17 @@ def main():
         def on_install():
             policy.exiting=True
             threading.Timer(0.8,window.destroy).start()
-        bridge=SettingsBridge(ROOT,allowed,update_busy,on_install)
+        class DesktopBridge(SettingsBridge):
+            def lan_status(self):
+                return self._run(server.network_status)
+
+            def lan_enable(self, address):
+                return self._run(lambda: server.enable_network(address))
+
+            def lan_disable(self):
+                return self._run(lambda: server.change_network(""))
+
+        bridge=DesktopBridge(ROOT,allowed,update_busy,on_install)
         title='LOOTVAULT '+(ROOT/'VERSION.txt').read_text(encoding='utf-8').strip()
         print('WebView-Fenster erstellen',flush=True)
         window = webview.create_window(title, URL, width=1280, height=850,
@@ -132,7 +142,7 @@ def main():
 
         def closing():
             if update_busy.locked() and not policy.exiting:
-                notify('Updateprüfung läuft. Bitte nach Abschluss erneut schließen.')
+                notify('Desktop-Aktion läuft. Bitte nach Abschluss erneut schließen.')
                 return False
             return policy.closing()
 
@@ -146,7 +156,7 @@ def main():
 
         def shutdown(icon, item):
             if update_busy.locked():
-                notify('Updateprüfung läuft. Bitte nach Abschluss erneut beenden.')
+                notify('Desktop-Aktion läuft. Bitte nach Abschluss erneut beenden.')
                 return
             policy.exiting = True
             window.destroy()
