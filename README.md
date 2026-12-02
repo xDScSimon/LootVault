@@ -4,7 +4,7 @@ Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. D
 
 ## v1.9.31 – Direktbearbeitung (Entwicklungsbuild)
 
-In Liste, Galerie und Artikelakte öffnet Bearbeiten einen Dialog. Speichern & schließen kehrt zum bisherigen Inventarfilter zurück; bei Fehlern bleibt der Entwurf erhalten.
+In Liste, Galerie und Artikelakte öffnet Bearbeiten einen Dialog. Speichern & schließen kehrt zum bisherigen Inventarfilter zurück; bei Fehlern bleibt der Entwurf erhalten. Die Uiverse-Bildvorschau vergrößert Produktfotos beim Hover, ohne die Bedienung auf Touchgeräten zu verändern.
 
 ## v1.9.30 – Command Center (Entwicklungsbuild)
 

@@ -56,6 +56,8 @@ Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
 „Bearbeiten“ in Liste, Galerie oder Artikelakte öffnet die Direktbearbeitung.
+Über Artikeln mit Foto erscheint beim Darüberfahren eine vergrößerte reine
+Bildvorschau. Auf dem Handy öffnet Antippen weiterhin die Artikelakte.
 „Speichern & schließen“ aktualisiert das Inventar ohne Navigationswechsel.
 Bei einem Fehler bleibt der Entwurf offen; beim Abbrechen geänderter Daten
 wird nach Bestätigung gefragt.
@@ -317,3 +319,4 @@ Versionsgeschichte
 1.9.31 Direktbearbeitung: Bearbeiten in Liste, Galerie und Artikelakte öffnet
        ein Dialogfenster. Speichern schließt den Dialog und erhält Filter und
        Seite; Versionskonflikte behalten den Entwurf, Abbruch schützt Änderungen.
+       Animierte Uiverse-Bildvorschau in Liste und Galerie, Originalfoto bei Bedarf.

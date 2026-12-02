@@ -5,3 +5,4 @@
 - Filter, Seite und Listen-/Galerieansicht bleiben erhalten.
 - Ungespeicherte Änderungen beim Abbrechen bestätigen; bei Versionskonflikten bleibt der Entwurf offen.
 - Signierte Updates und Command Center unverändert.
+- Animierte, reine Bildvorschau beim Hover über Artikel mit Foto in Liste und Galerie; Originalfoto wird erst bei Bedarf geladen.

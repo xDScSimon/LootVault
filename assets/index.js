@@ -384,13 +384,16 @@ function catalogEntry(x) {
   const id = x.id;
   const group = x.inventory_group || "Behalten";
   const picture = x.photo_key ? `<img loading="lazy" alt="" src="/api/items/${id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-missing-image="remove">` : "";
+  // From Uiverse.io by suleymanlaarabidev - https://uiverse.io/suleymanlaarabidev/perfect-husky-88
+  // MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi)
+  const preview = x.photo_key ? `<div class="lv-photo-preview" aria-hidden="true"><img loading="lazy" alt="" src="/api/items/${id}/photo?thumb=true&amp;v=${esc(x.photo_key)}" data-preview-src="/api/items/${id}/photo?v=${esc(x.photo_key)}" data-missing-image="remove"></div>` : "";
   const opts = inventoryGroups.map(name =>
     `<option${name === group ? " selected" : ""}>${esc(name)}</option>`
   ).join("");
-  return `<article class="entry"><label class="lv-check item-select" title="Artikel markieren"><input type="checkbox" data-select-item="${id}" aria-label="${title} markieren" ${selectedItems.has(id) ? "checked" : ""}><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
+  return `<article class="entry${preview ? " lv-photo-card" : ""}"><label class="lv-check item-select" title="Artikel markieren"><input type="checkbox" data-select-item="${id}" aria-label="${title} markieren" ${selectedItems.has(id) ? "checked" : ""}><span class="lv-checkmark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 6L9 17L4 12" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span></label><button class="entry-art" aria-label="Artikelakte für ${title} öffnen" data-action="detail" data-id="${id}"><span aria-hidden="true">${esc(Array.from(x.name.trim())[0] || "◇")}</span>${picture}</button>
     <div class="entry-info"><small>${esc(x.franchise || x.category)}</small><button class="entry-name" data-action="detail" data-id="${id}">${title}</button><span>${esc(x.month)} · ${esc(x.category)}</span><button type="button" class="entry-edit" aria-label="${title} bearbeiten" data-action="edit" data-id="${id}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5 4 4M4 20l5-1L20 8a2.8 2.8 0 0 0-4-4L5 15z"/></svg> Bearbeiten</button></div>
     <div class="entry-value"><b>${x.qty} Stück</b><small>${x.price == null ? "Wert offen" : eur(x.price * x.qty)}</small></div>
-    <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label></article>`;
+    <label class="entry-group"><span>Bereich</span><select data-update-group="${id}" aria-label="Inventarbereich für ${title}">${opts}</select></label>${preview}</article>`;
 }
 function renderCollection() {
   dashboardRender();
@@ -3378,6 +3381,20 @@ document.addEventListener(
   },
   true,
 );
+// Request the full-sized photo only when a preview is actually used.
+function upgradeInventoryPreview(event) {
+  if (event.type === "pointerover" && (event.pointerType === "touch" || !matchMedia("(hover:hover) and (pointer:fine)").matches)) return;
+  const card = event.target.closest(".lv-photo-card");
+  if (!card || (event.type === "focusin" && !event.target.closest(".entry-art"))) return;
+  const image = card.querySelector("img[data-preview-src]");
+  if (!image || image.dataset.previewLoading) return;
+  image.dataset.previewLoading = "1";
+  const original = new Image();
+  original.onload = () => { if (image.isConnected) image.src = original.src; };
+  original.src = image.dataset.previewSrc;
+}
+$("list").addEventListener("pointerover", upgradeInventoryPreview);
+$("list").addEventListener("focusin", upgradeInventoryPreview);
 document.addEventListener("click", async (e) => {
   const button = e.target.closest(
     "[data-action],[data-shortcut],[data-screen-link]",

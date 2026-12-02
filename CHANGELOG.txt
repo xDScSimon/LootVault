@@ -147,3 +147,4 @@
 1.9.31 Direktbearbeitung: Bearbeiten in Liste, Galerie und Artikelakte öffnet
        ein Dialogfenster. Speichern schließt den Dialog und erhält Filter und
        Seite; Versionskonflikte behalten den Entwurf, Abbruch schützt Änderungen.
+       Animierte Uiverse-Bildvorschau in Liste und Galerie, Originalfoto bei Bedarf.

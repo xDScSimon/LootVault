@@ -49,3 +49,6 @@ im Hauptfenster. Ergebnisse im zugehörigen GitHub-Actions-Lauf.
 Erweiterung v1.9.31: Direktbearbeitung aus der Artikelakte und Liste,
 Speichern mit If-Match, simulierter Konflikt, Entwurfsschutz, Rückkehr zum
 gefilterten Inventar und Darstellung bei 320 Pixeln. Ergebnisse in CI.
+
+Die Bildvorschau wird in Liste und Galerie mit einem echten Testfoto,
+Hover, Tastatur und weiterhin erreichbarer Bearbeitung geprüft.

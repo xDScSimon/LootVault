@@ -413,6 +413,13 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#editDialog")).to_be_visible()
     expect(page.locator("#price")).to_have_value("13.90")
     page.unroute("**/api/items/*", conflict)
+    page.locator("#autoScan").uncheck()
+    picture = io.BytesIO()
+    Image.new("RGB", (500, 350), "green").save(picture, "PNG")
+    page.locator("#photoFile").set_input_files(
+        {"name": "inventory.png", "mimeType": "image/png", "buffer": picture.getvalue()}
+    )
+    expect(page.locator("#save")).to_be_enabled()
     with page.expect_response(lambda r: r.request.method == "PUT" and "/api/items/" in r.url) as edited:
         page.click("#save")
     assert edited.value.ok
@@ -422,6 +429,17 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#list .entry")).to_have_count(1)
     expect(page.locator("#list .entry-value")).to_contain_text("13,90")
     expect(page.locator("#filterGroup")).to_have_value("Giveaway")
+    preview = page.locator("#list .lv-photo-preview")
+    page.locator("#list .entry-art").hover()
+    expect(preview).to_have_css("opacity", "1")
+    expect(preview.locator("img")).to_have_js_property("complete", True)
+    assert preview.locator("img").evaluate("img => img.naturalWidth > 0")
+    page.get_by_role("button", name="Nuka-Cola Becher bearbeiten").hover()
+    expect(preview).to_have_css("opacity", "0")
+    page.locator("#list [data-select-item]").focus()
+    page.keyboard.press("Tab")
+    expect(page.locator("#list .entry-art")).to_be_focused()
+    expect(preview).to_have_css("opacity", "1")
     page.get_by_role("button", name="Nuka-Cola Becher bearbeiten", exact=True).click()
     expect(page.locator("#editDialog")).to_be_visible()
     assert float(page.locator("#price").input_value()) == 13.9
@@ -438,6 +456,9 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#screen-capture #form")).to_have_count(1)
     page.click("#galleryMode")
     expect(page.locator("#list")).to_have_class("gallery")
+    page.locator("#list .entry-art").hover()
+    expect(page.locator("#list .lv-photo-preview")).to_have_css("opacity", "1")
+    page.screenshot(path=previews / "foto-hover.png")
     page.click("#obsSetup")
     expect(page.locator("#obsDialog")).to_be_visible()
     page.click("#obsClose")
