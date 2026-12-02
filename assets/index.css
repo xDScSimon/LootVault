@@ -1542,3 +1542,67 @@ input[type=range] {
 #updateBadge { color: var(--green); font-weight: 700; }
 #updateStatusChip[data-state="available"] { color: var(--green); }
 #updateStatusChip[data-state="error"] { color: var(--danger); }
+
+/* Theme-aware rounded scrollbars. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--green) 58%, var(--muted)) var(--field); }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: var(--field); border-radius: 999px; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--green) 65%, var(--muted)); border: 2px solid var(--field); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--green); }
+.account-menu summary { display: flex; align-items: center; gap: .45rem; max-width: 190px; }
+#accountLabel { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-avatar { color: var(--green); }
+.account-identity { display: grid; gap: .2rem; overflow-wrap: anywhere; padding: .45rem; }
+.account-identity small { color: var(--muted); }
+
+/* From Uiverse.io by akshat-patel28 - https://uiverse.io/akshat-patel28/soft-bear-79
+MIT License, Copyright (c) EcheverriaJesus (Jesus), akshat-patel28 (Akshat Patel) */
+.credits .social-link { position: relative; overflow: visible; }
+.credits .social-link .credit-icon {
+  position: relative; overflow: visible; transition: transform .5s, border-radius .5s;
+  filter: drop-shadow(0 3px 5px #0003);
+}
+.credits .social-link[data-network="discord"] { --credit-icon-bg: #7289da; }
+.lv-social-tooltip { position: absolute; bottom: 100%; left: 50%; transform: translate(-50%, 0);
+  opacity: 0; pointer-events: none; transition: transform .7s, opacity .7s;
+  background: var(--panel); color: var(--ink); border: 1px solid var(--line);
+  padding: .2rem .45rem; border-radius: 7px; white-space: nowrap; z-index: 4; font-size: .78rem; }
+.credits .social-link:hover .credit-icon, .credits .social-link:focus-visible .credit-icon { transform: translateY(12px); border-radius: 50%; }
+.credits .social-link:hover .lv-social-tooltip, .credits .social-link:focus-visible .lv-social-tooltip { opacity: 1; transform: translate(-50%, -10px); }
+.credits .social-grid { row-gap: 15px; }
+
+/* From Uiverse.io by Lakshay-art - https://uiverse.io/Lakshay-art/curvy-earwig-22
+MIT License, Copyright (c) Lakshay-art (Lakshay Gupta) */
+.lv-neon-search { position: relative; isolation: isolate; min-height: 46px; border: 2px solid transparent;
+  background: linear-gradient(#010201,#010201) padding-box, linear-gradient(125deg,#402fb5,#1c191c 40%,#cf30aa) border-box;
+  color: white; }
+.lv-neon-search input { color: white; }
+.lv-neon-search input::placeholder { color: #c0b9c0; }
+.lv-neon-search .search-icon { color: #d6d6e6; border-color: currentColor; }
+.lv-neon-search .search-icon::after { border-color: currentColor; }
+.lv-neon-layer { position: absolute; inset: -4px; overflow: hidden; border-radius: 14px; z-index: -1; pointer-events: none; }
+.lv-neon-layer::before { content: ""; position: absolute; width: 600px; height: 600px; top: 50%; left: 50%;
+  background: conic-gradient(#0000,#402fb5 5%,#0000 15%,#0000 50%,#cf30aa 60%,#0000 68%);
+  transform: translate(-50%,-50%) rotate(70deg); transition: transform 2s; }
+.lv-neon-layer::after { content: ""; position: absolute; inset: 4px; border-radius: 9px; background: #010201; }
+.lv-neon-glow { inset: -8px; filter: blur(9px); opacity: .45; }
+.lv-neon-glow::after { display: none; }
+.lv-neon-search:hover .lv-neon-layer::before { transform: translate(-50%,-50%) rotate(-110deg); }
+.lv-neon-search:focus-within .lv-neon-layer::before { transform: translate(-50%,-50%) rotate(430deg); transition-duration: 4s; }
+.lv-neon-search:focus-within { outline: 2px solid #a099d8; outline-offset: 3px; }
+input:is([type=text],[type=number],[type=search],[type=url],[type=password],[type=month],:not([type])):not(#search), textarea, select {
+  background: linear-gradient(var(--field),var(--field)) padding-box, linear-gradient(125deg,#402fb5,var(--line) 45%,#cf30aa) border-box;
+  border: 1px solid transparent; transition: box-shadow .35s, border-color .35s;
+}
+input:is([type=text],[type=number],[type=search],[type=url],[type=password],[type=month],:not([type])):not(#search):focus, textarea:focus, select:focus {
+  box-shadow: 0 0 10px #402fb533, 0 0 6px #cf30aa33; outline: 2px solid var(--green); outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lv-neon-layer::before, .lv-social-tooltip, .credits .social-link .credit-icon { transition: none !important; }
+}
+@media (max-width: 680px) {
+  .account-menu summary { max-width: clamp(65px, 23vw, 145px); }
+}
+@media (max-width: 380px) {
+  .account-menu summary { max-width: 74px; gap: .25rem; }
+}

@@ -134,3 +134,5 @@
        Keine doppelte Anfrage beim Öffnen der Einstellungen, keine stille Installation.
        Erfolgreiche Desktop-Updates starten die App automatisch neu; Reparatur-
        Updater bleibt erhalten. AXIOM erhält ein eigenes Neon-Cyber-Porträt.
+1.9.3  Abgerundete Theme-Scrollbars, lokaler Konto-Anzeigename, Uiverse-
+       Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.

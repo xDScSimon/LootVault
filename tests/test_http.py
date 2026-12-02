@@ -26,6 +26,17 @@ class HttpCase(unittest.TestCase):
         self.client=stack.enter_context(TestClient(app.app))
         self.assertEqual(self.client.post("/login",json={"password":password}).status_code,200)
 
+    def test_account_display_name(self):
+        c = self.client
+        self.assertEqual(c.get("/api/account").json()["display_name"], "Lokales Konto")
+        self.assertEqual(c.put("/api/account", json={"display_name": " xDScSimon "}).json()["display_name"], "xDScSimon")
+        self.assertEqual(c.get("/api/account").json()["display_name"], "xDScSimon")
+        self.assertEqual(c.put("/api/account", json={"display_name": "   "}).status_code, 422)
+        public = TestClient(app.app)
+        self.addCleanup(public.close)
+        self.assertEqual(public.get("/api/account").status_code, 401)
+        self.assertEqual(public.put("/api/account", json={"display_name": "Other"}).status_code, 401)
+
     def test_privacy_blocks_direct_requests_and_keeps_inventory_lookup(self):
         c=self.client
         self.assertTrue(c.get("/api/config").json()["local"])

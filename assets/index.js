@@ -3369,3 +3369,43 @@ window.addEventListener("pywebviewready", () => {
   if ($("obsDialog").open || ($("settingsDialog").open && !$("settings-connections").hidden))
     refreshLan();
 });
+
+// Account name is a display-only profile, not a new authentication credential.
+function showAccountName(name) {
+  $("accountName").textContent = name;
+  $("accountLabel").textContent = name;
+  $("accountLabel").title = name;
+}
+async function refreshAccountName() {
+  try { showAccountName((await api("/api/account")).display_name); }
+  catch (error) { console.warn("Kontoname konnte nicht geladen werden.", error); }
+}
+$("accountRename").onclick = async () => {
+  const name = prompt("Anzeigename des lokalen Vault-Kontos (max. 48 Zeichen)", $("accountName").textContent);
+  if (name === null) return;
+  const display_name = name.trim();
+  if (!display_name || display_name.length > 48) { alert("Bitte 1 bis 48 Zeichen eingeben."); return; }
+  try {
+    showAccountName((await api("/api/account", {method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({display_name})})).display_name);
+  } catch (error) { alert(error.message); }
+};
+refreshAccountName();
+
+// Native modal backdrops receive events on the dialog itself. Both endpoints
+// must be outside its rectangle, so drag/select and interior clicks stay safe.
+for (const modal of document.querySelectorAll("dialog.dialog")) {
+  let backdropDown = false;
+  const outside = event => {
+    const r = modal.getBoundingClientRect();
+    return event.target === modal && (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom);
+  };
+  modal.addEventListener("pointerdown", event => { backdropDown = outside(event); });
+  modal.addEventListener("pointercancel", () => { backdropDown = false; });
+  modal.addEventListener("click", event => {
+    const dismiss = backdropDown && outside(event);
+    backdropDown = false;
+    if (!dismiss || updateInstalling || updateWorking || backupBusy || lanBusy || obsBusy || busy || saving || photoLoading) return;
+    if (modal.id === "creditsDialog") creditsFromSettings = false;
+    modal.close();
+  });
+}

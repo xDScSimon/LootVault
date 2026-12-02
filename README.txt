@@ -1,4 +1,4 @@
-LOOTVAULT 1.9.2 • Installation und Betrieb
+LOOTVAULT 1.9.3 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
@@ -21,11 +21,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.2.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.3.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.2.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.3.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -78,7 +78,12 @@ Die Anmeldung und Einstellungen > Datenschutz & Verbindungen verlinken /datensch
 Im Einstellungsbereich siehst du den aktiven Privatmodus, die EAN-Freigabe,
 die aktuelle Vault-Adresse, die Verfügbarkeit der Browser-Kamera und die gespeicherte
 HTTPS-Scanner-Adresse. OBS-Setup und Hinweise zum HTTPS-Zugriff sind dort erreichbar.
-Die Creator-Credits mit Kanal-Icons, Versionsangabe, Teamkarten, eigenem
+Konto: Der lokale Anzeigename lässt sich im Konto-Menü ändern. Der Name gilt
+für die gemeinsame Vault und ist kein Login-Benutzername.
+Einstellungen und andere Dialoge schließen beim Klick auf die freie Außenfläche,
+sofern keine Aktion läuft. Such- und Eingabefelder nutzen Uiverse-Neon-Akzente;
+die Scrollbars folgen dem gewählten Theme.
+Die Creator-Credits mit animierten Kanal-Icons, Versionsangabe, Teamkarten, eigenem
 AXIOM-Neon-Cyber-Porträt und Lizenzhinweisen öffnen sich
 über Einstellungen > Credits oder über den Link im Fußbereich.
 Die Seite beschreibt die Datenverarbeitung der Anwendung und die optionalen Dienste.
@@ -292,3 +297,5 @@ Versionsgeschichte
        Keine doppelte Anfrage beim Öffnen der Einstellungen, keine stille Installation.
        Erfolgreiche Desktop-Updates starten die App automatisch neu; Reparatur-
        Updater bleibt erhalten. AXIOM erhält ein eigenes Neon-Cyber-Porträt.
+1.9.3  Abgerundete Theme-Scrollbars, lokaler Konto-Anzeigename, Uiverse-
+       Social-Tooltips und Neon-Eingaben, sicheres Schließen per Außenklick.

@@ -42,3 +42,6 @@ py -3 tools/approve_release.py --sha256 <SHA-256-aus-dem-Build> --signature-stdo
 Ersetze in der Befehlszeile den Platzhalter durch die 64-stellige Prüfsumme. Wenn mehrere ZIPs im Ordner liegen, gib den Pfad zur gewünschten ZIP als erstes Argument an. Bei einem Aufruf aus Python liefert `subprocess.run(..., check=True, stdout=subprocess.PIPE).stdout` die Signaturbytes. OpenSSH verwendet dabei den lokalen Schlüssel und fragt bei Bedarf nach seiner Passphrase.
 
 Die Versionsquelle ist VERSION.txt. Nach Änderungen an der [Anleitungsvorlage](docs/README.template.txt) oder dem Changelog die README mit `python tools/build_release.py --write-readme` aktualisieren. Die Prüfungen stehen in [TESTBERICHT.txt](TESTBERICHT.txt).
+
+### UI Polish
+Konto-Anzeigename, themeabhängige Scrollbars, Uiverse-Tooltips und Neon-Eingaben; Dialoge schließen per Außenklick.

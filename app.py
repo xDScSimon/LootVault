@@ -233,6 +233,23 @@ def favicon():
     return FileResponse(ROOT / "LOOTVAULT.ico", media_type="image/x-icon")
 
 
+class AccountProfile(BaseModel):
+    display_name: str = Field(min_length=1, max_length=48)
+
+
+@app.get("/api/account")
+def account_profile():
+    return {"display_name": AUTH.account_name()}
+
+
+@app.put("/api/account")
+def change_account_profile(body: AccountProfile):
+    try:
+        return {"display_name": AUTH.set_account_name(body.display_name)}
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+
 @app.get("/api/config")
 def config():
     policy = AUTH.privacy()
