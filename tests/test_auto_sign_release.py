@@ -49,17 +49,22 @@ class ReleaseSignerCase(unittest.TestCase):
                 signing.extract_candidate(untrusted, untrusted_artifact, VERSION, folder)
 
     def test_approval_is_conditional_on_the_exact_main_head(self):
-        with patch.object(signing, "github_json", return_value={
-            "data": {"createCommitOnBranch": {"commit": {"oid": "b" * 40}}}
-        }) as request:
-            self.assertEqual(signing.submit_approval(HEAD, VERSION, b"signature"), "b" * 40)
-        called = request.call_args.kwargs["payload"]["variables"]["input"]
-        self.assertEqual(called["expectedHeadOid"], HEAD)
-        self.assertEqual(called["branch"]["refName"], "refs/heads/main")
-        self.assertEqual(called["fileChanges"]["additions"], [{
-            "path": f"release-approvals/v{VERSION}.sig",
-            "contents": base64.b64encode(b"signature").decode(),
-        }])
+        for version in (VERSION, "2.1.3"):
+            with self.subTest(version=version):
+                with patch.object(signing, "github_json", return_value={
+                    "data": {"createCommitOnBranch": {"commit": {"oid": "b" * 40}}}
+                }) as request:
+                    self.assertEqual(signing.submit_approval(HEAD, version, b"signature"), "b" * 40)
+                called = request.call_args.kwargs["payload"]["variables"]["input"]
+                self.assertEqual(called["expectedHeadOid"], HEAD)
+                self.assertEqual(called["branch"], {
+                    "repositoryNameWithOwner": signing.REPO,
+                    "branchName": "main",
+                })
+                self.assertEqual(called["fileChanges"]["additions"], [{
+                    "path": f"release-approvals/v{version}.sig",
+                    "contents": base64.b64encode(b"signature").decode(),
+                }])
 
     def test_published_release_never_reaches_signing_agent(self):
         metadata = [

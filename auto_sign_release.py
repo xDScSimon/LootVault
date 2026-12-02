@@ -212,7 +212,7 @@ def submit_approval(head, version, signature):
         "query": APPROVAL_MUTATION,
         "variables": {
             "input": {
-                "branch": {"repositoryNameWithOwner": REPO, "refName": f"refs/heads/{BRANCH}"},
+                "branch": {"repositoryNameWithOwner": REPO, "branchName": BRANCH},
                 "expectedHeadOid": head,
                 "message": {"headline": f"Approve the signed LootVault v{version} release"},
                 "fileChanges": {
