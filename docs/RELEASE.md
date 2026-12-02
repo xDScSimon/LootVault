@@ -6,3 +6,5 @@
 - Fehlende Internetverbindung blockiert den Programmstart nicht. Der unabhängige Updater bleibt für Reparatur und lokale signierte ZIPs erhalten.
 - Neues originales AXIOM-Neon-Cyber-Porträt in den Creator-Credits; als kompaktes lokales Bild eingebettet, ohne externen Dienst oder neue Installationsdateien.
 - Anleitung, Changelog, Datenschutzhinweise und Tests aktualisiert. OBS und Inventardaten unverändert.
+
+- Nach „Später“ bleibt der Update-Link im Fußbereich verfügbar; die Startprüfung kann unter Systemverwaltung separat abgeschaltet werden.
