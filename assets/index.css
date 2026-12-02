@@ -1079,52 +1079,135 @@ dialog::backdrop {
 .connection-card small { display: block; }
 #privacyFeedback[data-state="error"] { color: var(--danger); }
 
+/* Creator credits use local, inline vector icons (no external icon requests). */
+#creditsDialog { width: min(780px, 94vw); }
 .credits { display: grid; gap: 14px; }
 .credit-project {
   display: grid;
   justify-items: start;
-  gap: .65rem;
-  padding: 18px;
-  background: linear-gradient(145deg, #283cbd, #19265e);
-  border-radius: 18px;
-  color: #fff;
+  gap: .55rem;
+  padding: clamp(16px, 3.3vw, 28px);
+  border: 1px solid #374b40;
+  border-radius: 20px;
+  color: #f4faf4;
+  background:
+    radial-gradient(ellipse at 100% 0%, #a4f94d1a, transparent 57%),
+    linear-gradient(120deg, #101d17 0%, #101719 64%, #141a22);
 }
-.credit-project .wordmark { color: #fff; }
-.credit-project .vault-mark { background: #fff; color: #2438b5; }
-.credit-project p { color: #edf0ff; font-size: .85rem; }
-.credit-project .btn { background: #fff; color: #182b91; font-weight: 650; }
+.credit-project-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: .4rem;
+  flex-wrap: wrap;
+}
+.credit-project .wordmark { color: #f4faf4; font-size: 1.5rem; }
+.credit-project .vault-mark { background: #a4f94d; color: #142017; }
+.credit-version {
+  color: #bdf88b;
+  border: 1px solid #a4f94d40;
+  background: #a4f94d0e;
+  font: 650 .76rem/1.3 system-ui, sans-serif;
+  padding: .35rem .7rem;
+  border-radius: 100px;
+}
+.credit-eyebrow, .credit-role, .credit-section-title > span {
+  font-size: .66rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+}
+.credit-eyebrow { color: #a4f94d; }
+.credit-project .credit-slogan {
+  margin: 0;
+  text-wrap: balance;
+  font-size: clamp(1.55rem, 3.7vw, 2.55rem);
+  line-height: 1.12;
+  letter-spacing: -.045em;
+  font-weight: 800;
+}
+.credit-slogan span { color: #a4f94d; }
+.credit-project p { color: #c6d3ca; font-size: .9rem; max-width: 50ch; margin: .15rem 0 .4rem; }
+.credit-repo {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  gap: .65rem;
+  border: 1px solid #a4f94d45;
+  border-radius: 10px;
+  padding: .55rem .8rem;
+  color: #e8ffda;
+  text-decoration: none;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.credit-repo svg { width: 18px; height: 18px; flex: 0 0 18px; color: #a4f94d; }
+.credit-repo:hover { background: #a4f94d16; border-color: #a4f94d; }
+.credit-repo:focus-visible { outline-color: #a4f94d; }
+.credit-section-title { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .3rem .8rem; }
+.credit-section-title h3 { font-size: 1rem; margin: 0; }
+.credit-section-title > span { color: var(--muted); }
 .credit-people { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .credit-person {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
   min-width: 0;
-  padding: .7rem;
+  padding: .78rem;
   border: 1px solid var(--line);
-  border-radius: 13px;
+  border-radius: 14px;
   background: var(--panel);
 }
 .creator-badge,
 .credit-axiom {
-  width: 46px;
-  aspect-ratio: 1;
-  flex-shrink: 0;
-  border-radius: 11px;
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 13px;
 }
-.creator-badge { height: 46px; object-fit: cover; background: #131826; }
-.credit-axiom { display: grid; place-items: center; background: var(--secondary); color: var(--green); font-size: 1.4rem; font-weight: 760; }
-.credits .social-grid { grid-template-columns: repeat(auto-fit,minmax(120px,1fr)); }
-.social-link {
+.creator-badge { object-fit: cover; background: #131826; }
+.credit-axiom { display: grid; place-items: center; background: var(--secondary); color: var(--green); }
+.credit-axiom svg { width: 33px; height: 33px; }
+.credit-person-text { min-width: 0; overflow-wrap: anywhere; }
+.credit-role { color: var(--muted); }
+.credit-person h3 { font-size: 1.02rem; margin: .1rem 0; }
+.credit-person p { margin: 0; font-size: .8rem; }
+.credits .social-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.credits .social-link {
   display: flex;
-  justify-content: space-between;
-  gap: .4rem;
+  align-items: center;
+  min-width: 0;
+  gap: .7rem;
   border: 1px solid var(--line);
-  border-radius: 10px;
+  border-radius: 13px;
   background: var(--panel);
-  padding: .62rem .72rem;
+  padding: .62rem .7rem;
   text-decoration: none;
   color: var(--ink);
 }
+.credit-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: var(--credit-icon-bg, #293343);
+  color: var(--credit-icon-fg, #fff);
+}
+.credit-icon svg { width: 23px; height: 23px; }
+.social-link[data-network="twitch"] { --credit-icon-bg: #572aa1; }
+.social-link[data-network="youtube"] { --credit-icon-bg: #bd152c; }
+.social-link[data-network="instagram"] { --credit-icon-bg: #9d286e; }
+.social-link[data-network="tiktok"] { --credit-icon-bg: #121e29; --credit-icon-fg: #8bf6f2; }
+.social-link[data-network="website"] { --credit-icon-bg: #1a5844; --credit-icon-fg: #c0f9a6; }
+.social-link[data-network="doras"] { --credit-icon-bg: #354b8f; }
+.social-link[data-network="kick"] { --credit-icon-bg: #123127; --credit-icon-fg: #77ff59; }
+.social-link[data-network="discord"] { --credit-icon-bg: #4854d9; }
+.social-copy { min-width: 0; flex: 1; display: grid; line-height: 1.25; gap: .2rem; overflow-wrap: anywhere; }
+.social-copy strong { font-size: .91rem; color: var(--ink); }
+.social-copy small { font-size: .76rem; color: var(--muted); }
 .external-arrow {
   position: relative;
   align-self: center;
@@ -1143,8 +1226,12 @@ dialog::backdrop {
   border-top: 1.5px solid currentColor;
   transform: rotate(-45deg);
 }
-.social-link span { color: var(--green); }
-.social-link:hover { border-color: var(--green); color: var(--green); }
+.credits .social-link .external-arrow { color: var(--muted); margin-right: .1rem; }
+.credits .social-link:hover { border-color: var(--green); background: var(--field); }
+.credits .social-link:hover .external-arrow { color: var(--green); }
+@media (max-width: 440px) {
+  .credits .social-grid { grid-template-columns: 1fr; }
+}
 .credits-licenses p { padding: .65rem 0 0; color: var(--muted); font-size: .88rem; }
 
 iframe {

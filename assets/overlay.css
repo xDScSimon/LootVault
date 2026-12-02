@@ -60,3 +60,17 @@ p {
   color: #d2ded2;
   font-variant-numeric: tabular-nums;
 }
+
+.scan-meta {
+  font-size: 18px;
+  color: #d2ded2;
+}
+#name, .scan-meta {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.scan-meta {
+  -webkit-line-clamp: 2;
+}

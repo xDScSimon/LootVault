@@ -8,13 +8,18 @@ Artikelakte, Galerie, OBS-Setup, Einstellungen und mobile Navigation. Live-Sync 
 per Maus und Tastatur geprüft, einschließlich gespeichertem Aus-Zustand und manuellem
 Abgleich. Der Test öffnet die Datenschutzhinweise vor der Anmeldung, wechselt
 zwischen Systemverwaltung und Datenschutz und ändert Privatmodus und EAN-Freigabe.
-Er öffnet die Credits aus dem Datenschutz-Bereich und kehrt dorthin zurück.
+Er öffnet die Credits aus dem Datenschutz-Bereich, prüft alle acht Kanal-Icons und
+Links sowie das Layout bei 320 Pixeln und kehrt in die Einstellungen zurück.
 Die Scan-Tests prüfen ein leeres Overlay trotz vorhandenen Inventars, genaue EAN-
 Zuordnung, getrennte OBS-Sitzung, unbekannte und wiederholte Scans, explizite
 Foto-/Wertkorrektur, Ausblenden, widerrufene Links und veraltete Scan-Fotolinks.
 Der Browserlauf erfasst vom getrennten Handy-Browser aus einen EAN per Tastatur
 und bei installiertem Decoder ein erzeugtes Barcodefoto. Er prüft die Anzeige
 ohne Boxensumme, Zeitablauf auch nach einem Reload und das Ausblenden.
+Die Live-Aktualisierung prüft Namens-, Franchise-, Kategorie-, Preis- und
+Fotoänderungen, tatsächliche Übernahme-Schaltflächen mit isolierten Testtreffern,
+sofortiges Speichern, private Notizen und neue ungescannte Entwürfe. HTTP-Tests
+prüfen verdrängte Updates derselben Scan-ID und unveränderte Einblendzeiten.
 Bei 28 Artikeln prüft er Seitennavigation und eine Suche über alle Artikel.
 Der Netzwerk-Test verbindet bei verfügbarer privater IPv4-Schnittstelle beide Adressen,
 erzeugt eine OBS-Adresse und meldet einen getrennten Handy-Browser an. Ohne bindbare
