@@ -293,6 +293,10 @@ def check_update_center(page):
     page.click("#updateInstall")
     expect(page.locator("#updateState")).to_contain_text("Download geprüft", timeout=10000)
     assert page.evaluate("window.updateTest.installs") == ["9.9.9"]
+    expect(page.locator("#updateState")).to_contain_text("im Hintergrund aktualisiert")
+    expect(page.locator("#updateTargetVersion")).to_have_text("v9.9.9")
+    expect(page.locator("#updateCheck")).to_be_disabled()
+    assert page.locator(".mast").evaluate("el => el.inert")
     page.reload()
     expect(page.locator("#pageTitle")).to_have_text("Command Center")
     expect(page.locator("#updateBanner")).to_be_hidden()
@@ -509,7 +513,38 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#privacySettings")).to_be_visible()
     page.click('[data-settings="design"]')
     expect(page.locator("#rgbSettings")).to_be_visible()
+    page.locator("#rgbBorders").check()
+    page.locator("#rgbSpeed").select_option("4s")
     page.keyboard.press("Escape")
+    page.click("#navDashboard")
+    # Reduced-motion mode keeps an accessible static accent for all new surfaces.
+    assert page.evaluate("""() => {
+      const intro = getComputedStyle(document.querySelector(".command-intro")).borderTopColor;
+      const cards = [...document.querySelectorAll(".command-panel,.command-metrics .stat,.command-status")];
+      return document.documentElement.dataset.rgbBorders === "on" &&
+        cards.every(el => getComputedStyle(el).borderTopColor === intro) &&
+        getComputedStyle(document.querySelector("#navDashboard")).boxShadow.includes(intro);
+    }""")
+    page.emulate_media(reduced_motion="no-preference")
+    assert page.evaluate("getComputedStyle(document.documentElement).animationDuration") == "4s"
+    page.wait_for_function("""() => {
+      const color = getComputedStyle(document.querySelector(".command-intro")).borderTopColor;
+      return getComputedStyle(document.querySelector("#navDashboard")).boxShadow.includes(color) &&
+             [...document.querySelectorAll(".command-panel")].every(el => getComputedStyle(el).borderTopColor === color);
+    }""")
+    page.screenshot(path=previews / "command-center-rgb.png")
+    page.emulate_media(reduced_motion="reduce")
+    page.click("#navOverview")
+    assert page.evaluate("""() => {
+      const color = getComputedStyle(document.querySelector(".report-grid > section")).borderTopColor;
+      return getComputedStyle(document.querySelector("#navOverview")).boxShadow.includes(color) &&
+             !getComputedStyle(document.querySelector("#navDashboard")).boxShadow.includes("inset");
+    }""")
+    page.click("#settingsOpen")
+    page.locator("#rgbBorders").uncheck()
+    page.keyboard.press("Escape")
+    assert page.evaluate("document.documentElement.dataset.rgbBorders === 'off'")
+    assert page.evaluate("getComputedStyle(document.documentElement).animationName === 'none'")
 
     page.set_viewport_size({"width": 390, "height": 844})
     page.click("#navDashboard")

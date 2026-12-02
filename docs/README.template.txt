@@ -11,11 +11,12 @@ lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
 nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
 „Update installieren & neu starten“ benötigt deine Bestätigung. Vorher alle
 Entwürfe auf PC und Handy speichern. LootVault lädt das signierte Paket herunter,
-prüft SHA-256, Ed25519-Signatur, Version und Dateiliste. Das getrennte Updatefenster
-beendet die Desktop-Sitzung, erstellt die Pflicht-Sicherung und installiert mit
-Rollback bei Fehlern. Nach Erfolg startet LootVault automatisch neu. Beim ersten
-Wechsel auf diese Version übernimmt noch der bisherige Updater die Installation;
-dort ggf. „LOOTVAULT starten“ wählen. Keine stille automatische Installation.
+prüft SHA-256, Ed25519-Signatur, Version und Dateiliste im Hauptfenster.
+Danach beendet sich LootVault; ein Hintergrundprozess erstellt die Pflicht-Sicherung
+und installiert mit Rollback bei Fehlern. Nach Erfolg startet LootVault automatisch
+neu, ohne separates Installationsfenster. Fehler werden angezeigt und protokolliert.
+Beim Wechsel von v1.9.31 oder älter erscheint noch einmal der bisherige Updater.
+Keine ungefragte Installation. Der unabhängige Reparatur-Updater bleibt erhalten.
 Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 
 Erstinstallation und Wechsel von 1.3.x

@@ -2596,7 +2596,7 @@ async function updateAction(fn) {
   } catch (e) {
     updateStatus("Update: " + e.message);
   } finally {
-    updateLock(false);
+    updateLock(updateInstalling);
   }
 }
 function updateClear() {
@@ -2743,7 +2743,8 @@ $("updateInstall").onclick = () =>
     let box = $("updateProgressBox"),
       bar = $("updateProgressBar"),
       detail = $("updateProgressDetail"),
-      active = true;
+      active = true,
+      handedOff = false;
     box.hidden = false;
     bar.removeAttribute("value");
     detail.textContent = "Vorbereitung";
@@ -2767,23 +2768,29 @@ $("updateInstall").onclick = () =>
     setTimeout(poll, 150);
     try {
       updateResult(await updateBridge().update_install(updateVersion));
-      updateClear();
+      handedOff = true;
+      $("updateInstall").hidden = true;
+      $("updateBadge").hidden = true;
+      $("updateStatusChip").textContent = "Installation";
+      $("updateStatusChip").dataset.state = "installing";
       updateStatus(
-        "Download geprüft. Das separate Updatefenster übernimmt die Installation.",
+        "Download geprüft. LootVault wird beendet, im Hintergrund aktualisiert und automatisch neu gestartet.",
       );
       bar.removeAttribute("value");
-      detail.textContent = "Übergabe an Update Center";
+      detail.textContent = "Installation und automatischer Neustart – bitte warten.";
     } catch (e) {
       box.hidden = true;
       throw e;
     } finally {
       active = false;
-      updateInstalling = false;
-      $("settingsClose").disabled = false;
-      $("backupGroup").inert = false;
-      document.querySelector(".mast").inert = false;
-      $("navCapture").disabled = false;
-      $("settingsDialog").querySelector(".settings-tabs").inert = false;
+      if (!handedOff) {
+        updateInstalling = false;
+        $("settingsClose").disabled = false;
+        $("backupGroup").inert = false;
+        document.querySelector(".mast").inert = false;
+        $("navCapture").disabled = false;
+        $("settingsDialog").querySelector(".settings-tabs").inert = false;
+      }
     }
   });
 window.lootvaultUpdateOpen = async (run = false) => {
