@@ -92,7 +92,9 @@ def main():
             threading.Timer(0.8,window.destroy).start()
         class DesktopBridge(SettingsBridge):
             def lan_status(self):
-                return self._run(server.network_status)
+                if not allowed():
+                    return {"ok": False, "error": "Nur im lokalen Desktop-Fenster verfügbar."}
+                return {"ok": True, **server.network_status()}
 
             def lan_enable(self, address):
                 return self._run(lambda: server.enable_network(address))

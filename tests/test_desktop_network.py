@@ -91,3 +91,20 @@ class DesktopNetworkCase(unittest.TestCase):
         finally:
             for sock in listeners:
                 sock.close()
+
+    @unittest.skipUnless(os.name == "nt", "Windows socket behavior")
+    def test_windows_rebinds_both_interfaces(self):
+        addresses = network.local_addresses()
+        if not addresses:
+            self.skipTest("no bindable private interface")
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as temporary:
+            temporary.bind(("127.0.0.1", 0))
+            port = temporary.getsockname()[1]
+        for _ in range(2):
+            listeners = network.listen_sockets(("127.0.0.1", addresses[0]), port)
+            try:
+                for listener in listeners:
+                    listener.listen(1)
+            finally:
+                for listener in listeners:
+                    listener.close()

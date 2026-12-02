@@ -90,9 +90,8 @@ def listen_sockets(addresses, port):
         for address in addresses:
             sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             sockets.append(sock)
-            if hasattr(socket, "SO_EXCLUSIVEADDRUSE"):
-                sock.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
-            else:
+            # Match asyncio's listening-socket options on each platform.
+            if os.name != "nt":
                 sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind((address, port))
         return sockets
@@ -164,7 +163,8 @@ class DesktopServer:
     def network_status(self):
         addresses = local_addresses()
         manual = self.configured_lan is None and self.host not in ("127.0.0.1", "localhost", "::1")
-        running = self.process is not None and self.process.poll() is None
+        process = self.process
+        running = process is not None and process.poll() is None
         active = self.active_lan if running and self.active_lan in addresses else ""
         if manual and not active and running:
             if self.host in ("0.0.0.0", "::"):
