@@ -1,1 +1,11 @@
-Signierte Updates werden im Windows-Desktop oder mit LOOTVAULT_UPDATER.exe installiert. ZIP und passende .zip.sig gemeinsam speichern. Für den Wechsel von 1.3.x und zur Wiederherstellung siehe README.txt. Vor Änderungen an Programmen oder Daten den Server einschließlich Tray beenden. Bei Fehlern update.log und den Sicherungsordner .update-backups prüfen.
+LOOTVAULT – Integriertes Update Center
+Die Windows-App prüft standardmäßig beim Start auf neue signierte GitHub-Releases.
+Bei einem Treffer „Update ansehen“ wählen oder Einstellungen > Systemverwaltung
+> Update Center öffnen. Online-Updates und automatische Startprüfung separat
+aktivieren/deaktivieren. Manuelle Prüfung bleibt bei ausgeschalteter Startprüfung
+verfügbar (wenn Online-Updates aktiviert sind).
+Offene Entwürfe auf allen Geräten speichern. „Update installieren & neu starten“
+bestätigen. Der Updater prüft das ZIP und seine Signatur, legt zwingend eine
+Datenbanksicherung an, installiert mit Rollback und startet LootVault nach Erfolg.
+Für lokale Reparaturen bleibt LOOTVAULT_UPDATER.exe mit ZIP und passender .zip.sig
+verfügbar. Bei Fehlern update.log, launcher.log und .update-backups prüfen.

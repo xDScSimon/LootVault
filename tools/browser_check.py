@@ -227,6 +227,74 @@ def check_lan_connection(page, server, password):
     page.evaluate("delete window.pywebview")
 
 
+def check_update_center(page):
+    # Exercise the real desktop GUI with a local, deterministic bridge.
+    # The Python updater's network/installation paths have separate unit tests.
+    expect(page.locator("#updateBanner")).to_be_hidden()
+    page.evaluate("""() => {
+        const settings = { enabled: true, mode: "ask", startup_check: true };
+        const current = document.querySelector("#updateCurrentVersion").textContent.replace(/^v/, "");
+        const result = {status: "starting", last_checked: ""};
+        const mock = window.updateTest = {settings, result, installs: [], checks: 0};
+        const snapshot = () => ({ok: true, settings: {...settings}, current, ...mock.result});
+        window.pywebview = {api: {
+          update_snapshot: async () => snapshot(),
+          update_check: async () => {
+            mock.checks++;
+            mock.result = {status: "available", version: "9.9.9", size: 1234567, notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"};
+            return snapshot();
+          },
+          update_save: async next => {
+            Object.assign(settings, next);
+            mock.result = {status: "idle", last_checked: ""};
+            return snapshot();
+          },
+          update_install: async version => {
+            mock.installs.push(version);
+            await new Promise(resolve => setTimeout(resolve, 500));
+            return {ok: true, status: "installing"};
+          },
+          update_progress: async () => ({phase: "Download", done: 10, total: 20, detail: "Test"}),
+        }};
+        window.dispatchEvent(new Event("pywebviewready"));
+    }""")
+    expect(page.locator("#updateState")).to_contain_text("im Hintergrund geprüft")
+    expect(page.locator("#navCapture")).to_be_enabled()
+    assert page.evaluate("window.updateTest.checks") == 0
+    page.evaluate("""() => Object.assign(window.updateTest.result, {
+        status: "available", version: "9.9.9", size: 1234567,
+        notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"
+    })""")
+    expect(page.locator("#updateBanner")).to_be_visible()
+    expect(page.locator("#updateBannerTitle")).to_contain_text("v9.9.9")
+    page.click("#updateBannerLater")
+    expect(page.locator("#updateBanner")).to_be_hidden()
+    expect(page.locator("#updateBadge")).to_be_visible()
+    page.click("#updateBadge")
+    expect(page.locator("#updateSettings")).to_be_visible()
+    expect(page.locator("#updateTargetVersion")).to_have_text("v9.9.9")
+    expect(page.locator("#updateNotes")).to_have_text("Isolierter Test-Release")
+    expect(page.locator("#updateStartup")).to_be_checked()
+    expect(page.locator("#updateBanner")).to_be_hidden()
+    page.once("dialog", lambda dialog: dialog.dismiss())
+    page.click("#updateInstall")
+    assert page.evaluate("window.updateTest.installs.length") == 0
+    page.locator("#updateStartup").uncheck()
+    page.click("#updateSave")
+    expect(page.locator("#updateState")).to_contain_text("Keine automatische Startprüfung")
+    assert page.evaluate("window.updateTest.settings.startup_check") is False
+    page.click("#updateCheck")
+    expect(page.locator("#updateInstall")).to_be_visible()
+    assert page.evaluate("window.updateTest.checks") == 1
+    page.once("dialog", lambda dialog: dialog.accept())
+    page.click("#updateInstall")
+    expect(page.locator("#updateState")).to_contain_text("Download geprüft", timeout=10000)
+    assert page.evaluate("window.updateTest.installs") == ["9.9.9"]
+    page.reload()
+    expect(page.locator("#pageTitle")).to_have_text("Mein Inventar")
+    expect(page.locator("#updateBanner")).to_be_hidden()
+
+
 def check_browser(page, password, previews, server):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -241,6 +309,7 @@ def check_browser(page, password, previews, server):
     page.click("#f button")
     expect(page.locator("#pageTitle")).to_have_text("Mein Inventar")
     expect(page.get_by_text("Dein Inventar ist leer")).to_be_visible()
+    check_update_center(page)
 
     live_sync = page.get_by_role("switch", name="Live-Sync")
     expect(live_sync).to_be_checked()
@@ -311,6 +380,8 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#credits .credit-slogan")).to_have_text("Mehr Loot. Weniger Chaos. GG.")
     expect(page.locator("#credits .social-link")).to_have_count(8)
     expect(page.locator("#credits .social-link .credit-icon svg")).to_have_count(8)
+    expect(page.locator("#credits img.credit-axiom")).to_have_js_property("complete", True)
+    assert page.locator("#credits img.credit-axiom").evaluate("img => img.naturalWidth >= 112")
     assert page.locator("#credits .social-link").evaluate_all(
         "(links) => links.every(a => a.href.startsWith('https://') && a.rel.includes('noopener') && Boolean(a.getAttribute('aria-label')))"
     )

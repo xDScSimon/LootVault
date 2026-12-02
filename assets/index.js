@@ -2424,6 +2424,7 @@ $("lanCopyAddress").onclick = async () => {
 };
 
 function settingsPage(name) {
+  if (typeof updateInstalling !== "undefined" && updateInstalling && name !== "maintenance") return;
   for (const b of document.querySelectorAll("[data-settings]")) {
     let active = b.dataset.settings === name;
     b.setAttribute("aria-pressed", String(active));
@@ -2479,7 +2480,11 @@ $("connectionsObs").onclick = () => {
   $("obsSetup").click();
 };
 let updateVersion = "",
-  updateWorking = false;
+  updateWorking = false,
+  updateInstalling = false,
+  updatePollTimer = null,
+  updateReadSerial = 0,
+  updateDismissed = "";
 const updateBridge = () => window.pywebview && window.pywebview.api;
 function updateStatus(t) {
   $("updateState").textContent = t;
@@ -2490,16 +2495,14 @@ function updateResult(r) {
 }
 function updateLock(x) {
   updateWorking = x;
-  for (let id of [
-    "updateSave",
-    "updateCheck",
-    "updateInstall",
-    "updateEnabled",
-  ])
+  for (let id of ["updateSave", "updateCheck", "updateInstall", "updateEnabled"])
     $(id).disabled = x;
+  $("updateStartup").disabled = x || !$("updateEnabled").checked;
 }
 async function updateAction(fn) {
-  if (updateWorking) return;
+  if (updateWorking || !updateBridge()) return;
+  clearTimeout(updatePollTimer);
+  ++updateReadSerial;
   updateLock(true);
   try {
     await fn();
@@ -2512,58 +2515,133 @@ async function updateAction(fn) {
 function updateClear() {
   updateVersion = "";
   $("updateInstall").hidden = true;
+  $("updateReleaseInfo").hidden = true;
   $("updateNotes").textContent = "";
+  $("updateTargetVersion").textContent = "–";
+  $("updateBanner").hidden = true;
+  $("updateBadge").hidden = true;
+}
+function scheduleUpdatePoll() {
+  clearTimeout(updatePollTimer);
+  updatePollTimer = setTimeout(async () => {
+    if (updateWorking) return;
+    await readUpdateSnapshot(false);
+  }, 850);
+}
+function renderUpdateSnapshot(r, settings = false) {
+  if (settings) {
+    $("updateEnabled").checked = r.settings.enabled !== false;
+    $("updateStartup").checked = r.settings.startup_check !== false;
+    $("updateStartup").disabled = updateWorking || !$("updateEnabled").checked;
+  }
+  const current = r.current ? "v" + r.current : "–";
+  $("updateCurrentVersion").textContent = current;
+  $("updateLastCheck").textContent = r.last_checked ? "Letzte Prüfung: " + r.last_checked : "Noch nicht geprüft.";
+  const chip = $("updateStatusChip");
+  chip.dataset.state = r.status;
+  chip.textContent = ({
+    starting: "Startprüfung", checking: "Prüfung läuft", current: "Aktuell",
+    available: "Update verfügbar", disabled: "Deaktiviert", startup_disabled: "Manuell",
+    idle: "Bereit", error: "Verbindung / Fehler", installing: "Installation",
+  })[r.status] || "Bereit";
+  clearTimeout(updatePollTimer);
+  if (r.status === "available") {
+    updateVersion = r.version;
+    $("updateTargetVersion").textContent = "v" + r.version;
+    $("updateNotes").textContent = r.notes || "Keine Release-Notizen vorhanden.";
+    const size = r.size ? (r.size / 1048576).toFixed(1).replace(".", ",") + " MiB" : "";
+    $("updateDownloadSize").textContent = size ? "Download: " + size : "";
+    $("updateReleaseInfo").hidden = false;
+    $("updateInstall").hidden = false;
+    $("updateBadge").textContent = "Update v" + r.version + " verfügbar";
+    $("updateBadge").hidden = false;
+    $("updateBannerTitle").textContent = "LootVault v" + r.version + " ist verfügbar";
+    $("updateBannerDetail").textContent = "Installiert: " + current + (size ? " · " + size : "") + " · Installation nach Bestätigung";
+    $("updateBanner").hidden = updateDismissed === r.version;
+    updateStatus("Neue Version verfügbar. Vor der Installation offene Entwürfe auf PC und Handy speichern.");
+    return;
+  }
+  updateClear();
+  if (r.status === "starting" || r.status === "checking") {
+    updateStatus("GitHub wird im Hintergrund geprüft …");
+    scheduleUpdatePoll();
+  } else if (r.status === "current") {
+    $("updateTargetVersion").textContent = current;
+    updateStatus("Du hast bereits die aktuelle Version.");
+  } else if (r.status === "disabled") {
+    updateStatus("Online-Updates sind deaktiviert.");
+  } else if (r.status === "startup_disabled") {
+    updateStatus("Automatische Startprüfung deaktiviert. Manuell kannst du jederzeit prüfen.");
+  } else if (r.status === "error") {
+    updateStatus("Updateprüfung nicht möglich: " + (r.error || "Unbekannter Fehler") + " · LootVault bleibt nutzbar.");
+  } else if (r.status === "installing") {
+    updateStatus("Update wird vorbereitet. Bitte LootVault nicht beenden.");
+  } else {
+    updateStatus("Bereit. Nach Updates suchen.");
+  }
+}
+async function readUpdateSnapshot(settings = true) {
+  const bridge = updateBridge();
+  if (!bridge || updateWorking) return;
+  $("updateControls").hidden = false;
+  const serial = ++updateReadSerial;
+  try {
+    const snapshot = updateResult(await bridge.update_snapshot());
+    if (serial === updateReadSerial && !updateWorking)
+      renderUpdateSnapshot(snapshot, settings);
+  } catch (e) {
+    if (serial === updateReadSerial && !updateWorking)
+      updateStatus("Update: " + e.message);
+  }
 }
 async function loadUpdateSettings() {
-  let bridge = updateBridge();
-  if (!bridge) return;
-  $("updateControls").hidden = false;
-  await updateAction(async () => {
-    let r = updateResult(await bridge.update_settings());
-    $("updateEnabled").checked = r.settings.enabled !== false;
-    updateStatus("Installiert: V" + r.current);
-  });
+  await readUpdateSnapshot(true);
 }
 async function runUpdateCheck() {
   await updateAction(async () => {
     updateClear();
     updateStatus("GitHub wird geprüft …");
-    let r = updateResult(await updateBridge().update_check());
-    if (r.status === "available") {
-      updateVersion = r.version;
-      $("updateNotes").textContent = r.notes || "";
-      $("updateInstall").hidden = false;
-      updateStatus(
-        "Update V" +
-          r.version +
-          " verfügbar. Vor der Installation offene Entwürfe auf PC und Handy speichern.",
-      );
-    } else if (r.status === "disabled")
-      updateStatus("Online-Updates sind deaktiviert.");
-    else updateStatus("LOOTVAULT V" + r.current + " ist aktuell.");
+    $("updateStatusChip").textContent = "Prüfung läuft";
+    renderUpdateSnapshot(updateResult(await updateBridge().update_check()));
   });
 }
+$("updateEnabled").onchange = () => {
+  $("updateStartup").disabled = updateWorking || !$("updateEnabled").checked;
+};
 $("updateSave").onclick = () =>
   updateAction(async () => {
-    updateClear();
-    updateResult(
-      await updateBridge().update_save({
-        enabled: $("updateEnabled").checked,
-        mode: "ask",
-      }),
-    );
-    updateStatus("Update-Einstellungen gespeichert.");
+    const r = updateResult(await updateBridge().update_save({
+      enabled: $("updateEnabled").checked,
+      startup_check: $("updateStartup").checked,
+      mode: "ask",
+    }));
+    renderUpdateSnapshot(r, true);
+    updateStatus("Update-Einstellungen gespeichert. " + (r.settings.enabled && r.settings.startup_check ? "Startprüfung aktiv." : "Keine automatische Startprüfung."));
   });
 $("updateCheck").onclick = runUpdateCheck;
+$("updateBannerOpen").onclick = () => openSettings("maintenance");
+$("updateBadge").onclick = () => openSettings("maintenance");
+$("updateBannerLater").onclick = () => {
+  updateDismissed = updateVersion;
+  $("updateBanner").hidden = true;
+};
 $("updateInstall").onclick = () =>
   updateAction(async () => {
     if (!updateVersion) return;
+    if (busy || saving || photoLoading || lanBusy || backupBusy) {
+      updateStatus("Es läuft noch eine Aktion. Bitte zuerst abschließen.");
+      return;
+    }
     if (
       !confirm(
         "Update installieren? Eine automatische Datensicherung ist Pflicht. Offene Entwürfe auf allen Geräten vorher speichern. LOOTVAULT wird beendet.",
       )
     )
       return;
+    updateInstalling = true;
+    $("settingsClose").disabled = true;
+    $("backupGroup").inert = true;
+    $("settingsDialog").querySelector(".settings-tabs").inert = true;
     updateStatus("Download läuft …");
     let box = $("updateProgressBox"),
       bar = $("updateProgressBar"),
@@ -2603,6 +2681,10 @@ $("updateInstall").onclick = () =>
       throw e;
     } finally {
       active = false;
+      updateInstalling = false;
+      $("settingsClose").disabled = false;
+      $("backupGroup").inert = false;
+      $("settingsDialog").querySelector(".settings-tabs").inert = false;
     }
   });
 window.lootvaultUpdateOpen = async (run = false) => {
@@ -2611,8 +2693,13 @@ window.lootvaultUpdateOpen = async (run = false) => {
   if (run && updateBridge()) await runUpdateCheck();
 };
 window.addEventListener("pywebviewready", loadUpdateSettings);
+if (updateBridge()?.update_snapshot) loadUpdateSettings();
+$("settingsDialog").addEventListener("cancel", (event) => {
+  if (updateInstalling) event.preventDefault();
+});
 let creditsFromSettings = false;
 function openCredits(fromSettings = false) {
+  if (updateInstalling) return;
   creditsFromSettings = fromSettings;
   if ($("settingsDialog").open) $("settingsDialog").close();
   if (!$("creditsDialog").open) $("creditsDialog").showModal();
@@ -2629,7 +2716,9 @@ $("creditsDialog").addEventListener("close", () => {
     );
   }
 });
-$("settingsClose").onclick = () => $("settingsDialog").close();
+$("settingsClose").onclick = () => {
+  if (!updateInstalling) $("settingsDialog").close();
+};
 
 function customColors(a, b) {
   if (!/^#[0-9a-f]{6}$/i.test(a) || !/^#[0-9a-f]{6}$/i.test(b)) return;

@@ -7,9 +7,11 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import threading
+import time
 from contextlib import closing
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 from zipfile import ZipFile
 
 import online_update
@@ -89,6 +91,122 @@ class ReleaseCase(unittest.TestCase):
     def test_settings_migrate_auto_to_confirmation(self):
         (self.root/online_update.CONFIG).write_text('{"enabled":true,"mode":"auto"}')
         self.assertEqual(online_update.read_settings(self.root)["mode"],"ask")
+        self.assertTrue(online_update.read_settings(self.root)["startup_check"])
+
+    def test_startup_check_is_nonblocking_shared_and_never_installs(self):
+        allowed = Mock(return_value=True)
+        busy = threading.Lock()
+        requested, finish = threading.Event(), threading.Event()
+        release = {"version": "1.4.0", "notes": "Test release", "size": 100}
+
+        def lookup(config, current):
+            requested.set()
+            if not finish.wait(5):
+                raise RuntimeError("test timeout")
+            return release
+
+        finder = Mock(side_effect=lookup)
+        install, restart = Mock(), Mock()
+        bridge = online_update.SettingsBridge(self.root, allowed, busy, restart, finder, install)
+        thread = threading.Thread(target=bridge._startup_check)
+        thread.start()
+        try:
+            self.assertTrue(requested.wait(3))
+            self.assertEqual(bridge.update_snapshot()["status"], "checking")
+            self.assertFalse(busy.locked())
+            self.assertEqual(bridge.update_check()["status"], "checking")
+            self.assertEqual(finder.call_count, 1)
+            install.assert_not_called()
+        finally:
+            finish.set()
+            thread.join(5)
+        snap = bridge.update_snapshot()
+        self.assertEqual([snap["status"], snap["current"], snap["version"]], ["available", "1.3.0", "1.4.0"])
+        self.assertEqual(snap["notes"], "Test release")
+        self.assertTrue(snap["last_checked"])
+        self.assertEqual(bridge._startup_check()["status"], "available")
+        self.assertEqual(finder.call_count, 1)
+        self.assertFalse(bridge.update_install("9.9.9")["ok"])
+        install.assert_not_called()
+        self.assertTrue(bridge.update_install("1.4.0")["ok"])
+        install.assert_called_once_with(self.root, release)
+        restart.assert_called_once()
+        allowed.return_value = False
+        for result in (bridge.update_snapshot(), bridge.update_check(), bridge.update_install("1.4.0")):
+            self.assertFalse(result["ok"])
+
+    def test_startup_optout_manual_check_offline_and_retry(self):
+        finder = Mock(return_value=None)
+        restart, install = Mock(), Mock()
+        bridge = online_update.SettingsBridge(self.root, lambda: True, threading.Lock(), restart, finder, install)
+        online_update.save_settings({"enabled": True, "startup_check": False, "mode": "ask"}, self.root)
+        self.assertEqual(bridge._startup_check()["status"], "startup_disabled")
+        finder.assert_not_called()
+        self.assertFalse(bridge.update_snapshot()["settings"]["startup_check"])
+        finder.side_effect = OSError("offline")
+        result = bridge.update_check()
+        self.assertEqual(result["status"], "error")
+        self.assertIn("offline", result["error"])
+        finder.side_effect = None
+        self.assertEqual(bridge.update_check()["status"], "current")
+        self.assertEqual(finder.call_count, 2)
+        self.assertTrue(bridge.update_save({"enabled": False, "startup_check": True, "mode": "ask"})["ok"])
+        self.assertEqual(bridge.update_check()["status"], "disabled")
+        self.assertEqual(finder.call_count, 2)
+        restart.assert_not_called()
+        install.assert_not_called()
+
+    def test_changing_settings_invalidates_inflight_result(self):
+        requested, finish = threading.Event(), threading.Event()
+
+        def lookup(config, current):
+            requested.set()
+            if not finish.wait(5):
+                raise RuntimeError("timeout")
+            return {"version": "1.4.0", "notes": "obsolete", "size": 100}
+
+        bridge = online_update.SettingsBridge(self.root, lambda: True, threading.Lock(), Mock(), lookup, Mock())
+        thread = threading.Thread(target=bridge._startup_check)
+        thread.start()
+        try:
+            self.assertTrue(requested.wait(3))
+            result = bridge.update_save({"enabled": False, "startup_check": False, "mode": "ask"})
+            self.assertEqual(result["status"], "disabled")
+        finally:
+            finish.set()
+            thread.join(5)
+        self.assertEqual(bridge.update_snapshot()["status"], "disabled")
+        self.assertIsNone(bridge.pending)
+        self.assertFalse(bridge.update_install("1.4.0")["ok"])
+
+    def test_install_error_is_retryable_and_restart_is_only_on_success(self):
+        release = {"version": "1.4.0", "notes": "Test", "size": 1}
+        install = Mock(side_effect=OSError("download failed"))
+        restart = Mock()
+        bridge = online_update.SettingsBridge(self.root, lambda: True, threading.Lock(), restart, Mock(return_value=release), install)
+        self.assertEqual(bridge.update_check()["status"], "available")
+        self.assertFalse(bridge.update_install("1.4.0")["ok"])
+        self.assertEqual(bridge.update_snapshot()["status"], "available")
+        restart.assert_not_called()
+        install.side_effect = None
+        self.assertTrue(bridge.update_install("1.4.0")["ok"])
+        restart.assert_called_once()
+
+    def test_integrated_success_schedules_restart_only_once(self):
+        # The native Tk window is represented by controls; no real EXE starts.
+        from manual_update import UpdateWindow
+        ui = Mock()
+        ui.root = self.root
+        callbacks = {}
+        ui.button.side_effect = lambda label, callback, *args: callbacks.setdefault(label, callback)
+        UpdateWindow.finish(ui, "1.4.0", auto_restart=True)
+        delay, automatic = ui.window.after.call_args.args
+        self.assertEqual(delay, 1200)
+        with patch("manual_update.subprocess.Popen") as launch:
+            automatic()
+            callbacks["LOOTVAULT starten"]()
+            launch.assert_called_once_with([str(self.root / "LOOTVAULT.exe")], cwd=str(self.root), close_fds=True)
+        ui.close.assert_called_once()
 
     def test_retention_preserves_user_files(self):
         folder=self.directory / "backups"

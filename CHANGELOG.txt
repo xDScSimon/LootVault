@@ -129,3 +129,8 @@
        die Reihenfolge; sofortiges Speichern übernimmt den letzten Stand.
        Neue Creator-Credits mit lokalen Icons für alle acht Kanäle, Projekt-
        und Teamkarten, Versionsbadge und Motto.
+1.9.2  Integriertes Update Center mit automatischer, abschaltbarer Startprüfung,
+       sichtbarer Update-Karte, Versionsvergleich, Release-Notizen und Fortschritt.
+       Keine doppelte Anfrage beim Öffnen der Einstellungen, keine stille Installation.
+       Erfolgreiche Desktop-Updates starten die App automatisch neu; Reparatur-
+       Updater bleibt erhalten. AXIOM erhält ein eigenes Neon-Cyber-Porträt.

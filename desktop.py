@@ -63,7 +63,7 @@ def main():
         ctypes.windll.user32.MessageBoxW(None, 'Microsoft WebView2 Runtime fehlt. Bitte installieren:\nhttps://developer.microsoft.com/microsoft-edge/webview2/\nDanach LOOTVAULT erneut starten.', 'LOOTVAULT', 0x30)
         return
     ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID('xDScSimon.LootVault.Desktop')
-    from online_update import check, LOCK, config, SettingsBridge, log
+    from online_update import LOCK, SettingsBridge, log
     if (ROOT / LOCK).exists():
         return
     from reset_password import setup_desktop
@@ -186,7 +186,7 @@ def main():
         tray = pystray.Icon('LOOTVAULT', tray_image, 'LOOTVAULT – Server aktiv',
                             pystray.Menu(pystray.MenuItem('LOOTVAULT öffnen', reopen, default=True),
                                          pystray.MenuItem('Nach Updates suchen', check_updates),
-                                         pystray.MenuItem('Update-Quelle einrichten', setup_updates),
+                                         pystray.MenuItem('Update-Einstellungen', setup_updates),
                                          pystray.MenuItem('Update-Protokoll öffnen', open_update_log),
                                          pystray.MenuItem('Programm und Server beenden', shutdown)))
 
@@ -205,15 +205,10 @@ def main():
             tray_thread = threading.Thread(target=run_tray, name='lootvault-tray', daemon=True)
             tray_thread.start()
             def startup_check():
-                from online_update import find_release
-                if not update_busy.acquire(blocking=False): return
-                try:
-                    c=config(ROOT)
-                    if c and c.get('mode')!='auto':
-                        rel=find_release(c,(ROOT/'VERSION.txt').read_text().strip())
-                        if rel: notify('LOOTVAULT '+rel['version']+' verfügbar. Einstellungen > Updates öffnen.')
-                except Exception as e: log(ROOT,'Startprüfung: '+str(e))
-                finally: update_busy.release()
+                result = bridge._startup_check()
+                if result.get("status") == "available":
+                    tray_ready.wait(2)
+                    notify("LOOTVAULT " + result["version"] + " verfügbar. Update im Desktop-Fenster ansehen.")
             threading.Thread(target=startup_check,daemon=True).start()
 
         print('WebView2 starten',flush=True)

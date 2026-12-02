@@ -1167,8 +1167,7 @@ dialog::backdrop {
   border-radius: 13px;
 }
 .creator-badge { object-fit: cover; background: #131826; }
-.credit-axiom { display: grid; place-items: center; background: var(--secondary); color: var(--green); }
-.credit-axiom svg { width: 33px; height: 33px; }
+.credit-axiom { object-fit: cover; background: #131826; border: 1px solid #a4f94d55; }
 .credit-person-text { min-width: 0; overflow-wrap: anywhere; }
 .credit-role { color: var(--muted); }
 .credit-person h3 { font-size: 1.02rem; margin: .1rem 0; }
@@ -1506,3 +1505,40 @@ input[type=range] {
 .scan-overlay-control .capture-row {
   flex-wrap: wrap;
 }
+
+
+/* Built-in desktop Update Center and non-blocking startup notification. */
+.update-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  background: var(--panel);
+  border: 1px solid color-mix(in srgb, var(--green) 45%, var(--line));
+  border-left: 4px solid var(--green);
+  border-radius: 14px;
+  padding: 12px 15px;
+}
+.update-banner-icon {
+  width: 42px; height: 42px; flex: 0 0 42px;
+  background: var(--secondary); color: var(--green); border-radius: 11px;
+  display: grid; place-items: center;
+}
+.update-banner-icon svg { width: 23px; height: 23px; }
+.update-banner-copy { flex: 1 1 160px; min-width: 0; display: grid; gap: 2px; }
+.update-banner-copy small { color: var(--muted); overflow-wrap: anywhere; }
+.update-banner-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+.update-version-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .65rem; }
+.update-version-grid > div {
+  display: grid; padding: .7rem .8rem; gap: 2px;
+  border: 1px solid var(--line); background: var(--field); border-radius: 10px;
+}
+.update-version-grid small { color: var(--muted); }
+.update-version-grid strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+#updateTargetVersion { color: var(--green); }
+.update-release-info { padding: .7rem; border: 1px solid var(--line); background: var(--field); border-radius: 10px; }
+#updateLastCheck, #updateDownloadSize { display: block; color: var(--muted); }
+#updateBadge { color: var(--green); font-weight: 700; }
+#updateStatusChip[data-state="available"] { color: var(--green); }
+#updateStatusChip[data-state="error"] { color: var(--danger); }
