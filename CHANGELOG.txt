@@ -127,3 +127,5 @@
        Geänderte Angaben starten die Anzeigedauer neu; unveränderte Daten oder
        private Notizen nicht. Gebündelte Änderungen und Sequenzprüfung sichern
        die Reihenfolge; sofortiges Speichern übernimmt den letzten Stand.
+       Neue Creator-Credits mit lokalen Icons für alle acht Kanäle, Projekt-
+       und Teamkarten, Versionsbadge und Motto.

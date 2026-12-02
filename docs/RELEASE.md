@@ -6,3 +6,4 @@
 - Beim Speichern wird die letzte Änderung übernommen. Neue Entwürfe ohne Scan und private Notizen bleiben unsichtbar. „OBS ausblenden“ beendet die Synchronisierung des aktiven Entwurfs.
 - Der vorhandene OBS-Link bleibt gültig; die Browserquelle nach dem Update einmal aktualisieren. Bestehende Einstellungen, Heimnetz und Auto-Signierung bleiben erhalten.
 - Anleitung, Datenschutzhinweise und automatisierte HTTP-/Browsertests aktualisiert.
+- Modernisierte Creator-Credits mit acht lokalen Kanal-Icons, GitHub-Link, Versionsbadge und dem Motto „Mehr Loot. Weniger Chaos. GG.“; Links und Lizenzangaben bleiben erhalten.

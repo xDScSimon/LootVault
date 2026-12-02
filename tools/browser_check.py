@@ -308,7 +308,17 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#creditsDialog")).to_be_visible()
     expect(page.get_by_role("heading", name="xDScSimon", exact=True)).to_be_visible()
     expect(page.get_by_role("link", name="Twitch")).to_be_visible()
+    expect(page.locator("#credits .credit-slogan")).to_have_text("Mehr Loot. Weniger Chaos. GG.")
+    expect(page.locator("#credits .social-link")).to_have_count(8)
+    expect(page.locator("#credits .social-link .credit-icon svg")).to_have_count(8)
+    assert page.locator("#credits .social-link").evaluate_all(
+        "(links) => links.every(a => a.href.startsWith('https://') && a.rel.includes('noopener') && Boolean(a.getAttribute('aria-label')))"
+    )
     page.screenshot(path=previews / "credits.png")
+    old_size = page.viewport_size
+    page.set_viewport_size({"width": 320, "height": 780})
+    assert page.locator("#creditsDialog").evaluate("el => el.scrollWidth <= el.clientWidth")
+    page.set_viewport_size(old_size)
     page.click("#creditsClose")
     expect(page.locator("#privacySettings")).to_be_visible()
     page.click('[data-settings="design"]')

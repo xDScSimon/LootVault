@@ -64,7 +64,7 @@ Die Anmeldung und Einstellungen > Datenschutz & Verbindungen verlinken /datensch
 Im Einstellungsbereich siehst du den aktiven Privatmodus, die EAN-Freigabe,
 die aktuelle Vault-Adresse, die Verfügbarkeit der Browser-Kamera und die gespeicherte
 HTTPS-Scanner-Adresse. OBS-Setup und Hinweise zum HTTPS-Zugriff sind dort erreichbar.
-Die Credits mit Creator-Kanälen, Versionsangabe und Lizenzhinweisen öffnen sich
+Die Creator-Credits mit Kanal-Icons, Versionsangabe, Teamkarten und Lizenzhinweisen öffnen sich
 über Einstellungen > Credits oder über den Link im Fußbereich.
 Die Seite beschreibt die Datenverarbeitung der Anwendung und die optionalen Dienste.
 Wenn andere die Vault nutzen, ergänze dort die für deinen Betrieb geltenden Angaben.
