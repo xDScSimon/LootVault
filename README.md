@@ -2,6 +2,10 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.33 – Cyber-Fotokarten (Entwicklungsbuild)
+
+3D-Neigung, Glanz und Scan-Linie sind auf den Bildbereich begrenzt. Keine überlagernde Vorschau; Klick öffnet die Artikelakte. Updates werden nach der Prüfung automatisch heruntergeladen; ein Menüpunkt zeigt verfügbare Updates an. Installation nur nach Bestätigung.
+
 ## v1.9.32 – RGB & integrierter Updater (Entwicklungsbuild)
 
 Die RGB-Einstellung umfasst die Dashboard- und Inventarboxen sowie den aktiven Menüstreifen. Online-Updates zeigen den Download im Hauptfenster, installieren nach dessen Schließen im Hintergrund und starten automatisch neu. Beim Wechsel von v1.9.31 erscheint noch einmal das alte Updatefenster.

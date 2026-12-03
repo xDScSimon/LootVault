@@ -3,7 +3,9 @@ LOOTVAULT {{VERSION}} • Installation und Betrieb
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
 regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint
-bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“. Der Hinweis kann
+bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“ sowie ein Punkt
+am Update Center. Das Update wird automatisch heruntergeladen und signaturgeprüft;
+der Vorabdownload bleibt bis zur Installation oder zum Beenden der App bereit. Der Hinweis kann
 ausgeblendet werden; im Fußbereich bleibt der Update-Link verfügbar.
 In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
@@ -57,8 +59,8 @@ Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
 „Bearbeiten“ in Liste, Galerie oder Artikelakte öffnet die Direktbearbeitung.
-Über Artikeln mit Foto erscheint beim Darüberfahren eine vergrößerte reine
-Bildvorschau. Auf dem Handy öffnet Antippen weiterhin die Artikelakte.
+Beim Hover über dem Produktfoto erscheint ein Cyber-3D-Effekt ausschließlich
+im Bildbereich. Klick oder Antippen öffnet weiterhin die große Artikelansicht.
 „Speichern & schließen“ aktualisiert das Inventar ohne Navigationswechsel.
 Bei einem Fehler bleibt der Entwurf offen; beim Abbrechen geänderter Daten
 wird nach Bestätigung gefragt.

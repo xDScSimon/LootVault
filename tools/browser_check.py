@@ -242,7 +242,7 @@ def check_update_center(page):
           update_snapshot: async () => snapshot(),
           update_check: async () => {
             mock.checks++;
-            mock.result = {status: "available", version: "9.9.9", size: 1234567, notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"};
+            mock.result = {status: "available", downloaded: true, version: "9.9.9", size: 1234567, notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"};
             return snapshot();
           },
           update_save: async next => {
@@ -263,14 +263,21 @@ def check_update_center(page):
     expect(page.locator("#navCapture")).to_be_enabled()
     assert page.evaluate("window.updateTest.checks") == 0
     page.evaluate("""() => Object.assign(window.updateTest.result, {
-        status: "available", version: "9.9.9", size: 1234567,
+        status: "downloading", version: "9.9.9", size: 1234567,
+        progress: {phase: "Download", done: 50, total: 100},
         notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"
     })""")
     expect(page.locator("#updateBanner")).to_be_visible()
     expect(page.locator("#updateBannerTitle")).to_contain_text("v9.9.9")
+    expect(page.locator("#updateNavDot")).to_be_visible()
+    expect(page.locator("#updateInstall")).to_be_hidden()
+    assert page.evaluate("window.updateTest.installs.length") == 0
+    page.evaluate("Object.assign(window.updateTest.result, {status: 'available', downloaded: true})")
+    expect(page.locator("#updateState")).to_contain_text("heruntergeladen und geprüft")
     page.click("#updateBannerLater")
     expect(page.locator("#updateBanner")).to_be_hidden()
     expect(page.locator("#updateBadge")).to_be_visible()
+    expect(page.locator("#updateNavDot")).to_be_visible()
     page.click("#updateBadge")
     expect(page.locator("#pageTitle")).to_have_text("Update Center")
     expect(page.locator("#settingsDialog")).to_be_hidden()
@@ -435,18 +442,19 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#list .entry")).to_have_count(1)
     expect(page.locator("#list .entry-value")).to_contain_text("13,90")
     expect(page.locator("#filterGroup")).to_have_value("Giveaway")
-    preview = page.locator("#list .lv-photo-preview")
-    page.locator("#list .entry-art").hover()
-    expect(preview).to_have_css("opacity", "1")
-    expect(preview.locator("img")).to_have_js_property("complete", True)
-    assert preview.locator("img").evaluate("img => img.naturalWidth > 0")
-    page.get_by_role("button", name="Nuka-Cola Becher bearbeiten").hover()
-    expect(preview).to_have_css("opacity", "0")
-    page.locator("#list [data-select-item]").focus()
-    page.keyboard.press("Tab")
-    expect(page.locator("#list .entry-art")).to_be_focused()
-    expect(preview).to_have_css("opacity", "1")
-    page.get_by_role("button", name="Nuka-Cola Becher bearbeiten", exact=True).click()
+    art = page.locator("#list .lv-cyber-art")
+    edit_button = page.get_by_role("button", name="Nuka-Cola Becher bearbeiten", exact=True)
+    page.emulate_media(reduced_motion="no-preference")
+    art.hover(position={"x": 5, "y": 5})
+    expect(art.locator(".lv-cyber-glare")).to_have_css("opacity", "1")
+    assert art.locator("img").evaluate("img => img.complete && img.naturalWidth > 0")
+    # The decorated surface is clipped to the photo and cannot intercept clicks.
+    assert art.evaluate("el => getComputedStyle(el).overflow === 'hidden'")
+    assert art.locator(".lv-cyber-surface").evaluate("el => getComputedStyle(el).pointerEvents === 'none'")
+    edit_button.hover()
+    expect(art.locator(".lv-cyber-glare")).to_have_css("opacity", "0")
+    edit_button.click()
+    page.emulate_media(reduced_motion="reduce")
     expect(page.locator("#editDialog")).to_be_visible()
     assert float(page.locator("#price").input_value()) == 13.9
     old_size = page.viewport_size
@@ -462,8 +470,13 @@ def check_browser(page, password, previews, server):
     expect(page.locator("#screen-capture #form")).to_have_count(1)
     page.click("#galleryMode")
     expect(page.locator("#list")).to_have_class("gallery")
-    page.locator("#list .entry-art").hover()
-    expect(page.locator("#list .lv-photo-preview")).to_have_css("opacity", "1")
+    page.emulate_media(reduced_motion="no-preference")
+    page.locator("#list .lv-cyber-art").hover()
+    expect(page.locator("#list .lv-cyber-glare")).to_have_css("opacity", "1")
+    page.get_by_role("button", name="Nuka-Cola Becher bearbeiten", exact=True).click()
+    expect(page.locator("#editDialog")).to_be_visible()
+    page.click("#editClose")
+    page.emulate_media(reduced_motion="reduce")
     page.screenshot(path=previews / "foto-hover.png")
     page.click("#obsSetup")
     expect(page.locator("#obsDialog")).to_be_visible()

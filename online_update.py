@@ -2,7 +2,7 @@
 
 import ctypes, hashlib, json, os, re, shutil, subprocess, sys, tempfile, time
 from pathlib import Path
-from threading import RLock
+from threading import RLock, Thread
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.parse import urlsplit
 from urllib.error import HTTPError
@@ -247,7 +247,7 @@ def log(root, text):
         f.write(time.strftime("%Y-%m-%d %H:%M:%S") + " " + str(text) + "\n")
 
 
-def stage(root, release, progress=None):
+def stage(root, release, progress=None, cached=None):
     emit = progress or (lambda *a: None)
     # The helper and installer are copied outside the files being replaced.
     lock = root / LOCK
@@ -256,7 +256,17 @@ def stage(root, release, progress=None):
     tmp = None
     try:
         tmp = Path(tempfile.mkdtemp(prefix="lootvault-update-"))
-        download(release, tmp / "payload.zip", progress=emit)
+        payload = tmp / "payload.zip"
+        if cached is None:
+            download(release, payload, progress=emit)
+        else:
+            from release_verify import signature_path, verify
+            emit("Prüfen", 0, 0, "Bereits heruntergeladenes Update prüfen")
+            shutil.copyfile(cached, payload)
+            shutil.copyfile(signature_path(cached), signature_path(payload))
+            if payload.stat().st_size != release["size"] or hashlib.sha256(payload.read_bytes()).hexdigest() != release["sha256"]:
+                raise ValueError("Vorabdownload wurde verändert. Bitte erneut prüfen.")
+            verify(payload, root)
         from update_install import validate_archive
 
         emit("Prüfen", 0, 0, "ZIP-Integrität und erlaubte Dateien")
@@ -345,7 +355,7 @@ class SettingsBridge:
     """Share one startup/manual check result without blocking the desktop UI."""
 
     def __init__(
-        self, root, allowed, busy, on_install, lookup=find_release, installer=stage
+        self, root, allowed, busy, on_install, lookup=find_release, installer=stage, prefetch=None
     ):
         self.root = root
         self.allowed = allowed
@@ -353,6 +363,8 @@ class SettingsBridge:
         self.on_install = on_install
         self.lookup = lookup
         self.installer = installer
+        self.prefetch = prefetch if prefetch is not None else (download if installer is stage else None)
+        self._cache = None
         self.pending = None
         self.progress = {}
         self._state_lock = RLock()
@@ -394,7 +406,7 @@ class SettingsBridge:
                 "current": "", "status": "error", "error": str(e),
                 "last_checked": self._state.get("last_checked", ""),
             }
-        return {"ok": True, "settings": settings, "current": current, **self._state}
+        return {"ok": True, "settings": settings, "current": current, **self._state, "progress": dict(self.progress)}
 
     def update_snapshot(self):
         # Read-only and fast, even while the network check or download runs.
@@ -414,6 +426,7 @@ class SettingsBridge:
                 # release after the operator changed or disabled the setting.
                 self._generation += 1
                 self.pending = None
+                self._discard_cache()
                 c = self._public_settings()
                 self._state = {
                     "status": "idle" if c["enabled"] else "disabled",
@@ -437,7 +450,7 @@ class SettingsBridge:
                 if self._startup_attempted or self._state["status"] != "starting":
                     return self._snapshot_locked()
                 self._startup_attempted = True
-            if self._state["status"] in ("checking", "installing"):
+            if self._state["status"] in ("checking", "downloading", "installing"):
                 return self._snapshot_locked()
             try:
                 c = read_settings(self.root)
@@ -450,6 +463,7 @@ class SettingsBridge:
             self.pending = None
             prior = self._state.get("last_checked", "")
             if not c["enabled"] or (startup and not c["startup_check"]):
+                self._discard_cache()
                 self._state = {
                     "status": "disabled" if not c["enabled"] else "startup_disabled",
                     "last_checked": prior,
@@ -478,8 +492,50 @@ class SettingsBridge:
             else:
                 self.pending = (c["repository"], rel)
                 state.update(status="available", version=rel["version"], notes=rel.get("notes", ""), size=rel.get("size", 0))
+                if self.prefetch:
+                    key = (c["repository"], rel["version"], rel.get("sha256"))
+                    if self._cache and self._cache[0] == key:
+                        state["downloaded"] = True
+                    else:
+                        self._discard_cache()
+                        state["status"] = "downloading"
+                        self.progress = {}
+                        self._state = state
+                        Thread(target=self._prefetch_release, args=(generation, key, rel), daemon=True).start()
+            if error is not None or rel is None:
+                self._discard_cache()
             self._state = state
             return self._snapshot_locked()
+
+    def _discard_cache(self):
+        if self._cache:
+            self._cache[1].cleanup()
+            self._cache = None
+
+    def _prefetch_release(self, generation, key, release):
+        temp = None
+        def report(phase, done, total, detail):
+            with self._state_lock:
+                if generation == self._generation:
+                    self._progress(phase, done, total, detail)
+        try:
+            temp = tempfile.TemporaryDirectory(prefix="lootvault-prefetch-")
+            payload = Path(temp.name) / "payload.zip"
+            self.prefetch(release, payload, progress=report)
+            with self._state_lock:
+                if generation != self._generation:
+                    return
+                self._cache = (key, temp, payload)
+                temp = None
+                self._state.update(status="available", downloaded=True)
+        except Exception as exc:
+            with self._state_lock:
+                if generation == self._generation:
+                    self._state.update(status="available", downloaded=False, download_error=str(exc))
+                    self._log("Vorabdownload fehlgeschlagen: " + str(exc))
+        finally:
+            if temp is not None:
+                temp.cleanup()
 
     def update_progress(self):
         if not self.allowed():
@@ -511,15 +567,17 @@ class SettingsBridge:
             self._progress("Vorbereitung", 0, 0, "")
             try:
                 if self.installer is stage:
-                    self.installer(self.root, release, progress=self._progress)
+                    self.installer(self.root, release, progress=self._progress, cached=self._cache[2] if self._cache else None)
                 else:
                     self.installer(self.root, release)
             except Exception:
                 with self._state_lock:
-                    self._state = before
+                    self._discard_cache()
+                    self._state = {**before, "downloaded": False}
                 raise
             with self._state_lock:
                 self.pending = None
+                self._discard_cache()
             self.on_install()
             return {"status": "installing"}
         return self._run(work)

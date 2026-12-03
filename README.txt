@@ -1,9 +1,11 @@
-LOOTVAULT 1.9.32 • Installation und Betrieb
+LOOTVAULT 1.9.33 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
 regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint
-bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“. Der Hinweis kann
+bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“ sowie ein Punkt
+am Update Center. Das Update wird automatisch heruntergeladen und signaturgeprüft;
+der Vorabdownload bleibt bis zur Installation oder zum Beenden der App bereit. Der Hinweis kann
 ausgeblendet werden; im Fußbereich bleibt der Update-Link verfügbar.
 In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
@@ -22,11 +24,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.32.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.33.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.32.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.33.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -57,8 +59,8 @@ Bestand. Mit der Schrägstrich-Taste (/) springst du in das Suchfeld.
 In der Liste und in der Galerie den Bereich direkt am Artikel ändern. Ein Klick
 auf Artikelname oder Bild öffnet die Artikelakte mit Bearbeiten und Papierkorb.
 „Bearbeiten“ in Liste, Galerie oder Artikelakte öffnet die Direktbearbeitung.
-Über Artikeln mit Foto erscheint beim Darüberfahren eine vergrößerte reine
-Bildvorschau. Auf dem Handy öffnet Antippen weiterhin die Artikelakte.
+Beim Hover über dem Produktfoto erscheint ein Cyber-3D-Effekt ausschließlich
+im Bildbereich. Klick oder Antippen öffnet weiterhin die große Artikelansicht.
 „Speichern & schließen“ aktualisiert das Inventar ohne Navigationswechsel.
 Bei einem Fehler bleibt der Entwurf offen; beim Abbrechen geänderter Daten
 wird nach Bestätigung gefragt.
@@ -326,3 +328,8 @@ Versionsgeschichte
        Menüstreifen synchronisiert mit der RGB-Geschwindigkeit. Online-Update
        nach Bestätigung ohne separates Installationsfenster im Hintergrund,
        automatischer Neustart und unveränderte Sicherheitsprüfung.
+
+1.9.33 Cyber-Fotokarte ersetzt überlagernde Hover-Vorschau; Bearbeiten und
+       Auswahl bleiben in Liste und Galerie sichtbar und erreichbar.
+       Update-Benachrichtigungspunkt und automatischer Vorabdownload mit
+       Signaturprüfung, Installation weiterhin nur nach Bestätigung.

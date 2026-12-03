@@ -115,6 +115,53 @@ class ReleaseCase(unittest.TestCase):
             dialog.assert_called_once()
             self.assertIn("Neustart fehlgeschlagen", (self.root / "update.log").read_text())
 
+    def test_prefetch_downloads_without_install_and_reuses_verified_cache(self):
+        release = {"version": "1.4.0", "notes": "Test", "size": 1, "sha256": "test"}
+        started, finish = threading.Event(), threading.Event()
+        def fetch(rel, dest, progress):
+            started.set()
+            if not finish.wait(5):
+                raise RuntimeError("timeout")
+            dest.write_bytes(b"x")
+            signature_path(dest).write_bytes(b"sig")
+        restart = Mock()
+        with patch.object(online_update, "stage") as install:
+            bridge = online_update.SettingsBridge(self.root, lambda: True, threading.Lock(), restart,
+                                                  Mock(return_value=release), install, prefetch=fetch)
+            self.assertEqual(bridge.update_check()["status"], "downloading")
+            self.assertTrue(started.wait(3))
+            self.assertFalse(bridge.update_install("1.4.0")["ok"])
+            install.assert_not_called()
+            restart.assert_not_called()
+            finish.set()
+            for _ in range(300):
+                if bridge.update_snapshot().get("downloaded"): break
+                time.sleep(.01)
+            self.assertTrue(bridge.update_snapshot()["downloaded"])
+            self.assertEqual(bridge.update_check()["status"], "available")
+            cached = bridge._cache[2]
+            self.assertTrue(cached.exists())
+            self.assertTrue(bridge.update_install("1.4.0")["ok"])
+            self.assertEqual(install.call_args.kwargs["cached"], cached)
+            restart.assert_called_once()
+            self.assertFalse(cached.exists())
+
+    def test_prefetch_failure_does_not_install(self):
+        release = {"version": "1.4.0", "notes": "Test", "size": 1}
+        restart, install = Mock(), Mock()
+        bridge = online_update.SettingsBridge(self.root, lambda: True, threading.Lock(), restart,
+            Mock(return_value=release), install, prefetch=Mock(side_effect=OSError("offline")))
+        bridge.update_check()
+        for _ in range(300):
+            if bridge.update_snapshot().get("download_error"): break
+            time.sleep(.01)
+        snap = bridge.update_snapshot()
+        self.assertEqual(snap["status"], "available")
+        self.assertFalse(snap["downloaded"])
+        self.assertIn("offline", snap["download_error"])
+        restart.assert_not_called()
+        install.assert_not_called()
+
     def test_settings_migrate_auto_to_confirmation(self):
         (self.root/online_update.CONFIG).write_text('{"enabled":true,"mode":"auto"}')
         self.assertEqual(online_update.read_settings(self.root)["mode"],"ask")
