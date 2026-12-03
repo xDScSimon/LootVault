@@ -3,7 +3,9 @@ LOOTVAULT {{VERSION}} • Installation und Betrieb
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
 regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint
-bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“. Der Hinweis kann
+bei einem Treffer ein Hinweis mit „Update ansehen“ und „Später“ sowie ein Punkt
+am Update Center. Das Update wird automatisch heruntergeladen und signaturgeprüft;
+der Vorabdownload bleibt bis zur Installation oder zum Beenden der App bereit. Der Hinweis kann
 ausgeblendet werden; im Fußbereich bleibt der Update-Link verfügbar.
 In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort

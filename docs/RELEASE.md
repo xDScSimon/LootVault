@@ -4,3 +4,4 @@
 - Keine überlagernde Hover-Vorschau. Bearbeiten, Auswahl und Bereichswechsel bleiben frei.
 - Klick oder Antippen öffnet weiterhin die Artikelakte mit großem Foto.
 - Reduzierte Bewegung und RGB-Rahmen bleiben unterstützt.
+- Update-Benachrichtigungspunkt und automatischer, signaturgeprüfter Vorabdownload; Installation erst nach Bestätigung.

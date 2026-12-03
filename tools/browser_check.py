@@ -242,7 +242,7 @@ def check_update_center(page):
           update_snapshot: async () => snapshot(),
           update_check: async () => {
             mock.checks++;
-            mock.result = {status: "available", version: "9.9.9", size: 1234567, notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"};
+            mock.result = {status: "available", downloaded: true, version: "9.9.9", size: 1234567, notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"};
             return snapshot();
           },
           update_save: async next => {
@@ -263,14 +263,21 @@ def check_update_center(page):
     expect(page.locator("#navCapture")).to_be_enabled()
     assert page.evaluate("window.updateTest.checks") == 0
     page.evaluate("""() => Object.assign(window.updateTest.result, {
-        status: "available", version: "9.9.9", size: 1234567,
+        status: "downloading", version: "9.9.9", size: 1234567,
+        progress: {phase: "Download", done: 50, total: 100},
         notes: "Isolierter Test-Release", last_checked: "2026-12-02 12:00:00"
     })""")
     expect(page.locator("#updateBanner")).to_be_visible()
     expect(page.locator("#updateBannerTitle")).to_contain_text("v9.9.9")
+    expect(page.locator("#updateNavDot")).to_be_visible()
+    expect(page.locator("#updateInstall")).to_be_hidden()
+    assert page.evaluate("window.updateTest.installs.length") == 0
+    page.evaluate("Object.assign(window.updateTest.result, {status: 'available', downloaded: true})")
+    expect(page.locator("#updateState")).to_contain_text("heruntergeladen und geprüft")
     page.click("#updateBannerLater")
     expect(page.locator("#updateBanner")).to_be_hidden()
     expect(page.locator("#updateBadge")).to_be_visible()
+    expect(page.locator("#updateNavDot")).to_be_visible()
     page.click("#updateBadge")
     expect(page.locator("#pageTitle")).to_have_text("Update Center")
     expect(page.locator("#settingsDialog")).to_be_hidden()

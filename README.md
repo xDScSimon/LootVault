@@ -4,7 +4,7 @@ Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. D
 
 ## v1.9.33 – Cyber-Fotokarten (Entwicklungsbuild)
 
-3D-Neigung, Glanz und Scan-Linie sind auf den Bildbereich begrenzt. Keine überlagernde Vorschau; Klick öffnet die Artikelakte.
+3D-Neigung, Glanz und Scan-Linie sind auf den Bildbereich begrenzt. Keine überlagernde Vorschau; Klick öffnet die Artikelakte. Updates werden nach der Prüfung automatisch heruntergeladen; ein Menüpunkt zeigt verfügbare Updates an. Installation nur nach Bestätigung.
 
 ## v1.9.32 – RGB & integrierter Updater (Entwicklungsbuild)
 

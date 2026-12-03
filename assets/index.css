@@ -2197,3 +2197,7 @@ MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi) */
 :root[data-rgb-borders="on"] .main-nav button[aria-current="page"] {
   box-shadow:inset 3px 0 var(--lv-rgb-color);
 }
+
+/* Unread update indicator stays visible even after the banner is dismissed. */
+#navUpdates {position:relative;}
+#updateNavDot {order:-1;width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ff557c;box-shadow:0 0 8px #ff557c88;}

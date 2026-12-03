@@ -156,3 +156,5 @@
 
 1.9.33 Cyber-Fotokarte ersetzt überlagernde Hover-Vorschau; Bearbeiten und
        Auswahl bleiben in Liste und Galerie sichtbar und erreichbar.
+       Update-Benachrichtigungspunkt und automatischer Vorabdownload mit
+       Signaturprüfung, Installation weiterhin nur nach Bestätigung.

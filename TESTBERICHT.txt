@@ -60,3 +60,5 @@ der tatsächlichen Installation nach wie vor am Vault-PC erforderlich.
 
 Erweiterung v1.9.33: Cyber-Fotokarte in Liste und Galerie, Hover und unmittelbarer
 Wechsel zum Bearbeiten, geklippter Bildbereich sowie reduzierte Bewegung.
+Vorabdownload ohne Installation, Wiederverwendung des Pakets nach Zustimmung,
+Fehlerbehandlung und Benachrichtigungspunkt im Update Center.

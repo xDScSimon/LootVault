@@ -2607,6 +2607,8 @@ function updateClear() {
   $("updateTargetVersion").textContent = "–";
   $("updateBanner").hidden = true;
   $("updateBadge").hidden = true;
+  $("updateNavDot").hidden = true;
+  $("updateProgressBox").hidden = true;
 }
 function scheduleUpdatePoll() {
   clearTimeout(updatePollTimer);
@@ -2628,24 +2630,35 @@ function renderUpdateSnapshot(r, settings = false) {
   chip.dataset.state = r.status;
   chip.textContent = ({
     starting: "Startprüfung", checking: "Prüfung läuft", current: "Aktuell",
-    available: "Update verfügbar", disabled: "Deaktiviert", startup_disabled: "Manuell",
+    available: "Update verfügbar", downloading: "Download läuft", disabled: "Deaktiviert", startup_disabled: "Manuell",
     idle: "Bereit", error: "Verbindung / Fehler", installing: "Installation",
   })[r.status] || "Bereit";
   clearTimeout(updatePollTimer);
-  if (r.status === "available") {
+  if (r.status === "available" || r.status === "downloading") {
     updateVersion = r.version;
     $("updateTargetVersion").textContent = "v" + r.version;
     $("updateNotes").textContent = r.notes || "Keine Release-Notizen vorhanden.";
     const size = r.size ? (r.size / 1048576).toFixed(1).replace(".", ",") + " MiB" : "";
     $("updateDownloadSize").textContent = size ? "Download: " + size : "";
     $("updateReleaseInfo").hidden = false;
-    $("updateInstall").hidden = false;
+    const downloading = r.status === "downloading";
+    $("updateInstall").hidden = downloading;
+    $("updateNavDot").hidden = false;
+    $("updateProgressBox").hidden = !downloading;
+    if (downloading) {
+      const p = r.progress || {};
+      if (p.total) $("updateProgressBar").value = 100 * p.done / p.total;
+      else $("updateProgressBar").removeAttribute("value");
+      $("updateProgressDetail").textContent = (p.phase || "Download") + " · " + (p.detail || "Update wird vorbereitet");
+    }
+    chip.textContent = r.downloaded ? "Installationsbereit" : chip.textContent;
     $("updateBadge").textContent = "Update v" + r.version + " verfügbar";
     $("updateBadge").hidden = false;
     $("updateBannerTitle").textContent = "LootVault v" + r.version + " ist verfügbar";
-    $("updateBannerDetail").textContent = "Installiert: " + current + (size ? " · " + size : "") + " · Installation nach Bestätigung";
+    $("updateBannerDetail").textContent = "Installiert: " + current + (size ? " · " + size : "") + (downloading ? " · Download läuft" : r.downloaded ? " · Heruntergeladen und geprüft" : " · Installation nach Bestätigung");
     $("updateBanner").hidden = updateDismissed === r.version;
-    updateStatus("Neue Version verfügbar. Vor der Installation offene Entwürfe auf PC und Handy speichern.");
+    updateStatus(downloading ? "Update wird automatisch im Hintergrund heruntergeladen. Du kannst weiterarbeiten." : r.downloaded ? "Update heruntergeladen und geprüft. Installiere es, sobald deine Entwürfe gespeichert sind." : r.download_error ? "Vorabdownload fehlgeschlagen: " + r.download_error + " · Erneut prüfen oder manuell installieren." : "Neue Version verfügbar. Vor der Installation offene Entwürfe auf PC und Handy speichern.");
+    if (downloading) scheduleUpdatePoll();
     return;
   }
   updateClear();
@@ -2771,6 +2784,7 @@ $("updateInstall").onclick = () =>
       handedOff = true;
       $("updateInstall").hidden = true;
       $("updateBadge").hidden = true;
+      $("updateNavDot").hidden = true;
       $("updateStatusChip").textContent = "Installation";
       $("updateStatusChip").dataset.state = "installing";
       updateStatus(
