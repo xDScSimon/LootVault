@@ -1,5 +1,22 @@
 LOOTVAULT {{VERSION}} • Installation und Betrieb
 
+Lootchest auspacken, bewerten und weitergeben
+Unter Artikel erfassen kannst du den Unboxing-Modus einschalten. Wähle den
+Box-Monat einmal und scanne die Artikel nacheinander. Unbekannte Barcodes
+kannst du später aus der Warteschlange auf demselben Gerät und Browser
+ergänzen. Im Unboxing-Modus wird ein Fund nicht automatisch in OBS gezeigt:
+Nutze dafür „Jetzt in OBS zeigen“, wenn deine OBS-Übertragung aktiv ist.
+Beim normalen Scannen bleibt das bisherige Verhalten erhalten.
+
+Im Box-Rückblick wählst du einen Monat und siehst Inhalt, Inventarbereiche
+und fehlende Stückwerte. Bestätigte Werte, Schätzungen und ältere Preise
+ohne Einordnung werden getrennt angezeigt. Online-Preisvorschläge werden als
+Schätzungen gekennzeichnet. Die Einordnung lässt sich am Artikel ändern.
+
+Unter Giveaways kannst du Artikel reservieren und als verschickt markieren.
+Der private Verlauf hält fest, aus welcher Box der Artikel ursprünglich kam.
+Es werden keine Versandadressen gesammelt oder im Stream angezeigt.
+
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
 regulärer, signierter Release auf GitHub verfügbar ist. Nach dem Anmelden erscheint

@@ -1,4 +1,21 @@
-LOOTVAULT 1.9.34 • Installation und Betrieb
+LOOTVAULT 1.9.35 • Installation und Betrieb
+
+Lootchest auspacken, bewerten und weitergeben
+Unter Artikel erfassen kannst du den Unboxing-Modus einschalten. Wähle den
+Box-Monat einmal und scanne die Artikel nacheinander. Unbekannte Barcodes
+kannst du später aus der Warteschlange auf demselben Gerät und Browser
+ergänzen. Im Unboxing-Modus wird ein Fund nicht automatisch in OBS gezeigt:
+Nutze dafür „Jetzt in OBS zeigen“, wenn deine OBS-Übertragung aktiv ist.
+Beim normalen Scannen bleibt das bisherige Verhalten erhalten.
+
+Im Box-Rückblick wählst du einen Monat und siehst Inhalt, Inventarbereiche
+und fehlende Stückwerte. Bestätigte Werte, Schätzungen und ältere Preise
+ohne Einordnung werden getrennt angezeigt. Online-Preisvorschläge werden als
+Schätzungen gekennzeichnet. Die Einordnung lässt sich am Artikel ändern.
+
+Unter Giveaways kannst du Artikel reservieren und als verschickt markieren.
+Der private Verlauf hält fest, aus welcher Box der Artikel ursprünglich kam.
+Es werden keine Versandadressen gesammelt oder im Stream angezeigt.
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
@@ -26,11 +43,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.34.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.35.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.34.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.35.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -338,3 +355,7 @@ Versionsgeschichte
 
 1.9.34 Laufender Vorabdownload stoppt beim Deaktivieren der Online-Updates.
        Teildateien werden gelöscht; Installation weiterhin nur nach Bestätigung.
+
+1.9.35 Unboxing-Modus mit Box-Monat, Warteschlange und manuellem OBS-Reveal.
+       Box-Rückblick mit Preis-Herkunft; privater Giveaway-Verlauf mit Status
+       und Ursprungsbox. Bestehende Inventare werden gesichert und migriert.

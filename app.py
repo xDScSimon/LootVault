@@ -1,6 +1,7 @@
 import sqlite3, json, io, os
 from contextlib import closing
 from html import escape
+from typing import Literal
 from threading import RLock
 import shutil, sys, importlib.util
 from pathlib import Path
@@ -21,6 +22,9 @@ from contextlib import asynccontextmanager, suppress
 from starlette.concurrency import run_in_threadpool
 from vault_auth import SESSION_AGE, VaultAuth
 from vault_inventory import (
+    GiveawayAction,
+    change_giveaway_record,
+    giveaway_overview_rows,
     Group,
     Item,
     catalog_rows,
@@ -537,6 +541,27 @@ def get_item(id: int):
         return with_images(c, current_row(c, id))
 
 
+class PriceBasisChange(BaseModel):
+    basis: Literal["unknown", "confirmed", "estimate"]
+
+
+@app.patch("/api/items/{id}/price-basis")
+def change_price_basis(id: int, body: PriceBasisChange, request: Request):
+    with connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = current_row(c, id, request)
+        if row["price_cents"] is None and body.basis != "unknown":
+            raise HTTPException(422, "Für diesen Artikel ist kein Preis eingetragen.")
+        version = row["version"]
+        if row["price_basis"] != body.basis:
+            version = secrets.token_hex(16)
+            c.execute(
+                "UPDATE items SET price_basis=?,version=? WHERE id=?",
+                (body.basis, version, id),
+            )
+        return {"ok": True, "price_basis": body.basis, "version": version}
+
+
 @app.get("/api/items/{id}/photo")
 def item_photo(id: int, thumb: bool = False, slot: int = 0, v: str = ""):
     with connect() as c:
@@ -611,6 +636,28 @@ def change_stock(id: int, body: StockChange, request: Request):
 @app.patch("/api/items/{id}/group")
 def change_inventory_group(id: int, body: GroupChange, request: Request):
     return move_item(id, request, group=body.inventory_group)
+
+
+class GiveawayChange(BaseModel):
+    action: GiveawayAction
+
+
+@app.get("/api/giveaway-history")
+def giveaway_overview():
+    with connect() as c:
+        return giveaway_overview_rows(c)
+
+
+@app.patch("/api/giveaway-history/{id}")
+def change_giveaway(id: int, body: GiveawayChange, request: Request):
+    with connect() as c:
+        c.execute("BEGIN IMMEDIATE")
+        row = current_row(c, id, request)
+        try:
+            change_giveaway_record(c, row, body.action)
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+    return {"ok": True}
 
 
 @app.delete("/api/items/{id}")
@@ -1237,6 +1284,44 @@ def scan_photo(data):
         raise HTTPException(400, "Ungültiges Produktfoto") from exc
 
 
+class CreatorReveal(CreatorScan):
+    # The streaming snapshot deliberately excludes every private capture field.
+    model_config = {"extra": "forbid"}
+    name: str = Field(min_length=1, max_length=300)
+    franchise: str = Field(default="", max_length=300)
+    category: str = Field(default="", max_length=100)
+    price: float | None = Field(default=None, ge=0, le=92233720368547758.07, allow_inf_nan=False)
+    photo: str = Field(default="", max_length=4000000)
+
+
+@app.post("/api/creator/scan/reveal")
+def creator_reveal(body: CreatorReveal):
+    """Publish a complete reviewed card atomically, never a partial scan."""
+    global scan_event, camera_frame
+    name = body.name.strip()
+    if not name:
+        raise HTTPException(422, "Artikelnamen für die OBS-Freigabe eingeben.")
+    photo = scan_photo(body.photo) if body.photo else None
+    with camera_lock:
+        if not creator[0]:
+            return {"id": None}
+        scan_event = {
+            "id": secrets.token_hex(16),
+            "barcode": body.barcode,
+            "name": name,
+            "franchise": body.franchise.strip(),
+            "category": body.category.strip(),
+            "sequence": 0,
+            "price": body.price,
+            "photo": photo,
+            "photo_key": secrets.token_hex(16) if photo else "",
+            "published": time.monotonic(),
+            "manual": True,
+        }
+        camera_frame = None
+        return {"id": scan_event["id"]}
+
+
 @app.patch("/api/creator/scan/{event_id}")
 def creator_scan_update(event_id: str, body: CreatorScanUpdate):
     global scan_event
@@ -1246,6 +1331,8 @@ def creator_scan_update(event_id: str, body: CreatorScanUpdate):
     with camera_lock:
         if not creator[0] or not scan_event or scan_event["id"] != event_id:
             raise HTTPException(409, "Dieser Scan ist nicht mehr aktuell.")
+        if scan_event.get("manual"):
+            raise HTTPException(409, "Manuell freigegebene Funde nur erneut freigeben.")
         # A timed-out upload may still finish on the server after the next
         # update; never let it overwrite newer data of the same scan.
         if body.sequence is not None and body.sequence <= scan_event["sequence"]:

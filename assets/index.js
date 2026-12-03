@@ -1,3 +1,364 @@
+/* Private Unboxing session and queue. */
+(() => {
+  const STATE = "lvUnboxingMode";
+  const MONTH = "lvUnboxingMonth";
+  const QUEUE = "lvUnboxingQueue";
+  const monthPattern = /^\d{4}-(0[1-9]|1[0-2])$/;
+  const codePattern = /^[0-9]{8,14}$/;
+  const node = (id) => document.getElementById(id);
+  const read = (key) => {
+    try { return localStorage.getItem(key); }
+    catch (e) { return null; }
+  };
+  function entries() {
+    try {
+      const rows = JSON.parse(read(QUEUE) || "[]");
+      return Array.isArray(rows) ? rows.filter((item) => item &&
+        typeof item.id === "string" && codePattern.test(item.barcode) &&
+        monthPattern.test(item.month)).slice(0, 100) : [];
+    } catch (e) { return []; }
+  }
+  function saveEntries(rows) {
+    try { localStorage.setItem(QUEUE, JSON.stringify(rows)); }
+    catch (e) { throw Error("Warteliste konnte auf diesem Gerät nicht gespeichert werden. Der Entwurf bleibt offen."); }
+  }
+  window.createLootVaultUnboxing = (hooks) => {
+    let enabled = read(STATE) === "true";
+    let month = read(MONTH);
+    if (!monthPattern.test(month)) month = "";
+    let current = null;
+    let lastQueue = "";
+    const status = (message) => { node("unboxingStatus").textContent = message; };
+
+    function rememberMonth(value) {
+      if (!monthPattern.test(value)) return;
+      month = value;
+      try { localStorage.setItem(MONTH, month); }
+      catch (e) { status("Box-Monat konnte für den nächsten Start nicht gespeichert werden."); }
+    }
+    function setEnabled(value) {
+      enabled = value;
+      if (enabled && (!month || hooks.hasDraft())) rememberMonth(node("month").value);
+      if (enabled && month) node("month").value = month;
+      hooks.modeChanged(enabled);
+      try { localStorage.setItem(STATE, String(enabled)); }
+      catch (e) { status("Moduswechsel gilt nur, solange diese Seite geöffnet ist."); }
+      refresh();
+    }
+    function refresh(rebuild = false) {
+      const locked = hooks.locked();
+      const code = node("barcode").value.trim();
+      node("unboxingEnabled").checked = enabled;
+      node("unboxingEnabled").disabled = locked;
+      node("unboxingReveal").hidden = !enabled || hooks.editing();
+      node("unboxingReveal").disabled = locked || !codePattern.test(code) || !node("name").value.trim();
+      node("unboxingDefer").hidden = !enabled || hooks.editing();
+      node("unboxingDefer").disabled = locked || !codePattern.test(code) || !monthPattern.test(node("month").value);
+      const rows = entries();
+      const key = JSON.stringify(rows);
+      const list = node("unboxingQueue");
+      if (key !== lastQueue || rebuild) {
+        lastQueue = key;
+        list.replaceChildren();
+        node("unboxingCount").textContent = "Später ergänzen (" + rows.length + ")";
+        for (const item of rows) {
+          const line = document.createElement("li");
+          const text = document.createElement("span");
+          text.textContent = item.month + " · EAN " + item.barcode;
+          const resume = document.createElement("button");
+          const remove = document.createElement("button");
+          for (const button of [resume, remove]) {
+            button.type = "button";
+            button.className = "secondary";
+          }
+          resume.textContent = "Ergänzen";
+          resume.setAttribute("aria-label", "EAN " + item.barcode + " aus " + item.month + " ergänzen");
+          remove.textContent = "Entfernen";
+          remove.setAttribute("aria-label", "EAN " + item.barcode + " aus " + item.month + " von der Warteliste entfernen");
+          resume.onclick = () => {
+            if (hooks.locked() || !hooks.prepareResume()) return;
+            current = item;
+            rememberMonth(item.month);
+            if (!enabled) setEnabled(true);
+            node("month").value = item.month;
+            node("barcode").value = item.barcode;
+            node("name").focus();
+            status("EAN " + item.barcode + " zum Ergänzen geöffnet. Nach dem Speichern verschwindet sie aus der Warteliste.");
+            refresh();
+          };
+          remove.onclick = () => {
+            if (hooks.locked() || !confirm("Diesen Barcode aus der Warteliste entfernen?")) return;
+            try {
+              saveEntries(entries().filter((row) => row.id !== item.id));
+              if (current?.id === item.id) current = null;
+              status("Barcode aus der Warteliste entfernt.");
+              refresh();
+            } catch (e) { status(e.message); }
+          };
+          line.append(text, " ", resume, " ", remove);
+          list.append(line);
+        }
+      }
+      list.querySelectorAll("button").forEach((button) => { button.disabled = locked; });
+    }
+    function defer(barcode, boxMonth) {
+      if (!codePattern.test(barcode) || !monthPattern.test(boxMonth))
+        throw Error("Zum Zurücklegen brauchst du einen Barcode und einen gültigen Box-Monat.");
+      const rows = entries();
+      if (!rows.some((item) => item.barcode === barcode && item.month === boxMonth)) {
+        if (rows.length >= 100) throw Error("Warteliste voll. Bitte erst einen Eintrag ergänzen oder entfernen.");
+        const id = typeof crypto !== "undefined" && crypto.randomUUID
+          ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+        saveEntries([...rows, { id, barcode, month: boxMonth }]);
+      }
+      rememberMonth(boxMonth);
+      status("EAN " + barcode + " zurückgelegt. Du kannst direkt weiterscannen.");
+      node("unboxingQueueDetails").open = true;
+      refresh();
+    }
+    function saved(barcode, boxMonth) {
+      if (!current || current.barcode !== barcode || current.month !== boxMonth) return "";
+      try {
+        saveEntries(entries().filter((row) => row.id !== current.id));
+      } catch (e) {
+        return "Artikel gespeichert, aber der Wartelisteneintrag konnte nicht entfernt werden.";
+      }
+      current = null;
+      refresh();
+      return "";
+    }
+    node("unboxingEnabled").addEventListener("change", (event) => {
+      if (hooks.locked() || (!event.target.checked && hooks.hasDraft() &&
+          !confirm("Unboxing beenden? Neue Scans erscheinen wieder automatisch in OBS."))) {
+        event.target.checked = enabled;
+        return;
+      }
+      status("");
+      setEnabled(event.target.checked);
+      if (enabled) node("barcode").focus();
+    });
+    node("month").addEventListener("change", () => {
+      if (enabled && !hooks.editing()) rememberMonth(node("month").value);
+      refresh();
+    });
+    for (const id of ["barcode", "name"]) node(id).addEventListener("input", () => refresh());
+    node("unboxingDefer").addEventListener("click", () => {
+      if (hooks.locked() || !enabled ||
+          (hooks.hasDetails() && !confirm("Nur EAN und Box-Monat merken? Sonstige Entwurfsangaben werden verworfen."))) return;
+      try { hooks.defer(); }
+      catch (e) { status(e.message); }
+    });
+    node("unboxingReveal").addEventListener("click", () => {
+      if (!hooks.locked() && enabled) hooks.reveal();
+    });
+    window.addEventListener("storage", (event) => { if (event.key === QUEUE) refresh(true); });
+    if (enabled && month) node("month").value = month;
+    refresh(true);
+    return {
+      enabled: () => enabled,
+      month: () => month,
+      resumed: () => !!current,
+      reset: () => { current = null; refresh(); },
+      refresh, defer, saved, rememberMonth, status,
+    };
+  };
+})();
+
+/* Box archive: price provenance is explicit, never inferred from an amount. */
+(function (global) {
+  "use strict";
+
+  const labels = {
+    confirmed: "Bestätigt",
+    estimate: "Schätzung",
+    unknown: "Herkunft offen",
+    missing: "Preis fehlt",
+  };
+  const groups = ["Behalten", "Giveaway", "Nicht mehr vorhanden"];
+  const euro = new Intl.NumberFormat("de-DE", { style: "currency", currency: "EUR" });
+  const decimal = new Intl.NumberFormat("de-DE");
+  const monthFormat = new Intl.DateTimeFormat("de-DE", { month: "long", year: "numeric", timeZone: "UTC" });
+  const own = (values, field) => Object.prototype.hasOwnProperty.call(values, field);
+  const knownSource = (value) => value === "confirmed" || value === "estimate";
+  const hasPrice = (item) => typeof item.price === "number" && Number.isFinite(item.price) && item.price >= 0;
+  const groupOf = (item) => item.inventory_group || (groups.includes(item.status) ? item.status : item.in_stock === false ? groups[2] : groups[0]);
+
+  function sourceOf(item) {
+    if (!hasPrice(item)) return "missing";
+    return knownSource(item.price_basis) ? item.price_basis : "unknown";
+  }
+
+  function boxItems(catalog) {
+    return catalog.filter((item) => !item.deleted && item.status !== "Wunschliste" && item.inventory_group !== "Wunschliste"
+      && /^\d{4}-(0[1-9]|1[0-2])$/.test(item.month));
+  }
+
+  function summarize(items) {
+    const totals = { units: 0, missing: 0, positions: items.length, byGroup: Object.fromEntries(groups.map(group => [group, 0])) };
+    for (const kind of ["confirmed", "estimate", "unknown"]) totals[kind] = { cents: 0, rows: 0 };
+    for (const item of items) {
+      const quantity = item.qty ?? 1;
+      const group = groupOf(item);
+      const kind = sourceOf(item);
+      totals.units += quantity;
+      if (own(totals.byGroup, group)) totals.byGroup[group] += quantity;
+      if (kind === "missing") totals.missing++;
+      else {
+        totals[kind].cents += Math.round(item.price * 100) * quantity;
+        totals[kind].rows++;
+      }
+    }
+    return totals;
+  }
+
+  // Pure helpers are also useful to the Node regression tests.
+  if (typeof module !== "undefined" && module.exports)
+    module.exports = { boxItems, summarize, sourceOf };
+  if (!global.document) return;
+
+  const doc = global.document;
+  const byId = (id) => doc.getElementById(id);
+  const el = (tag, text, className) => {
+    const node = doc.createElement(tag);
+    if (text !== undefined) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const option = (value, label) => {
+    const node = el("option", label);
+    node.value = value;
+    return node;
+  };
+  const placeholder = (text) => el("p", text, "command-empty");
+  const fmtMonth = (month) => monthFormat.format(new Date(month + "-15T00:00:00.000Z"));
+  const fmtCents = (cents) => euro.format(cents / 100);
+  let entries = [];
+  let activeMonth = "";
+  let initialized = false;
+
+  let saveBasis;
+  const pending = new Set();
+
+  async function setClassification(item, source) {
+    if (!saveBasis || pending.has(item.id)) return;
+    const basis = source.value;
+    pending.add(item.id);
+    source.disabled = true;
+    const status = byId("boxReviewStatus");
+    status.textContent = "Preis-Herkunft wird gespeichert …";
+    try {
+      await saveBasis(item, basis);
+      status.textContent = "Preis-Herkunft gespeichert: " + item.name;
+    } catch (error) {
+      source.value = sourceOf(item);
+      status.textContent = error.message || "Preis-Herkunft konnte nicht gespeichert werden.";
+    } finally {
+      pending.delete(item.id);
+      if (source.isConnected) source.disabled = false;
+      const updated = byId("boxReviewItems").querySelector('[data-box-price-id="' + item.id + '"]');
+      if (updated) updated.disabled = false;
+    }
+  }
+
+  function tile(label, value, note) {
+    const stat = el("div", undefined, "stat");
+    stat.append(el("small", label), el("b", value), el("span", note));
+    return stat;
+  }
+
+  function drawSummary(summary) {
+    const host = byId("boxReviewSummary");
+    const number = (value) => decimal.format(value);
+    host.replaceChildren(
+      tile("Box-Inhalt", number(summary.units) + " Stück", number(summary.positions) + (summary.positions === 1 ? " Position" : " Positionen")),
+      ...["confirmed", "estimate", "unknown"].map((kind) => {
+        const { rows, cents } = summary[kind];
+        return tile(labels[kind], rows ? fmtCents(cents) : "–", rows ? number(rows) + (rows === 1 ? " Position" : " Positionen") : "Keine Positionen");
+      }),
+      tile("Ohne Preis", number(summary.missing), summary.missing === 1 ? "Position" : "Positionen"),
+    );
+    byId("boxReviewGroups").textContent = groups.map(group => group + ": " + number(summary.byGroup[group]) + " Stück").join(" · ");
+  }
+
+  function drawRow(item) {
+    const row = el("li", undefined, "box-review-item");
+    const itemInfo = el("div", undefined, "box-review-item-name");
+    const detail = el("button", item.name, "link");
+    detail.type = "button";
+    detail.dataset.action = "detail";
+    detail.dataset.id = item.id;
+    itemInfo.append(detail, el("small", [item.category, decimal.format(item.qty ?? 1) + " Stück", groupOf(item)].filter(Boolean).join(" · ")));
+
+    const kind = sourceOf(item);
+    const value = el("div", undefined, "box-review-item-value");
+    value.append(el("strong", hasPrice(item) ? euro.format(item.price) : labels.missing));
+    if (hasPrice(item)) {
+      const info = el("small", labels[kind] + " · je Stück");
+      const source = el("select");
+      source.setAttribute("aria-label", "Preis-Herkunft: " + item.name);
+      source.append(...["unknown", "confirmed", "estimate"].map((code) => option(code, labels[code])));
+      source.value = kind;
+      source.dataset.boxPriceId = item.id;
+      source.disabled = !saveBasis || pending.has(item.id);
+      source.onchange = () => setClassification(item, source);
+      value.append(info, source);
+    }
+    row.append(itemInfo, value);
+    return row;
+  }
+
+  function paint() {
+    const month = byId("boxReviewMonth");
+    const host = byId("boxReviewItems");
+    const noBox = !activeMonth;
+    const items = noBox ? [] : entries.filter((item) => item.month === activeMonth);
+    const group = byId("boxReviewGroup").value;
+    const missing = byId("boxReviewMissing").checked;
+    drawSummary(summarize(items));
+    byId("boxReviewFilters").hidden = noBox;
+    byId("boxReviewSummary").hidden = noBox;
+    byId("boxReviewGroups").hidden = noBox;
+    byId("boxReviewEmpty").hidden = !noBox;
+    byId("boxReviewEmpty").textContent = "Noch keine Boxen erfasst. Gelöschte Artikel und Wunschlisten zählen nicht als Box-Inhalt.";
+    month.disabled = noBox;
+    host.replaceChildren();
+    if (noBox) return;
+    const visible = items.filter(item => (!group || groupOf(item) === group) && (!missing || !hasPrice(item)));
+    byId("boxReviewEmpty").hidden = visible.length > 0;
+    if (!visible.length) byId("boxReviewEmpty").textContent = "Keine Artikel für diesen Filter.";
+    const fragment = doc.createDocumentFragment();
+    for (const item of visible) fragment.append(drawRow(item));
+    host.append(fragment);
+  }
+
+  function render(catalog, preferredMonth, onSaveBasis) {
+    if (!byId("screen-boxes")) return;
+    if (onSaveBasis) saveBasis = onSaveBasis;
+    entries = boxItems(catalog);
+    const months = [...new Set(entries.map(item => item.month))].sort().reverse();
+    const month = byId("boxReviewMonth");
+    if (!initialized) {
+      month.onchange = () => { activeMonth = month.value; paint(); };
+      byId("boxReviewGroup").onchange = paint;
+      byId("boxReviewMissing").onchange = paint;
+      initialized = true;
+    }
+    if (months.includes(preferredMonth)) {
+      activeMonth = preferredMonth;
+      byId("boxReviewGroup").value = "";
+      byId("boxReviewMissing").checked = false;
+    }
+    else if (!months.includes(activeMonth)) activeMonth = months[0] || "";
+    const oldMonths = [...month.options].map(entry => entry.value);
+    if (months.length !== oldMonths.length || months.some((value, i) => value !== oldMonths[i]) || !month.options.length)
+      month.replaceChildren(...(months.length ? months.map(value => option(value, fmtMonth(value))) : [option("", "Noch keine Box")]));
+    month.value = activeMonth;
+    paint();
+  }
+
+  global.BoxReview = { render };
+})(typeof window !== "undefined" ? window : globalThis);
+
 const $ = (id) => document.getElementById(id),
   cats = [
     "Figur",
@@ -43,6 +404,7 @@ const fields = [
   "category",
   "qty",
   "price",
+  "price_basis",
   "status",
   "barcode",
   "notes",
@@ -282,6 +644,7 @@ async function load(options = {}) {
   revision = r.revision;
   renderCollection();
   render();
+  window.giveawayHistory?.refresh();
   syncReady();
 }
 async function sync(force = false) {
@@ -353,6 +716,7 @@ function setScreen(name) {
       dashboard: "screen-dashboard",
       updates: "screen-updates",
       overview: "screen-overview",
+      boxes: "screen-boxes",
       inventory: "screen-inventory",
       capture: "screen-capture",
     },
@@ -372,12 +736,15 @@ function setScreen(name) {
     updates: "Update Center",
     wishlist: "Wunschliste",
     overview: "Auswertung",
+    boxes: "Box-Rückblick",
     inventory: "Mein Inventar",
     capture: editing !== null ? "Artikel bearbeiten" : "Artikel erfassen",
     giveaways: "Giveaway-Pool",
   };
   $("pageTitle").textContent = titles[name] || "LOOTVAULT";
+  window.giveawayHistory?.show(name === "giveaways");
   if (target === "updates") loadUpdateSettings();
+  if (target === "boxes") renderBoxReview();
 }
 function catalogEntry(x) {
   const title = esc(x.name);
@@ -458,6 +825,7 @@ function renderCollection() {
     return `<div><small>${esc(month)} · ${count} Stück</small><i style="width:${(100 * count) / max}%"></i></div>`;
   }).join("") || "<small>Noch keine Boxen erfasst.</small>";
 
+  if (!$("screen-boxes").hidden) renderBoxReview();
   if (detailId !== null && $("detailDialog").open) renderDetail();
 }
 
@@ -610,6 +978,48 @@ let taskDone = null;
 let saveFeedback = "";
 let scanEvent = null;
 let scanOverlayBusy = false;
+let unboxing = null;
+let privateUnboxingDraft = false;
+const isUnboxingDraft = () => privateUnboxingDraft || !!unboxing?.enabled();
+const unboxingLocked = () => busy || saving || photoLoading || scanOverlayBusy || editing !== null || updateInstalling;
+function unboxingDetailsStarted() {
+  return !!(photo || $("name").value.trim() || $("franchise").value.trim() ||
+    $("notes").value.trim() || $("location").value.trim() || $("price").value !== "" ||
+    $("qty").value !== "1" || $("status").value !== "Sammlung" ||
+    $("inventory_group").value !== "Behalten" || $("condition").value ||
+    $("category").value !== "Sonstiges" || $("in_stock").value !== "1" || extraList().length);
+}
+function deferUnboxingDraft() {
+  const code = $("barcode").value.trim();
+  unboxing.defer(code, $("month").value);
+  reset();
+  $("msg").textContent = "EAN " + code + " auf die Warteliste gelegt.";
+  $("barcode").focus();
+}
+async function revealUnboxingDraft() {
+  const barcode = $("barcode").value.trim();
+  const draft = scanDraft();
+  if (!draft.name || !/^[0-9]{8,14}$/.test(barcode)) return;
+  if (!Object.hasOwn(draft, "price")) {
+    $("scanOverlayStatus").textContent = "Vor der OBS-Freigabe bitte einen gültigen Stückwert eingeben oder das Preisfeld leeren.";
+    return;
+  }
+  scanOverlayBusy = true;
+  detachScan();
+  saveState();
+  $("scanOverlayStatus").textContent = "OBS-Freigabe läuft …";
+  try {
+    const result = await scanOverlayRequest("/reveal", "POST", { barcode, ...draft });
+    $("scanOverlayStatus").textContent = result.id
+      ? "OBS · Fund angezeigt. Änderungen werden erst bei erneuter Freigabe sichtbar."
+      : "OBS-Übertragung ist deaktiviert. Zuerst OBS-Studio verbinden.";
+  } catch (error) {
+    $("scanOverlayStatus").textContent = "OBS: " + error.message;
+  } finally {
+    scanOverlayBusy = false;
+    saveState();
+  }
+}
 function saveState() {
   let canSkip = !!webController && !webController.signal.aborted;
   let locked = saving || photoLoading || (busy && !canSkip);
@@ -637,6 +1047,9 @@ function saveState() {
   $("scanOverlayUpdate").disabled = scanOverlayBusy || busy || saving || photoLoading ||
     !scanEvent || scanEvent.barcode !== $("barcode").value.trim();
   $("scanOverlayClear").disabled = scanOverlayBusy || busy;
+  $("cameraObsSend").disabled = isUnboxingDraft();
+  $("cameraObsAuto").disabled = isUnboxingDraft();
+  unboxing?.refresh();
 }
 function readAsImage(file) {
   return new Promise((resolve, reject) => {
@@ -730,7 +1143,10 @@ $("clearPhoto").onclick = () => {
 };
 function reset() {
   detachScan();
-  $("scanOverlayStatus").textContent = "OBS · Automatik wartet auf den nächsten Scan.";
+  privateUnboxingDraft = false;
+  $("scanOverlayStatus").textContent = unboxing?.enabled()
+    ? "OBS · Unboxing wartet auf deine Freigabe."
+    : "OBS · Automatik wartet auf den nächsten Scan.";
   saveFeedback = "";
   clearResearch();
   $("msg").textContent = "";
@@ -749,7 +1165,8 @@ function reset() {
   $("cameraSource").value = source;
   $("seriesMode").checked = series;
   $("category").value = "Sonstiges";
-  $("month").value = m;
+  $("month").value = unboxing?.enabled() && unboxing.month() ? unboxing.month() : m;
+  unboxing?.reset();
   $("autoScan").checked = a;
   $("autoWeb").checked = w;
   photo = "";
@@ -879,7 +1296,7 @@ async function del(id) {
 }
 $("form").onsubmit = async (e) => {
   e.preventDefault();
-  if (saving || photoLoading || (busy && !webController)) return;
+  if (saving || photoLoading || (busy && !webController) || (scanOverlayBusy && isUnboxingDraft())) return;
   saveFeedback = "";
   saving = true;
   saveState();
@@ -914,6 +1331,9 @@ $("form").onsubmit = async (e) => {
       },
       body: JSON.stringify(x),
     });
+    const fromUnboxing = isUnboxingDraft() && editing === null;
+    const queueWarning = fromUnboxing ? unboxing?.saved(x.barcode, x.month) : "";
+    if (fromUnboxing) unboxing?.rememberMonth(x.month);
     try {
       localStorage.setItem("lootmonth", x.month);
     } catch (e) {}
@@ -930,9 +1350,10 @@ $("form").onsubmit = async (e) => {
     }
     reset();
     await load();
-    $("msg").textContent = "✓ Gespeichert – nächster Loot!";
-    saveFeedback = "✓ Gespeichert – nächster Loot!";
-    if ($("seriesMode").checked)
+    saveFeedback = queueWarning || "✓ Gespeichert – nächster Loot!";
+    $("msg").textContent = saveFeedback;
+    if (fromUnboxing) $("barcode").focus();
+    else if ($("seriesMode").checked)
       $("photoFile").parentElement.scrollIntoView({
         block: "center",
         behavior: "smooth",
@@ -1059,6 +1480,7 @@ function clearResearch() {
 function setPrice(r) {
   $("price").value = Number(r.price).toFixed(2);
   $("price").dispatchEvent(new Event("input"));
+  $("price_basis").value = "estimate";
   let note =
     "Preisvorschlag (Suchtreffer, " +
     new Date().toLocaleDateString("de-DE") +
@@ -1260,7 +1682,7 @@ function detachScan(event = scanEvent, message = "") {
   if (message) $("scanOverlayStatus").textContent = message;
 }
 function currentScan(event = scanEvent) {
-  return event && event === scanEvent && event.barcode === $("barcode").value.trim();
+  return !isUnboxingDraft() && event && event === scanEvent && event.barcode === $("barcode").value.trim();
 }
 function scanDraft() {
   const values = {
@@ -1408,7 +1830,12 @@ async function lookupCode() {
     throw Error(
       "Bitte eine EAN mit 8–14 Ziffern eingeben oder den Barcode fotografieren.",
     );
-  await broadcastScan(code);
+  if (isUnboxingDraft()) {
+    privateUnboxingDraft = true;
+    detachScan(undefined, "OBS · Scan bleibt privat, bis du ihn freigibst.");
+  } else {
+    await broadcastScan(code);
+  }
   let r = await api(
     "/api/lookup/" +
       encodeURIComponent(code) +
@@ -1416,6 +1843,12 @@ async function lookupCode() {
   );
   if ($("barcode").value.trim() !== code) return false;
   applyProduct(r);
+  if (unboxing?.enabled() && editing === null && !unboxing.resumed() &&
+      r.source === "none" && !unboxingDetailsStarted()) {
+    // Store only the EAN and month; neither the scan nor its image is sent to OBS.
+    deferUnboxingDraft();
+    return true;
+  }
   $("msg").textContent =
     r.source === "none"
       ? r.local_only
@@ -1815,6 +2248,7 @@ $("cameraBarcode").onclick = () => cameraScan(true);
 let cameraPublishQueue = Promise.resolve();
 function cameraPublish(img) {
   cameraPublishQueue = cameraPublishQueue.then(async () => {
+    if (img && isUnboxingDraft()) return;
     try {
       await api("/api/creator/camera", {
         method: "POST",
@@ -1829,7 +2263,8 @@ function cameraPublish(img) {
   return cameraPublishQueue;
 }
 $("cameraObsSend").onclick = () => {
-  if (photo) cameraPublish(photo);
+  if (isUnboxingDraft()) cameraNote("Im Unboxing-Modus nur über „Jetzt in OBS zeigen“ freigeben.");
+  else if (photo) cameraPublish(photo);
   else cameraNote("Zuerst ein Produktfoto aufnehmen.");
 };
 $("cameraObsClear").onclick = () => cameraPublish("");
@@ -1853,7 +2288,7 @@ async function cameraCapture(extra) {
     }
     saveState();
     cameraNote(extra ? "Zusatzfoto aufgenommen." : "Produktfoto aufgenommen.");
-    if ($("cameraObsAuto").checked) await cameraPublish(img);
+    if (!isUnboxingDraft() && $("cameraObsAuto").checked) await cameraPublish(img);
     photoLoading = false;
     saveState();
     if (!extra && $("autoScan").checked)
@@ -1953,6 +2388,9 @@ window.addEventListener("focus", loadScannerAddress);
     }
   }),
 );
+$("price").addEventListener("input", () => {
+  $("price_basis").value = "unknown";
+});
 ["name", "franchise", "category", "price"].forEach((key) => {
   $(key).addEventListener("input", () => scheduleScanUpdate());
   $(key).addEventListener("change", () => scheduleScanUpdate());
@@ -2995,16 +3433,26 @@ function renderTools() {
     )
     .join("");
 }
+function renderBoxReview(month) {
+  BoxReview.render(data, month, async (item, basis) => {
+    try {
+      await api("/api/items/" + item.id + "/price-basis", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "If-Match": item.version },
+        body: JSON.stringify({ basis }),
+      });
+      await load();
+    } catch (error) {
+      if (error.status === 409) await load().catch(() => {});
+      throw error;
+    }
+  });
+}
 function filterBox(m) {
-  $("filterMonth").value = m;
-  $("filterStatus").value = "";
-  $("filterGroup").value = "";
-  $("filterStock").value = "";
-  $("search").value = "";
-  $("toolsDialog").close();
-  setScreen("inventory");
-  resetCatalogPage();
-  $("list").scrollIntoView({ block: "start" });
+  if (updateInstalling) return;
+  if ($("toolsDialog").open) $("toolsDialog").close();
+  setScreen("boxes");
+  renderBoxReview(m);
 }
 async function refreshTools() {
   let [trash, addresses] = await Promise.all([
@@ -3426,7 +3874,7 @@ document.addEventListener("click", async (e) => {
     button.dataset;
   if (screenLink) {
     setScreen(screenLink);
-    if (screenLink === "capture" && !updateInstalling) $("name").focus();
+    if (screenLink === "capture" && !updateInstalling) $(unboxing?.enabled() ? "barcode" : "name").focus();
     return;
   }
   if (shortcut) {
@@ -3606,3 +4054,163 @@ $("bulkApply").onclick = async () => {
     renderSelection();
   }
 };
+
+// The queue stays on this browser. OBS only receives a separate explicit snapshot.
+if (window.createLootVaultUnboxing) {
+  unboxing = window.createLootVaultUnboxing({
+    locked: unboxingLocked,
+    editing: () => editing !== null,
+    hasDraft: () => !!($("barcode").value.trim() || unboxingDetailsStarted()),
+    hasDetails: unboxingDetailsStarted,
+    defer: deferUnboxingDraft,
+    reveal: revealUnboxingDraft,
+    modeChanged: (enabled) => {
+      if ($("barcode").value.trim() || unboxingDetailsStarted()) privateUnboxingDraft = true;
+      detachScan();
+      $("scanOverlayStatus").textContent = enabled
+        ? "OBS · Unboxing wartet auf deine Freigabe."
+        : privateUnboxingDraft
+          ? "OBS · Dieser Entwurf bleibt privat. Neue Entwürfe nutzen wieder die Automatik."
+          : "OBS · Automatik wartet auf den nächsten Scan.";
+      saveState();
+    },
+    prepareResume: () => {
+      if (($("barcode").value.trim() || unboxingDetailsStarted()) &&
+          !confirm("Ungespeicherten Entwurf verwerfen und den zurückgelegten Barcode öffnen?")) return false;
+      reset();
+      privateUnboxingDraft = true;
+      return true;
+    },
+  });
+  if (unboxing.enabled()) $("scanOverlayStatus").textContent = "OBS · Unboxing wartet auf deine Freigabe.";
+  saveState();
+}
+
+/* Private Giveaway pool workflow. Never creates or alters an OBS event. */
+(() => {
+  const panel = document.querySelector("#giveawayPanel");
+  if (!panel) return;
+  const byId = (id) => document.getElementById(id);
+  const status = byId("giveawayState");
+  const endpoint = "/api/giveaway-history";
+  const lists = {
+    available: byId("giveawayAvailable"),
+    reserved: byId("giveawayReserved"),
+    sent: byId("giveawaySent"),
+  };
+  const labels = {
+    reserve: "Position reservieren",
+    release: "Reservierung aufheben",
+    send: "Als verschickt markieren",
+  };
+  const dates = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeStyle: "short" });
+  let revision = 0, pending = false;
+  function element(tag, text, css) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (css) node.className = css;
+    return node;
+  }
+  function row(item, phase) {
+    const wrapper = element("div", "", "tool-row");
+    const info = element("span", "", "command-item-name");
+    info.append(element("strong", item.name));
+    const box = "Box " + item.month + " · " + item.qty.toLocaleString("de-DE") + " Stück";
+    const when = phase === "sent" ? " · Verschickt: " + dates.format(item.sent_at * 1000)
+      : phase === "reserved" ? " · Reserviert: " + dates.format(item.reserved_at * 1000) : "";
+    info.append(element("small", box + when));
+    if (phase === "reserved" && !item.can_send) {
+      info.append(element("small", "Bestand geändert. Bitte Reservierung prüfen oder aufheben."));
+    }
+    const actions = element("span", "", "form-secondary-actions");
+    let names = [];
+    if (phase === "available") names = ["reserve"];
+    if (phase === "reserved") names = item.can_send ? ["send", "release"] : ["release"];
+    for (const action of names) {
+      const button = element("button", labels[action], "secondary");
+      button.type = "button";
+      button.addEventListener("click", () => change(item, action));
+      actions.append(button);
+    }
+    if (!names.length) {
+      const detail = element("button", "Artikelakte öffnen", "secondary");
+      detail.type = "button";
+      detail.dataset.action = "detail";
+      detail.dataset.id = item.id;
+      actions.append(detail);
+    }
+    wrapper.append(info, actions);
+    return wrapper;
+  }
+  function render(result) {
+    const groups = {
+      available: result.available,
+      reserved: result.history.filter(item => item.sent_at === null),
+      sent: result.history.filter(item => item.sent_at !== null),
+    };
+    const empty = {
+      available: "Keine freie Position im Giveaway-Pool.",
+      reserved: "Noch keine Position reserviert.",
+      sent: "Noch nichts als verschickt markiert.",
+    };
+    for (const [phase, items] of Object.entries(groups)) {
+      const fragment = document.createDocumentFragment();
+      for (const item of items) fragment.append(row(item, phase));
+      if (!items.length) fragment.append(element("p", empty[phase], "command-empty"));
+      lists[phase].replaceChildren(fragment);
+    }
+  }
+  async function refresh(preserveStatus = false) {
+    if (panel.hidden || pending) return;
+    const generation = ++revision;
+    if (!preserveStatus) status.textContent = "Giveaway-Verlauf wird geladen …";
+    try {
+      const result = await api(endpoint, { cache: "no-store" });
+      if (generation !== revision || panel.hidden) return;
+      render(result);
+      if (!preserveStatus) status.textContent = "";
+    } catch (error) {
+      if (generation === revision) status.textContent = error.message;
+    }
+  }
+  async function change(item, action) {
+    if (pending) return;
+    if (action === "send" && !confirm(
+      item.name + " (" + item.qty.toLocaleString("de-DE") + " Stück) als verschickt markieren? " +
+      "Die Position wird im Inventar als nicht mehr vorhanden geführt.",
+    )) return;
+    pending = true;
+    ++revision;
+    const buttons = [...panel.querySelectorAll("button")];
+    buttons.forEach(button => button.disabled = true);
+    status.textContent = "Änderung wird gespeichert …";
+    try {
+      await api(endpoint + "/" + item.id, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json", "If-Match": item.version },
+        body: JSON.stringify({ action }),
+      });
+      status.textContent = {
+        reserve: "Position reserviert.",
+        release: "Reservierung aufgehoben.",
+        send: "Position als verschickt markiert.",
+      }[action];
+      try { await load(); }
+      catch { status.textContent += " Inventar-Abgleich fehlgeschlagen."; }
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      pending = false;
+      buttons.forEach(button => button.disabled = false);
+      await refresh(true);
+    }
+  }
+  window.giveawayHistory = {
+    show(visible) {
+      if (!visible) ++revision;
+      panel.hidden = !visible;
+      if (visible) refresh();
+    },
+    refresh() { refresh(true); },
+  };
+})();

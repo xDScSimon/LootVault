@@ -63,3 +63,13 @@ Erweiterung v1.9.33: Cyber-Fotokarte in Liste und Galerie, Hover und unmittelbar
 Wechsel zum Bearbeiten, geklippter Bildbereich sowie reduzierte Bewegung.
 Vorabdownload ohne Installation, Wiederverwendung des Pakets nach Zustimmung,
 Fehlerbehandlung und Benachrichtigungspunkt im Update Center.
+
+Erweiterung v1.9.35: Tests für Preis-Herkunft, Box-Rückblick und
+Giveaway-Verlauf einschließlich Datenmigration und Backup/Wiederherstellung.
+Der Unboxing-Test prüft, dass der Scan kein OBS-Signal erzeugt und erst die
+manuelle Freigabe den vorgesehenen Fund zeigt. Die normale Scan-Strecke
+bleibt separat im Browser-Test abgedeckt.
+Der Vorgänger-Installer v1.9.34 wurde zusätzlich mit dem unveränderten
+Paketlayout und einem isolierten Testschlüssel durchgespielt. Dabei wurden
+Pflichtsicherung, Update auf v1.9.35 und anschließende Migration eines
+Altbestands ohne Verlust von Artikel-ID, Preis und Menge geprüft.

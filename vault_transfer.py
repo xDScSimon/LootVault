@@ -12,6 +12,8 @@ from itertools import chain
 from pathlib import Path
 
 from vault_inventory import (
+    read_giveaway_record,
+    restore_giveaway_record,
     Item,
     SCHEMA,
     create_schema,
@@ -43,13 +45,18 @@ def snapshot(source_path, target):
 def json_rows(path, *, active=False, order_by_month=False):
     with database(path, read_only=True) as conn:
         conn.execute("BEGIN")
-        modern = conn.execute("PRAGMA user_version").fetchone()[0] == SCHEMA
+        schema = conn.execute("PRAGMA user_version").fetchone()[0]
+        modern = 2 <= schema <= SCHEMA
         where = " WHERE trashed_at IS NULL" if active else ""
         order = "month DESC,id DESC" if order_by_month else "id"
         yield b"["
         sep = b""
         for row in conn.execute(f"SELECT * FROM items{where} ORDER BY {order}"):
             item = with_images(conn, row) if modern else dict(row)
+            if not active and schema >= 3:
+                record = read_giveaway_record(row["giveaway_record"])
+                if record:
+                    item["giveaway_record"] = record.model_dump()
             yield (
                 sep
                 + json.dumps(item, ensure_ascii=False, separators=(",", ":")).encode()
@@ -118,13 +125,14 @@ def import_backup(source, db_path, staged):
                         type(old_id) is not int or not 1 <= old_id <= 2**63 - 1
                     ):
                         raise ValueError("Ungültige Artikel-ID.")
-                    write_item(
+                    restored_id = write_item(
                         target,
                         item.model_dump(),
                         item_id=old_id,
                         supplied=item.model_fields_set,
                         deleted=item.deleted,
                     )
+                    restore_giveaway_record(target, restored_id, values.get("giveaway_record"))
                 except (ValueError, sqlite3.IntegrityError, ArithmeticError) as exc:
                     raise ValueError(
                         f"Datensatz {count} ist ungültig. Bitte Eingaben und Fotos prüfen."

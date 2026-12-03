@@ -14,13 +14,18 @@ from pathlib import Path
 from typing import Literal
 
 from PIL import Image, ImageOps
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 Group = Literal["Behalten", "Giveaway", "Nicht mehr vorhanden", "Wunschliste"]
 GROUPS = ("Behalten", "Giveaway", "Nicht mehr vorhanden", "Wunschliste")
 MISSING = GROUPS[2]
 SPECIAL = {"Giveaway", "Wunschliste", "Verschenkt", "Verkauft"}
-SCHEMA = 2
+SCHEMA = 3
+PriceBasis = Literal["unknown", "confirmed", "estimate"]
+FEATURE_COLUMNS = (
+    "price_basis TEXT NOT NULL DEFAULT 'unknown' CHECK(price_basis IN ('unknown','confirmed','estimate'))",
+    "giveaway_record TEXT",
+)
 PHOTO_LIMIT = 4_000_000
 IMAGE_HEADER = re.compile(r"^data:image/(jpeg|png|webp);base64,")
 COLUMNS = (
@@ -45,6 +50,7 @@ class Item(BaseModel):
     price: Decimal | None = Field(
         default=None, ge=0, le=Decimal("92233720368547758.07"), allow_inf_nan=False
     )
+    price_basis: PriceBasis = "unknown"
     status: str = Field(default="Sammlung", max_length=100)
     barcode: str = Field(default="", max_length=64)
     notes: str = Field(default="", max_length=32_000)
@@ -116,13 +122,14 @@ def database(path, *, read_only=False):
 
 
 def create_schema(conn):
-    conn.execute("""CREATE TABLE items (
+    conn.execute(f"""CREATE TABLE items (
         id INTEGER PRIMARY KEY, month TEXT NOT NULL, name TEXT NOT NULL,
         franchise TEXT NOT NULL, category TEXT NOT NULL, qty INTEGER NOT NULL CHECK(qty>0),
         barcode TEXT NOT NULL, notes TEXT NOT NULL, location TEXT NOT NULL, condition TEXT NOT NULL,
         price_cents INTEGER CHECK(price_cents>=0), inventory_group TEXT NOT NULL
             CHECK(inventory_group IN ('Behalten','Giveaway','Nicht mehr vorhanden','Wunschliste')),
-        status_detail TEXT NOT NULL, trashed_at INTEGER, version TEXT NOT NULL)""")
+        status_detail TEXT NOT NULL, trashed_at INTEGER, version TEXT NOT NULL,
+        {",".join(FEATURE_COLUMNS)})""")
     conn.execute("""CREATE TABLE item_photos (
         item_id INTEGER NOT NULL REFERENCES items(id) ON DELETE CASCADE,
         slot INTEGER NOT NULL CHECK(slot BETWEEN 0 AND 3), mime TEXT NOT NULL,
@@ -200,9 +207,16 @@ def write_item(
         ):
             stock = previous["inventory_group"] in ("Behalten", "Giveaway")
         group, detail = transition(group, status, stock)
+    price = cents(values.get("price"))
+    basis = values.get("price_basis", "unknown")
+    if price is None:
+        basis = "unknown"
+    elif "price_basis" not in supplied:
+        basis = previous["price_basis"] if previous and price == previous["price_cents"] else "unknown"
     columns = (
         *COLUMNS,
         "price_cents",
+        "price_basis",
         "inventory_group",
         "status_detail",
         "trashed_at",
@@ -211,7 +225,8 @@ def write_item(
     record = [values.get(k) or "" for k in COLUMNS]
     record.extend(
         [
-            cents(values.get("price")),
+            price,
+            basis,
             group,
             detail,
             int(time.time()) if deleted else None,
@@ -248,6 +263,14 @@ def initialize(path, backup):
         conn.execute("BEGIN IMMEDIATE")
         ver = conn.execute("PRAGMA user_version").fetchone()[0]
         if ver == SCHEMA:
+            return
+        if ver == 2:
+            folder = Path(path).parent / "backups"
+            folder.mkdir(exist_ok=True)
+            backup(folder / f"before-migration-{time.time_ns()}.db")
+            for column in FEATURE_COLUMNS:
+                conn.execute(f"ALTER TABLE items ADD COLUMN {column}")
+            conn.execute(f"PRAGMA user_version={SCHEMA}")
             return
         if ver != 0:
             raise RuntimeError(f"Unbekannte Datenbankversion {ver}.")
@@ -292,6 +315,8 @@ def initialize(path, backup):
 
 def public_row(row):
     result = dict(row)
+    result.pop("giveaway_record", None)
+    result.setdefault("price_basis", "unknown")
     group = result["inventory_group"]
     detail = result.pop("status_detail")
     result["status"] = group if group in ("Giveaway", "Wunschliste") else detail
@@ -337,3 +362,89 @@ def catalog_rows(conn):
             )
         )
     return items
+
+
+# Private giveaway workflow: one reservation per stock position.
+
+
+class GiveawayRecord(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    name: str = Field(min_length=1, max_length=300)
+    month: str = Field(pattern=r"^\d{4}-(0[1-9]|1[0-2])$")
+    qty: int = Field(ge=1, le=2**63 - 1)
+    reserved_at: int = Field(ge=1, le=253402300799)
+    sent_at: int | None = Field(default=None, ge=1, le=253402300799)
+
+    @model_validator(mode="after")
+    def time_order(self):
+        if self.sent_at is not None and self.sent_at < self.reserved_at:
+            raise ValueError("Versanddatum liegt vor der Reservierung.")
+        return self
+
+
+GiveawayAction = Literal["reserve", "release", "send"]
+
+
+def read_giveaway_record(raw):
+    return GiveawayRecord.model_validate_json(raw) if raw is not None else None
+
+
+def restore_giveaway_record(conn, item_id, values):
+    if values is not None:
+        record = GiveawayRecord.model_validate(values)
+        conn.execute(
+            "UPDATE items SET giveaway_record=? WHERE id=?",
+            (record.model_dump_json(), item_id),
+        )
+
+
+def giveaway_overview_rows(conn):
+    available = []
+    history = []
+    for row in conn.execute(
+        """SELECT id,version,name,month,qty,inventory_group,giveaway_record FROM items
+        WHERE trashed_at IS NULL AND (inventory_group='Giveaway' OR giveaway_record IS NOT NULL)
+        ORDER BY month DESC,id DESC"""
+    ):
+        record = read_giveaway_record(row["giveaway_record"])
+        if record:
+            history.append({
+                "id": row["id"], "version": row["version"], **record.model_dump(),
+                "can_send": record.sent_at is None
+                and row["inventory_group"] == "Giveaway" and record.qty == row["qty"],
+            })
+        elif row["inventory_group"] == "Giveaway":
+            available.append({key: row[key] for key in ("id", "version", "name", "month", "qty")})
+    history.sort(key=lambda row: (row["sent_at"] or row["reserved_at"], row["id"]), reverse=True)
+    return {"available": available, "history": history}
+
+
+def change_giveaway_record(conn, row, action):
+    record = read_giveaway_record(row["giveaway_record"])
+    available = row["inventory_group"] == "Giveaway"
+    if action == "reserve":
+        if not available or record:
+            raise ValueError("Nur verfügbare Positionen aus dem Giveaway-Pool können reserviert werden.")
+        record = GiveawayRecord(
+            name=row["name"], month=row["month"], qty=row["qty"],
+            reserved_at=int(time.time()),
+        )
+    else:
+        if record is None or record.sent_at is not None:
+            raise ValueError("Die Position ist nicht (mehr) zum Versand reserviert.")
+        if action == "release":
+            record = None
+        elif action == "send":
+            if not available or record.qty != row["qty"]:
+                raise ValueError("Bereich oder Stückzahl wurde geändert. Bitte die Reservierung aufheben und bei Bedarf neu reservieren.")
+            record.sent_at = max(record.reserved_at, int(time.time()))
+        else:
+            raise ValueError("Unbekannte Aktion.")
+    group, detail = (
+        ("Nicht mehr vorhanden", "Verschenkt") if action == "send"
+        else (row["inventory_group"], row["status_detail"])
+    )
+    conn.execute(
+        "UPDATE items SET giveaway_record=?,inventory_group=?,status_detail=?,version=? WHERE id=?",
+        (record.model_dump_json() if record else None, group, detail, secrets.token_hex(16), row["id"]),
+    )

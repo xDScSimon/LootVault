@@ -31,6 +31,9 @@ jobs:
         run: |
           python -m pip install playwright
           python tools/browser_check.py
+          python tools/box_review_check.py
+          python tools/giveaway_history_check.py
+          python tools/unboxing_browser_check.py
       - name: Save desktop and mobile previews
         if: matrix.os == 'ubuntu-latest' && matrix.python == '3.13'
         uses: actions/upload-artifact@v4

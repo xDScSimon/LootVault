@@ -2201,3 +2201,33 @@ MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi) */
 /* Unread update indicator stays visible even after the banner is dismissed. */
 #navUpdates {position:relative;}
 #updateNavDot {order:-1;width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#ff557c;box-shadow:0 0 8px #ff557c88;}
+
+/* Box-Rückblick */
+#boxReviewSummary {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 145px), 1fr));
+  margin-bottom: .65rem;
+}
+#boxReviewFilters {
+  justify-content: flex-start;
+  align-items: flex-end;
+  gap: .75rem 1rem;
+}
+#boxReviewFilters > :first-child { margin-right: 0; }
+#boxReviewGroups, #boxReviewHint { color: var(--muted); font-size: .9rem; }
+#boxReviewItems { margin: 0; padding: 0; list-style: none; }
+.box-review-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 11rem);
+  gap: .5rem 1rem;
+  padding: .8rem 0;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.box-review-item-name button { text-align: left; }
+.box-review-item-name small,
+.box-review-item-value small { display: block; color: var(--muted); }
+.box-review-item-value select { width: 100%; margin-top: .35rem; }
+#boxReviewStatus:empty { display: none; }
+@media (max-width: 430px) {
+  .box-review-item { grid-template-columns: minmax(0, 1fr); }
+}
