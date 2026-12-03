@@ -153,3 +153,6 @@
        Menüstreifen synchronisiert mit der RGB-Geschwindigkeit. Online-Update
        nach Bestätigung ohne separates Installationsfenster im Hintergrund,
        automatischer Neustart und unveränderte Sicherheitsprüfung.
+
+1.9.33 Cyber-Fotokarte ersetzt überlagernde Hover-Vorschau; Bearbeiten und
+       Auswahl bleiben in Liste und Galerie sichtbar und erreichbar.

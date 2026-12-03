@@ -2153,31 +2153,28 @@ MIT License, Copyright (c) chicogale (federico) */
 }
 #editDialog #form fieldset,#editDialog #form>* {min-width:0;}
 
-/* From Uiverse.io by suleymanlaarabidev - https://uiverse.io/suleymanlaarabidev/perfect-husky-88
-MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi) */
-.lv-photo-card {position:relative;}
-.lv-photo-preview {
-  position:absolute;left:12px;top:50%;width:min(270px,65vw);height:min(280px,60vh);
-  display:flex;align-items:center;justify-content:center;overflow:hidden;pointer-events:none;
-  opacity:0;visibility:hidden;transform:translateY(-50%) rotate(90deg) scale(.1);
-  transition:opacity .4s,transform .4s,border-radius .4s,visibility .4s;
-  background:var(--panel);border:1px solid var(--line);border-radius:10px;
-  box-shadow:0 0 10px 5px #0009;z-index:6;
+/* From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/cowardly-eagle-56
+MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi) */
+.lv-cyber-art {perspective:800px;overflow:hidden;isolation:isolate;}
+.lv-cyber-surface {position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none;transition:transform 125ms ease-in-out,filter 300ms; background:linear-gradient(45deg,#1a1a1a,#262626);}
+.lv-cyber-art .lv-cyber-surface img {object-fit:contain;}
+.lv-cyber-glare,.lv-cyber-scan,.lv-cyber-corners {position:absolute;inset:0;pointer-events:none;opacity:0;}
+.lv-cyber-glare {background:linear-gradient(125deg,transparent 35%,#ffffff26 50%,transparent 65%);transition:opacity 300ms;}
+.lv-cyber-scan {background:linear-gradient(to bottom,transparent,#5c67ff35,transparent);transform:translateY(-100%);}
+.lv-cyber-corners i {position:absolute;width:clamp(5px,12%,15px);height:clamp(5px,12%,15px);border:2px solid #5c67ffcc;}
+.lv-cyber-corners i:nth-child(1) {top:4px;left:4px;border-right:0;border-bottom:0;}
+.lv-cyber-corners i:nth-child(2) {top:4px;right:4px;border-left:0;border-bottom:0;}
+.lv-cyber-corners i:nth-child(3) {bottom:4px;left:4px;border-right:0;border-top:0;}
+.lv-cyber-corners i:nth-child(4) {bottom:4px;right:4px;border-left:0;border-top:0;}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  .lv-cyber-art:hover .lv-cyber-surface {transform:rotateX(var(--lv-tilt-x,0deg)) rotateY(var(--lv-tilt-y,0deg));filter:brightness(1.1);}
+  .lv-cyber-art:hover :is(.lv-cyber-glare,.lv-cyber-scan,.lv-cyber-corners) {opacity:1;}
+  .lv-cyber-art:hover .lv-cyber-scan {animation:lvCyberScan 2s linear infinite;}
 }
-.lv-photo-preview img {width:100%;height:100%;object-fit:contain;}
-.gallery .lv-photo-preview {left:0;top:0;width:100%;height:100%;transform:rotate(90deg) scale(.1);}
-@media (hover:hover) and (pointer:fine) {
-  .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) {z-index:8;}
-  .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) .lv-photo-preview {
-    opacity:1;visibility:visible;transform:translateY(-50%) rotate(0) scale(1.08);border-radius:15px;
-  }
-  .gallery .lv-photo-card:hover:not(:has(.entry-edit:hover, .entry-group:hover, .item-select:hover, .entry-name:hover)) .lv-photo-preview {transform:rotate(0) scale(1.12);}
-}
-.lv-photo-card:has(.entry-art:focus-visible) {z-index:8;}
-.lv-photo-card:has(.entry-art:focus-visible) .lv-photo-preview {opacity:1;visibility:visible;transform:translateY(-50%) scale(1.08);}
-.gallery .lv-photo-card:has(.entry-art:focus-visible) .lv-photo-preview {transform:scale(1.12);}
-.lv-photo-preview:not(:has(img)) {display:none;}
-@media(prefers-reduced-motion:reduce) {.lv-photo-preview {transition:none;}}
+.lv-cyber-art:focus-visible .lv-cyber-corners {opacity:1;}
+@keyframes lvCyberScan {from{transform:translateY(-100%)}to{transform:translateY(100%)}}
+@media(prefers-reduced-motion:reduce) {.lv-cyber-surface,.lv-cyber-glare {transition:none;}}
+.lv-cyber-surface:not(:has(img)) {display:none;}
 
 /* Keep new Command Center and system cards on the same RGB animation clock. */
 :root[data-rgb-borders="on"] :is(
@@ -2185,7 +2182,7 @@ MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi) */
   .command-actions button, .catalog, .sync-panel, .privacy-shortcut,
   .report-grid > section, .maintenance-group, .form-advanced, #form fieldset,
   .update-banner, .update-version-grid > div, .update-release-info,
-  .privacy-options > div, .edit-notice, .lv-photo-preview
+  .privacy-options > div, .edit-notice, .lv-cyber-art
 ) {
   border-color:var(--lv-rgb-color);
 }

@@ -65,3 +65,8 @@ Inventar-Bildvorschau
 From Uiverse.io by suleymanlaarabidev - https://uiverse.io/suleymanlaarabidev/perfect-husky-88
 MIT License, Copyright (c) suleymanlaarabidev (Suleyman Laarabi)
 Die oben stehenden MIT-Lizenzbedingungen gelten ebenfalls.
+
+Cyber-Fotokarte
+From Uiverse.io by 00Kubi - https://uiverse.io/00Kubi/cowardly-eagle-56
+MIT License, Copyright (c) kennyotsu (kotsu), 00Kubi (Kubi)
+Die oben stehenden MIT-Lizenzbedingungen gelten ebenfalls.
