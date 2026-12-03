@@ -11,6 +11,8 @@ In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
 lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
 nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
+Wenn du Online-Updates deaktivierst und speicherst, stoppt ein laufender
+Vorabdownload und LootVault entfernt die temporären Dateien.
 „Update installieren & neu starten“ benötigt deine Bestätigung. Vorher alle
 Entwürfe auf PC und Handy speichern. LootVault lädt das signierte Paket herunter,
 prüft SHA-256, Ed25519-Signatur, Version und Dateiliste im Hauptfenster.

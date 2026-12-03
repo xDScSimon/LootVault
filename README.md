@@ -2,6 +2,10 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.34 – Vorabdownload stoppen (Entwicklungsbuild)
+
+Beim Speichern deaktivierter Online-Updates stoppt ein laufender Vorabdownload und unvollständige Dateien werden gelöscht. Die Installation bleibt an deine Bestätigung gebunden.
+
 ## v1.9.33 – Cyber-Fotokarten (Entwicklungsbuild)
 
 3D-Neigung, Glanz und Scan-Linie sind auf den Bildbereich begrenzt. Keine überlagernde Vorschau; Klick öffnet die Artikelakte. Updates werden nach der Prüfung automatisch heruntergeladen; ein Menüpunkt zeigt verfügbare Updates an. Installation nur nach Bestätigung.

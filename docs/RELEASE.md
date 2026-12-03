@@ -1,7 +1,4 @@
-# LootVault v1.9.33 – Cyber-Fotokarten (Entwicklungsbuild)
+# LootVault v1.9.34 – Vorabdownload stoppen (Entwicklungsbuild)
 
-- Neue Uiverse-Cyber-Fotokarte mit 3D-Neigung, Glanz und Scan-Linie im Bildbereich.
-- Keine überlagernde Hover-Vorschau. Bearbeiten, Auswahl und Bereichswechsel bleiben frei.
-- Klick oder Antippen öffnet weiterhin die Artikelakte mit großem Foto.
-- Reduzierte Bewegung und RGB-Rahmen bleiben unterstützt.
-- Update-Benachrichtigungspunkt und automatischer, signaturgeprüfter Vorabdownload; Installation erst nach Bestätigung.
+- Deaktivierst du Online-Updates, stoppt ein laufender Vorabdownload und seine Teildateien werden entfernt.
+- Der Download startet weiterhin automatisch, wenn Online-Updates aktiv sind. Installation erst nach Bestätigung, mit Signaturprüfung und Pflichtsicherung.

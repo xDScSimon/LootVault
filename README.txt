@@ -1,4 +1,4 @@
-LOOTVAULT 1.9.33 • Installation und Betrieb
+LOOTVAULT 1.9.34 • Installation und Betrieb
 
 Integriertes Update Center (Windows-Desktop)
 Beim Programmstart prüft LootVault standardmäßig im Hintergrund, ob ein neuer
@@ -11,6 +11,8 @@ In der Hauptnavigation unter Update Center stehen installierte und
 verfügbare Version, letzte Prüfung, Downloadgröße und Release-Notizen. Dort
 lassen sich Startprüfung und Online-Updates separat einstellen. Einmal manuell
 nach Updates suchen funktioniert auch ohne aktivierte Startprüfung.
+Wenn du Online-Updates deaktivierst und speicherst, stoppt ein laufender
+Vorabdownload und LootVault entfernt die temporären Dateien.
 „Update installieren & neu starten“ benötigt deine Bestätigung. Vorher alle
 Entwürfe auf PC und Handy speichern. LootVault lädt das signierte Paket herunter,
 prüft SHA-256, Ed25519-Signatur, Version und Dateiliste im Hauptfenster.
@@ -24,11 +26,11 @@ Bei fehlender Internetverbindung bleibt die Vault nutzbar.
 Erstinstallation und Wechsel von 1.3.x
 Windows x64 benötigt Python 3.10–3.13 mit Tk, Microsoft Edge WebView2 und
 den OpenSSH-Client. Der erste Start installiert die Python-Pakete über das Internet.
-Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.33.zip und ihre .zip.sig
+Lade die veröffentlichte LOOTVAULT_SIGNED_v1.9.34.zip und ihre .zip.sig
 in denselben Ordner. Bestätige den öffentlichen Ed25519-Schlüssel des Herausgebers
 über einen unabhängigen Kanal. Verwende aus einer vertrauenswürdigen Kopie des
 Quellstands das Prüfwerkzeug. Beispiel im Ordner des Quellstands:
-  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.33.zip herausgeber.pub C:\LootVault-Neu
+  py -3 tools\first_install.py LOOTVAULT_SIGNED_v1.9.34.zip herausgeber.pub C:\LootVault-Neu
 Das Ziel muss neu sein. Die Prüfung kontrolliert die Signatur vor dem Entpacken.
 
 Beim Umstieg zuerst alle Entwürfe speichern, den alten Server samt Tray beenden
@@ -333,3 +335,6 @@ Versionsgeschichte
        Auswahl bleiben in Liste und Galerie sichtbar und erreichbar.
        Update-Benachrichtigungspunkt und automatischer Vorabdownload mit
        Signaturprüfung, Installation weiterhin nur nach Bestätigung.
+
+1.9.34 Laufender Vorabdownload stoppt beim Deaktivieren der Online-Updates.
+       Teildateien werden gelöscht; Installation weiterhin nur nach Bestätigung.
