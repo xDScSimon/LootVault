@@ -85,6 +85,32 @@ class HttpCase(unittest.TestCase):
         self.assertEqual(c.delete(f"/api/trash/{item_id}",headers={"If-Match":trash["version"]}).status_code,200)
         self.assertEqual(c.get("/api/trash").json(),[])
 
+    def test_price_provenance_requires_a_value_and_tracks_price_edits(self):
+        c = self.client
+        item = {"month": "2026-11", "name": "Becher"}
+        item_id = c.post("/api/items", json=item).json()["id"]
+        path = f"/api/items/{item_id}"
+        classify = path + "/price-basis"
+        version = c.get(path).json()["version"]
+        estimate = {"basis": "estimate"}
+        self.assertEqual(c.patch(classify, json=estimate).status_code, 428)
+        self.assertEqual(c.patch(classify, json=estimate, headers={"If-Match": version}).status_code, 422)
+        item["price"] = 0  # Zero is an explicitly entered price, not missing.
+        self.assertEqual(c.put(path, json=item, headers={"If-Match": version}).status_code, 200)
+        row = c.get("/api/catalog").json()["items"][0]
+        self.assertEqual(row["price_basis"], "unknown")
+        self.assertEqual(c.patch(classify, json=estimate, headers={"If-Match": version}).status_code, 409)
+        updated = c.patch(classify, json=estimate, headers={"If-Match": row["version"]})
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(c.get("/api/catalog").json()["items"][0]["price_basis"], "estimate")
+        self.assertEqual(c.put(path, json={**item, "name": "Test"}, headers={"If-Match": updated.json()["version"]}).status_code, 200)
+        row = c.get(path).json()
+        self.assertEqual(row["price_basis"], "estimate")
+        self.assertEqual(c.put(path, json={**item, "price": 14.99}, headers={"If-Match": row["version"]}).status_code, 200)
+        self.assertEqual(c.get(path).json()["price_basis"], "unknown")
+        with TestClient(app.app) as public:
+            self.assertEqual(public.patch(classify, json=estimate).status_code, 401)
+
     def test_scan_overlay_exposes_only_the_current_explicit_scan(self):
         c = self.client
         code = "4006381333931"

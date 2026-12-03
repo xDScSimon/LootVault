@@ -161,3 +161,7 @@
 
 1.9.34 Laufender Vorabdownload stoppt beim Deaktivieren der Online-Updates.
        Teildateien werden gelöscht; Installation weiterhin nur nach Bestätigung.
+
+1.9.35 Unboxing-Modus mit Box-Monat, Warteschlange und manuellem OBS-Reveal.
+       Box-Rückblick mit Preis-Herkunft; privater Giveaway-Verlauf mit Status
+       und Ursprungsbox. Bestehende Inventare werden gesichert und migriert.

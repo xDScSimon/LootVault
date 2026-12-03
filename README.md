@@ -2,6 +2,10 @@
 
 Lokale Inventarverwaltung mit EAN-Suche, Fotos, Giveaway-Pool und OBS-Overlay. Die Installation und den Wechsel von einer bestehenden Vault beschreibt die [Anleitung](README.txt).
 
+## v1.9.35 – Unboxing, Box-Rückblick und Giveaway-Verlauf (Entwicklungsbuild)
+
+Beim Auspacken bleiben der Box-Monat und offene Barcodes griffbereit. Ein Fund erscheint im OBS-Overlay erst nach manueller Freigabe. Der Box-Rückblick trennt bestätigte Werte, Schätzungen und Preise ohne Einordnung. Giveaways lassen sich reservieren und als verschickt markieren.
+
 ## v1.9.34 – Vorabdownload stoppen (Entwicklungsbuild)
 
 Beim Speichern deaktivierter Online-Updates stoppt ein laufender Vorabdownload und unvollständige Dateien werden gelöscht. Die Installation bleibt an deine Bestätigung gebunden.
