@@ -158,3 +158,6 @@
        Auswahl bleiben in Liste und Galerie sichtbar und erreichbar.
        Update-Benachrichtigungspunkt und automatischer Vorabdownload mit
        Signaturprüfung, Installation weiterhin nur nach Bestätigung.
+
+1.9.34 Laufender Vorabdownload stoppt beim Deaktivieren der Online-Updates.
+       Teildateien werden gelöscht; Installation weiterhin nur nach Bestätigung.

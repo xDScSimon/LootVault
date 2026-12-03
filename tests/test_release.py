@@ -146,6 +146,53 @@ class ReleaseCase(unittest.TestCase):
             restart.assert_called_once()
             self.assertFalse(cached.exists())
 
+    def test_disabling_updates_cancels_the_active_prefetch(self):
+        release = {"version": "1.4.0", "size": 2}
+        started, resume, consumed = [threading.Event() for _ in range(3)]
+        paths = []
+
+        def fetch(rel, dest, progress):
+            paths.append(dest)
+            dest.write_bytes(b"x")
+            progress("Download", 1, 2, "Teilpaket")
+            started.set()
+            if not resume.wait(5):
+                raise RuntimeError("test timeout")
+            progress("Download", 2, 2, "Nächster Block")
+            consumed.set()
+
+        install, restart = Mock(), Mock()
+        bridge = online_update.SettingsBridge(
+            self.root, lambda: True, threading.Lock(), restart,
+            Mock(return_value=release), install, prefetch=fetch,
+        )
+        threads = []
+
+        def make_worker(**kwargs):
+            worker = threading.Thread(**kwargs)
+            threads.append(worker)
+            return worker
+
+        with patch.object(online_update, "Thread", side_effect=make_worker):
+            self.assertEqual(bridge.update_check()["status"], "downloading")
+            try:
+                self.assertTrue(started.wait(3))
+                result = bridge.update_save({"enabled": False})
+                self.assertEqual(result["status"], "disabled")
+            finally:
+                resume.set()
+            # Wait for the worker and its temporary directory cleanup.
+            self.assertEqual(len(threads), 1)
+            threads[0].join(5)
+            self.assertFalse(threads[0].is_alive())
+            self.assertFalse(paths[0].parent.exists())
+        self.assertFalse(consumed.is_set())
+        self.assertEqual(bridge.update_snapshot()["status"], "disabled")
+        self.assertEqual(bridge.update_snapshot()["progress"], {})
+        self.assertIsNone(bridge._cache)
+        install.assert_not_called()
+        restart.assert_not_called()
+
     def test_prefetch_failure_does_not_install(self):
         release = {"version": "1.4.0", "notes": "Test", "size": 1}
         restart, install = Mock(), Mock()

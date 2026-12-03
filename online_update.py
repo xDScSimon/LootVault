@@ -351,6 +351,10 @@ def check(manual=False, root=ROOT, report=None):
         return False
 
 
+class _PrefetchCancelled(Exception):
+    """An update setting superseded the background download."""
+
+
 class SettingsBridge:
     """Share one startup/manual check result without blocking the desktop UI."""
 
@@ -426,6 +430,7 @@ class SettingsBridge:
                 # release after the operator changed or disabled the setting.
                 self._generation += 1
                 self.pending = None
+                self.progress = {}
                 self._discard_cache()
                 c = self._public_settings()
                 self._state = {
@@ -516,8 +521,9 @@ class SettingsBridge:
         temp = None
         def report(phase, done, total, detail):
             with self._state_lock:
-                if generation == self._generation:
-                    self._progress(phase, done, total, detail)
+                if generation != self._generation:
+                    raise _PrefetchCancelled
+                self._progress(phase, done, total, detail)
         try:
             temp = tempfile.TemporaryDirectory(prefix="lootvault-prefetch-")
             payload = Path(temp.name) / "payload.zip"
@@ -528,6 +534,8 @@ class SettingsBridge:
                 self._cache = (key, temp, payload)
                 temp = None
                 self._state.update(status="available", downloaded=True)
+        except _PrefetchCancelled:
+            pass  # The new settings already own the UI state.
         except Exception as exc:
             with self._state_lock:
                 if generation == self._generation:
